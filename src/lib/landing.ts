@@ -1,4 +1,5 @@
 import { asc, eq } from "drizzle-orm";
+import { connection } from "next/server";
 
 import { db } from "@/db";
 import { academicYear, department, institution, programme } from "@/db/schema";
@@ -12,6 +13,8 @@ export type LandingData = Awaited<ReturnType<typeof loadLandingData>>;
 
 /** Everything the public landing page shows, from live records. Read-only and public-safe. */
 export async function loadLandingData() {
+  // Only when somebody opens the page: the build may run where there is no database.
+  await connection();
   const [instRows, programmes, departments, yearRows, docsNeeded, docTypes] = await Promise.all([
     db
       .select({

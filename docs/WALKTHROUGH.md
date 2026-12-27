@@ -1,6 +1,6 @@
 # ERP walkthrough: where we are and how we work
 
-For a new chat. Read this instead of the whole `BUILD_LOG.md`, which is very long: search it by page name when details of a finished page are needed.
+For a new chat. Read this first. For details of a finished page search `docs/BUILD_LOG*.md` by page name; the older of the two is very long.
 
 ## What we are doing
 
@@ -92,7 +92,7 @@ Problems already found for later modules:
 ## College facts and decisions
 
 - Chairman → Principal → staff. No HODs, one Department of Nursing. Only **B.Sc Nursing (4 years)** and **GNM (3 years)**, run year-wise. Staff can be assigned anywhere.
-- Removed, don't suggest again: rooms, quotas, merit lists, intake, student ID cards, payroll, hostel, scholarships (all, for now) and discounts (nobody can reduce a student's fees); copies of the code are in `docs/removed`, assignments and grading (care plans and case studies stay in Clinical, internal marks in Exams). Notice emails are postponed.
+- Removed, don't suggest again: rooms, quotas, merit lists, intake, student ID cards, payroll, hostel, scholarships (all, for now) and discounts (nobody can reduce a student's fees); the code is in the git history: `git show 7fa9f55:docs/removed/…`, assignments and grading (care plans and case studies stay in Clinical, internal marks in Exams). Notice emails are postponed.
 - Teachers see only students of the batches they teach: photo, name, roll no., phone and the guardian's phone, attendance and hours. The coordinator has the full record, download and docbooks of their own batch, and moves it up in Promotions without seeing fee amounts ("Ask the Accountant") (user, 27/12/2026).
 - The office may change a student's status and hosteller/day scholar, always with a reason: the Principal is told, for the hostel the Accountant too, with the old and new bill. It makes the timetable, substitutes and holidays, but teachers for subjects are chosen by the Principal and the admin. It publishes notices without a check. It no longer looks at study materials, lesson plans, hours or marks (user, 27/12/2026).
 - The Accountant sees of a student only who it is and how to reach the family (photo, name, batch, hostel, phones, address, parents, guardians). A late fine or an extra charge may be taken off with a reason, and the Principal is told the amount (user, 27/12/2026).

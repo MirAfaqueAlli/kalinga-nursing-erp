@@ -1,36 +1,76 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Nursing College ERP
 
-## Getting Started
+The web system of Kalinga Nursing College, Bhubaneswar, for its GNM and B.Sc Nursing programmes: admissions, students, staff, timetable, attendance, training hours, clinical duty, exams and results, fees, library, notices, feedback, grievances and discipline.
 
-First, run the development server:
+Built with Next.js 16 (App Router), React 19, TypeScript, MySQL 8 and Drizzle ORM.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Start it on a new computer
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+You need Node.js 20.12 or newer and MySQL 8, with its `mysql` and `mysqldump` programs.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. Install the packages.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+   ```bash
+   npm ci
+   ```
 
-## Learn More
+2. Make the database and its two logins. Copy `database/create_users.example.sql` to `database/create_users.local.sql` (git leaves that name out) and put your own passwords into it first.
 
-To learn more about Next.js, take a look at the following resources:
+   ```bash
+   mysql -u root -p < database/00_create_database.sql
+   mysql -u root -p < database/create_users.local.sql
+   ```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+3. Copy `.env.example` to `.env.local` and fill it in. For a computer that must not send real emails, set `SMTP_DRIVER=mock`.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+4. Make the tables, then the first admin login (`SEED_ADMIN_USERNAME` and `SEED_ADMIN_PASSWORD`).
 
-## Deploy on Vercel
+   ```bash
+   npm run db:migrate
+   npm run db:seed
+   ```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+5. Start it and open http://localhost:3000.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+   ```bash
+   npm run dev
+   ```
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Starts the ERP for development |
+| `npm run build` | Makes the version for the server |
+| `npm start` | Brings the database up to date, then starts the built version |
+| `npm run db:migrate` | Makes a backup, then runs the database files that are missing. Add `-- --status` to only look |
+| `npm test` | Runs the automatic tests |
+| `npm run lint` | Checks the code style |
+
+While it runs, the ERP also does its daily work by itself: late fines, fee reminders and sending failed emails again. No separate scheduler is needed.
+
+## Folders
+
+| Folder | What is in it |
+|---|---|
+| `src/app` | Pages and addresses. `(app)` is behind the login, `(auth)` is signing in, `(site)` is the public home page, `api` is for files, exports and downloads |
+| `src/components` | Parts of pages, one folder for each section. `sky` is the shared design |
+| `src/lib` | The logic. Files ending in `-rules.ts` hold rules only, without the database, and are tested in `src/lib/__tests__` |
+| `src/db` | Database connection and tables (`schema.ts`) |
+| `src/scripts` | Jobs to run by hand |
+| `database` | Numbered SQL files, run in order by `npm run db:migrate` |
+| `docs` | Decisions of the college and what was built |
+
+## Rules for changes
+
+- **Database:** add a new file with the next number that is safe to run twice. Never change a file that has already run.
+- **Permissions:** every page, action and download checks the user's rights on the server.
+- **Records:** nothing the college entered is deleted. It is switched off, and changes are written to the audit log.
+- **Private data:** never commit `.env.local`, real names, student data or passwords.
+- **Before a push:** `npm run lint`, `npm test` and `npm run build` must pass. GitHub runs them again.
+
+## More to read
+
+- [docs/WALKTHROUGH.md](docs/WALKTHROUGH.md): where the work stands and what the college decided
+- [docs/PROJECT_CONTEXT.md](docs/PROJECT_CONTEXT.md): the main ideas behind the system
+- [docs/BUILD_LOG.md](docs/BUILD_LOG.md): what was built and why, newest at the end

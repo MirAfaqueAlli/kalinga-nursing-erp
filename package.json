@@ -19,7 +19,6 @@
     "test": "tsx --test src/lib/__tests__/*.test.ts"
   },
   "dependencies": {
-    "@hookform/resolvers": "^7.0.10",
     "@types/nodemailer": "^8.0.2",
     "bcryptjs": "^3.0.3",
     "clsx": "^2.1.1",
@@ -30,7 +29,6 @@
     "nodemailer": "^10.6.3",
     "react": "19.2.8",
     "react-dom": "19.2.8",
-    "react-hook-form": "^7.92.0",
     "sharp": "^0.35.6",
     "tailwind-merge": "^3.7.3",
     "zod": "^4.6.7"

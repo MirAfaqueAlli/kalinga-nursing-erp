@@ -83,7 +83,7 @@ export default async function LoginPage({
       {/* Right panel (top banner on mobile): Campus photo with curved transition */}
       <section className="relative order-first h-44 w-full shrink-0 overflow-hidden bg-[#153c50] sm:h-52 lg:order-last lg:h-auto lg:min-h-screen lg:flex-1">
         <Image
-          src="/image.png"
+          src="/campus.jpg"
           alt="Kalinga Nursing College campus building"
           fill
           sizes="(min-width: 1024px) 54vw, 100vw"

@@ -1,5 +1,7 @@
 # Nursing College ERP: Project Context
 
+> Written at the start (5 December 2026). Where it differs from the decisions in `WALKTHROUGH.md`, those count: payroll, for example, was taken out later.
+
 ## What we are building
 A web ERP for one nursing college in India. Programmes: GNM, ANM, B.Sc Nursing, Post Basic B.Sc, M.Sc. The college is regulated by the Indian Nursing Council (INC) and a State Nursing Council, and is affiliated to a university. The system runs the college's academic, administrative, clinical, financial, and student lifecycle operations: admission, student docbook (biodata), staff & payroll, courses and curriculum, timetable, attendance, hours, leave, fees, exams and results, clinical training, library, notices/grievances/feedback/events, add-on training & internships, alumni, and council inspection reports.
 
@@ -23,7 +25,7 @@ The college currently uses a paper "docbook" per student. The system must reprod
 6. **NEVER DELETE business records.** Use `is_active` or `status`. All sensitive changes (marks, fees, attendance after lock, leave, roles) are written to `AUDIT_LOG` with old and new values via `recordAudit()`.
 7. **CHUNKS OWN THEIR TABLES.** Only the owning chunk writes to its tables. Other chunks use its exported service functions. Shared tables (`STUDENT`, `ENROLLMENT`, `COURSE_OFFERING`, `USER_ACCOUNT`, `INVOICE`) change only by additive migration, recorded in `docs/BUILD_LOG.md`.
 
-## Shared tables (key fields; see `docs/BUILD_LOG.md` & `docs/SHARED_TABLES.md` for live columns)
+## Shared tables (key fields; see `src/db/schema.ts` for live columns)
 - `USER_ACCOUNT(user_id, username UK, email UK, phone, password_hash, status, must_change_password, last_login)`
 - `STUDENT(student_id, user_id FK UK, application_id FK, admission_no UK, council_enrollment_no, name, father_name, mother_name, gender, dob, blood_group, category_id/category, religion_id, photo_url, status, admission_date)`
 - `ENROLLMENT(enrollment_id, student_id FK, batch_id FK, ay_id FK, section_id FK, year_no, semester_no, roll_no, is_hosteller, status)`
@@ -32,7 +34,7 @@ The college currently uses a paper "docbook" per student. The system must reprod
 - Other key links: `PROGRAMME -> BATCH -> SECTION`; `PROGRAMME + COURSE -> CURRICULUM_COURSE`; `STAFF -> DEPARTMENT`; `ACADEMIC_YEAR` (one is current).
 
 ## Engineering conventions
-- **Existing Repo & Stack (Locked):** Next.js `16.5.3` (App Router), React `19.2.8`, TypeScript, **MySQL 8** (`mysql2` + Drizzle ORM in `src/db/`), custom HTTP-only signed cookie session (`bcryptjs`), Tailwind CSS v4, Zod + `react-hook-form`.
+- **Existing Repo & Stack (Locked):** Next.js `16.5.3` (App Router), React `19.2.8`, TypeScript, **MySQL 8** (`mysql2` + Drizzle ORM in `src/db/`), custom HTTP-only signed cookie session (`bcryptjs`), Tailwind CSS v4, Zod.
 - **Next.js 16 rule:** Read `node_modules/next/dist/docs/` before writing App Router, caching, proxy/middleware, or Route Handler code (per `AGENTS.md`).
 - **Incremental / Additive Changes:** A live MySQL 8 schema (`database/00..14_*.sql`) and initial modules (`src/app/(app)/{core,staff,admissions,students}`) already exist. **Always inspect existing files and `docs/BUILD_LOG.md` first.** Never drop/recreate existing working tables or overwrite existing UI/routes unless explicitly upgrading them; use **additive SQL migrations** in `database/` followed by `drizzle-kit pull` to update `src/db/schema.ts`.
 - **Code Organization:** Organise new work cleanly by module/feature (`src/app/(app)/<module>/` + `src/lib/` services, shared Zod schemas, Server Actions/Route Handlers, UI, tests).

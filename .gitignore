@@ -45,6 +45,9 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
+# database logins with real passwords
+/database/create_users.local.sql
+
 # backups
 *.sql.gz
 *.sql.gz.partial
