@@ -4484,3 +4484,18 @@ Sixth of the role-by-role pass. Every page was opened as a student, on a phone; 
 - **My Hours** says nothing about classes not marked yet.
 - Checks: 1234 unit tests, tsc, eslint, build; on a private copy before and after 89 (run twice): who opens what for 13 logins, other students' pages refused, and real saves as student, office and coordinator; phone width.
 - Open: My Library and the clinical log book keep the old look until those sections are rebuilt.
+
+## 2026-12-27 — Database updates by one command
+
+The user asked for updates that run by themselves on a server instead of one file at a time.
+
+- **`npm run db:migrate`** (`database/migrate.mjs`, rules and tests in `migrate-rules.mjs` / `migrate-rules.test.ts`; plain Node, no build needed): runs the missing numbered files in order and keeps them in the new table `schema_migration`. `--status` only looks. `prestart` runs it before `npm start`: if an update fails, the ERP doesn't start.
+- **Login:** `MIGRATE_DATABASE_URL` (a login that may change tables, `create_users.example.sql`), else the MySQL root password is asked for. When nothing is missing the ERP's own login is enough.
+- **Backup first** with mysqldump into `BACKUP_DIR` (default `~/erp-backups`, outside every git folder), checked for its last line and the number of tables. Without mysqldump nothing runs. A second try within an hour keeps the first copy. Old copies are not deleted.
+- **A database from before this command:** once `--baseline=89`. It is refused when tables or columns of those files are missing; files that only change rights can't be checked.
+- Two servers starting together: the second waits. A file edited after it ran gives a warning.
+- The files run in the database named in the address; their `USE nursing_erp` is left out.
+- **`90_catch_up.sql`:** `department.head_user_id`, `previous_education.board_name`, `admission_application.submitted_via`, `applicant_login_code` and an index were on live without a file, so 13 pages crashed on a new install. Changes nothing on live.
+- **Seed:** no password in the code any more; the first login needs `SEED_ADMIN_PASSWORD` of 10 characters. It also couldn't sign in to a new MySQL (caching_sha2), fixed.
+- Removed `run_all.sql`; `migrate.sh` only calls the new command.
+- Checks: 1240 unit tests, tsc, eslint. On throwaway databases: new install (same 3229 columns, indexes and links as live, 156 pages without a crash), a copy of live, half-updated, broken update, two at once, wrong and right root password, backup restored with all 175 tables identical. Not run on live, not tried on Linux or in Docker. In Docker the image needs the MySQL client, and a database on another host needs TLS or `?allowPublicKeyRetrieval=true`.

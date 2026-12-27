@@ -2,11 +2,16 @@
   "name": "nursing-college-erp",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": ">=20.12"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "prestart": "node database/migrate.mjs",
     "start": "next start",
     "lint": "eslint",
+    "db:migrate": "node database/migrate.mjs",
     "db:seed": "tsx src/db/seed.ts",
     "outbox:send": "tsx src/scripts/process-outbox.ts",
     "fees:late": "tsx src/scripts/run-late-fees.ts",

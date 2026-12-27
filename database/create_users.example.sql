@@ -2,7 +2,7 @@
 -- Application users (template — replace the passwords before running)
 -- =============================================================================
 -- Creates two least-privilege accounts:
---   erp_migrator : DDL + DML, used to run the migrations (migrate.sh)
+--   erp_migrator : DDL + DML, used by `npm run db:migrate` (MIGRATE_DATABASE_URL)
 --   erp_app      : DML only, used by the Next.js application at runtime
 --
 -- The live accounts were already created on the server. Keep this file in sync

@@ -2,6 +2,8 @@ import { config } from "dotenv";
 
 config({ path: ".env.local" });
 
+import { randomBytes } from "node:crypto";
+
 import bcrypt from "bcryptjs";
 import mysql from "mysql2/promise";
 import type { RowDataPacket } from "mysql2";
@@ -30,13 +32,23 @@ async function main() {
 
   const institutionName = process.env.INSTITUTION_NAME ?? "Default Nursing College";
   const adminUsername = process.env.SEED_ADMIN_USERNAME ?? "admin";
-  const adminPassword = process.env.SEED_ADMIN_PASSWORD ?? "Admin@1234";
+  const adminPassword = process.env.SEED_ADMIN_PASSWORD ?? "";
   const adminEmail = process.env.SEED_ADMIN_EMAIL ?? "admin@example.com";
 
-  const pool = mysql.createPool(url);
+  // As in src/db/index.ts: a new MySQL login can sign in without TLS only on the same computer.
+  const address = new URL(url);
+  const local = ["127.0.0.1", "localhost", "::1", "[::1]"].includes(address.hostname);
+  const asked = address.searchParams.get("allowPublicKeyRetrieval");
+  const pool = mysql.createPool({ uri: url, allowPublicKeyRetrieval: asked === "true" || (local && asked !== "false") });
   const conn = await pool.getConnection();
 
   try {
+    // The code is public, so the first login never gets a password written in it.
+    const [admins] = await conn.query<RowDataPacket[]>("SELECT user_id FROM user_account WHERE username = ? LIMIT 1", [adminUsername]);
+    if (admins.length === 0 && (adminPassword.length < 10 || adminPassword === "CHANGE_ME")) {
+      throw new Error("Choose a password of at least 10 characters for the first login: SEED_ADMIN_PASSWORD in .env.local.");
+    }
+
     // Single-college ERP: reuse the existing institution even if an admin renamed it
     // (matching by INSTITUTION_NAME would create a duplicate institution, departments,
     // and a second "current" academic year). Only insert when the table is empty.
@@ -490,7 +502,7 @@ async function main() {
       );
     }
 
-    const passwordHash = bcrypt.hashSync(adminPassword, 10);
+    const passwordHash = bcrypt.hashSync(adminPassword || randomBytes(24).toString("hex"), 10);
     await conn.query(
       "INSERT INTO user_account (username, password_hash, email, status) VALUES (?, ?, ?, 'active') ON DUPLICATE KEY UPDATE user_id = LAST_INSERT_ID(user_id)",
       [adminUsername, passwordHash, adminEmail],
