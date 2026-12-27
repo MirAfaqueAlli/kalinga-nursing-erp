@@ -13,7 +13,7 @@
 | Live DB verification | **DONE** | Ran end-to-end on `/usr/local/mysql` v26.7.0; smoke-tested circular FK + cross-module spine. |
 | DB users | **DONE** | `erp_migrator` (DDL+DML) and `erp_app` (DML only). Passwords live in your secret store / `.env.local` — **not** in this repo. |
 | Decisions D1–D12 | **LOCKED** | Defaults accepted; **D10 = AWS (EC2 + Docker, S3 uploads)**. |
-| Next.js app | **DONE** | Next.js 16.3.2 + React 19 + Tailwind v4 + Drizzle/`mysql2`, scaffolded in `ERP/`. |
+| Next.js app | **DONE** | Next.js 16.5.3 + React 19 + Tailwind v4 + Drizzle/`mysql2`, scaffolded in `ERP/`. |
 | Part 0 foundation | **DONE (pending your UAT)** | `lint` + `build` green; `/api/health` reads MySQL as `erp_app` (95 tables); shell + dashboard live. |
 | Part 1 (Module 1) | **DONE (pending your UAT)** | Login/logout, signed-cookie sessions, RBAC (`requirePermission`), audit log, and Core screens (institution, departments, programmes, academic-years, users, roles, audit-log). |
 | Part 2 (Module 3) | **DONE (pending your UAT)** | Staff directory, faculty profiles + qualifications, department-head backfill, staff attendance, leave approval, payroll. Granular RBAC verified. |
@@ -62,7 +62,7 @@ Reply "**defaults**" to accept all, or tell me which to change. I will not scaff
 | # | Decision | Recommended default | Your call |
 | :- | :--- | :--- | :--- |
 | D1 | App location | New Next.js app **inside `ERP/`** (sibling to `database/`) — root repo is a different project (`sdh`). | |
-| D2 | Framework/runtime | **Next.js 16.3.2 (App Router) + React 19 + TypeScript**, pinned to match tested versions. | |
+| D2 | Framework/runtime | **Next.js 16.5.3 (App Router) + React 19 + TypeScript**, pinned to match tested versions. | |
 | D3 | ORM / DB driver | **Drizzle ORM + `mysql2`**, introspected from the live schema (`drizzle-kit pull`). | |
 | D4 | Auth | **Custom session** (bcrypt/argon2 + HTTP-only signed cookie) mapped to `USER_ACCOUNT`/`ROLE`/`PERMISSION`. (Auth.js credentials is the alternative.) | |
 | D5 | UI | **Tailwind CSS v4 + shadcn/ui + lucide-react**, responsive sidebar shell. | |

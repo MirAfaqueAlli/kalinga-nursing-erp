@@ -150,7 +150,7 @@ Open questions: When does a half-day leave change over (1 pm now, our choice)? W
 - **Database updates** run with one command, `npm run db:migrate` (`database/migrate.mjs`): only the missing files of `database/`, in order, after a backup in `~/erp-backups`. `npm start` runs it first. A new file takes the next number, only adds, is safe to run twice, and is never edited after it ran. The user runs it on live and types the MySQL root password. Up to 89 is on live (seen 27/12/2026); 90 changes nothing there.
 - **Checks**: `npx tsc --noEmit`, `npx eslint src`, `npm test`, `npm run build` (not at the same time as tsc).
 - **Test saves on a private copy**: second MySQL on port 3399 with a dump of the live database, `next start` on 3001 with its own `AUTH_SECRET` and `SMTP_DRIVER=mock`; delete it afterwards. Port 3000 is the user's own server: leave it running, open live pages for viewing only.
-- Nothing is committed to git yet. Commit only when asked.
+- Git: github.com/MirAfaqueAlli/kalinga-nursing-erp, public: no real names, student data or passwords. Commit and push only when asked.
 
 ## Waiting on the user
 

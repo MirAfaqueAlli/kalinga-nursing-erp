@@ -9,7 +9,7 @@
 Status snapshot of everything already implemented **before** the C1–C5 upgrade. This is the reference for the delta plan (missing pieces listed separately at the end of this file / in the session hand-off).
 
 ### Stack (locked)
-- Next.js `16.3.2` (App Router) + React `19.2.8` + TypeScript, Tailwind CSS v4.
+- Next.js `16.5.3` (App Router) + React `19.2.8` + TypeScript, Tailwind CSS v4.
 - MySQL 8 via `mysql2` (`mysql2/promise` singleton pool) + Drizzle ORM (`src/db/`), introspected with `drizzle-kit pull` into `src/db/schema.ts` (95 tables) + `src/db/relations.ts`.
 - Custom HTTP-only signed-cookie session (HMAC-SHA256, `bcryptjs` for hashing). Zod v4 + `react-hook-form`. `lucide-react`. Minimal dependency-free PDF builder.
 
@@ -4499,3 +4499,14 @@ The user asked for updates that run by themselves on a server instead of one fil
 - **Seed:** no password in the code any more; the first login needs `SEED_ADMIN_PASSWORD` of 10 characters. It also couldn't sign in to a new MySQL (caching_sha2), fixed.
 - Removed `run_all.sql`; `migrate.sh` only calls the new command.
 - Checks: 1240 unit tests, tsc, eslint. On throwaway databases: new install (same 3229 columns, indexes and links as live, 156 pages without a crash), a copy of live, half-updated, broken update, two at once, wrong and right root password, backup restored with all 175 tables identical. Not run on live, not tried on Linux or in Docker. In Docker the image needs the MySQL client, and a database on another host needs TLS or `?allowPublicKeyRetrieval=true`.
+
+## 2026-12-27 — Next.js 16.3.2 to 16.5.3
+
+16.3.2 had known security holes, one of them critical. Only `next` and `eslint-config-next` were raised (exact versions); React and everything else stay. No code or setting had to change.
+
+- `npm audit --omit=dev`: 0. What is left is in `drizzle-kit` (esbuild), a tool for development only.
+- **Tried on a private copy first:** 3604 page views (17 test logins, 212 addresses) gave the same as 16.3.2, except the counts explained by the copy itself; no crash. Real saves in a browser: sign in and out, new password, photo, document, attendance, an exam with marks, a fee payment with its receipt and PDF, Excel. 15 pages at phone width. Speed the same, memory a little less.
+- **In this folder:** 1240 unit tests, tsc, eslint, build. The ERP itself was not started here, because that writes to the live database.
+- Right after the update tsc showed 3 errors from old generated files in `.next`; they were gone after `npm run build`.
+- `next dev` now adds a block about upgrade reminders to `AGENTS.md`; leave it. When a new security hole is known, a build started by an AI tool stops once with that reminder and works on the second try. Builds by a person or a server are not stopped, and `next start` doesn't check.
+- The guides moved inside `node_modules/next/dist/docs/`: now `app/guides`, `app/api-reference`, `app/getting-started`.

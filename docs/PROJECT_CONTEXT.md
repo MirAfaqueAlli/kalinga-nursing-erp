@@ -32,7 +32,7 @@ The college currently uses a paper "docbook" per student. The system must reprod
 - Other key links: `PROGRAMME -> BATCH -> SECTION`; `PROGRAMME + COURSE -> CURRICULUM_COURSE`; `STAFF -> DEPARTMENT`; `ACADEMIC_YEAR` (one is current).
 
 ## Engineering conventions
-- **Existing Repo & Stack (Locked):** Next.js `16.3.2` (App Router), React `19.2.8`, TypeScript, **MySQL 8** (`mysql2` + Drizzle ORM in `src/db/`), custom HTTP-only signed cookie session (`bcryptjs`), Tailwind CSS v4, Zod + `react-hook-form`.
+- **Existing Repo & Stack (Locked):** Next.js `16.5.3` (App Router), React `19.2.8`, TypeScript, **MySQL 8** (`mysql2` + Drizzle ORM in `src/db/`), custom HTTP-only signed cookie session (`bcryptjs`), Tailwind CSS v4, Zod + `react-hook-form`.
 - **Next.js 16 rule:** Read `node_modules/next/dist/docs/` before writing App Router, caching, proxy/middleware, or Route Handler code (per `AGENTS.md`).
 - **Incremental / Additive Changes:** A live MySQL 8 schema (`database/00..14_*.sql`) and initial modules (`src/app/(app)/{core,staff,admissions,students}`) already exist. **Always inspect existing files and `docs/BUILD_LOG.md` first.** Never drop/recreate existing working tables or overwrite existing UI/routes unless explicitly upgrading them; use **additive SQL migrations** in `database/` followed by `drizzle-kit pull` to update `src/db/schema.ts`.
 - **Code Organization:** Organise new work cleanly by module/feature (`src/app/(app)/<module>/` + `src/lib/` services, shared Zod schemas, Server Actions/Route Handlers, UI, tests).
