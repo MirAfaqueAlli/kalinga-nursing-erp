@@ -21,7 +21,6 @@ import { countToPrint } from "@/lib/certificates";
 import { countFeesToSet } from "@/lib/fees-overview";
 import { listDaysToMark } from "@/lib/staff-attendance";
 import {
-  countFailedEmails,
   countOpenApplications,
   countPendingCertificates,
   countStudentLeaveToDecide,
@@ -38,6 +37,7 @@ import { countExamWork, countMarksToEnter, countPendingReevaluations, countResul
 import { countMyPendingFeedback } from "@/lib/feedback";
 import { countOpenGrievances as countOpenCases, getMyGrievanceSummary } from "@/lib/grievances";
 import { getLibraryDashboardForUser } from "@/lib/library";
+import { countGivenUp } from "@/lib/messaging/outbox";
 import { listNoticesForUser } from "@/lib/notices";
 import { countPendingVerifications } from "@/lib/staff-qualifications";
 import { COUNCIL_REMINDER_DAYS, listCouncilDue } from "@/lib/staff-service";
@@ -217,7 +217,7 @@ export async function loadStaffTodos(
     // For those who chase the money; the Principal sees the figure under Fees.
     hasPermission(user, "fees.reminder.send") || hasPermission(user, "fees.payment.collect") ? countOverdueStudents(todayIso) : null,
     access.mou ? countMouExpiring(todayIso, addDaysIso(todayIso, 30)) : null,
-    access.outbox ? countFailedEmails() : null,
+    access.outbox ? countGivenUp() : null,
     countUncoveredClasses(user),
     hasPermission(user, "exams.mark.enter") ? countMarksToEnter(user.userId) : 0,
     hasPermission(user, "exams.result.publish") ? orNull(countResultsToPublish()).then((n) => n ?? 0) : 0,
@@ -312,7 +312,7 @@ export async function loadStaffTodos(
     defaulters !== null ? { key: "defaulters", count: defaulters, label: "Students with overdue fees", href: `${DUES_PATH}?show=overdue` } : null,
     mou !== null ? { key: "mou", count: mou, label: "Hospital MoUs ending soon", sub: "Within 30 days", href: "/clinical/hospitals" } : null,
     emails !== null
-      ? { key: "emails", count: emails, label: "Emails not sent", sub: "Retry from the Outbox", href: "/core/outbox?status=failed", tone: "red" }
+      ? { key: "emails", count: emails, label: "Emails not sent", sub: "The ERP stopped trying", href: "/core/outbox?status=failed", tone: "red" }
       : null,
   ];
   return lines.filter((t): t is Todo => t !== null);

@@ -19,7 +19,9 @@ import { messageOutbox } from "@/db/schema";
 import { requirePermission } from "@/lib/auth";
 import { hasPermission } from "@/lib/auth/can";
 import { env } from "@/lib/env";
+import { triesAgain } from "@/lib/messaging/retry-rules";
 import {
+  ageInMinutes,
   dbClockOffsetMinutes,
   outboxStatusCounts,
 } from "@/lib/messaging/outbox";
@@ -112,7 +114,7 @@ export default async function OutboxPage({
 
   const [rows, countRows, counts, dbOffset] = await Promise.all([
     db
-      .select()
+      .select({ m: messageOutbox, age: ageInMinutes })
       .from(messageOutbox)
       .where(where)
       .orderBy(desc(messageOutbox.id))
@@ -287,7 +289,7 @@ export default async function OutboxPage({
       ) : (
         <section className={`${sky.card} ${sky.rise}`}>
           <ul className={r.list}>
-            {rows.map((m) => {
+            {rows.map(({ m, age }) => {
               const about = relatedLabel(m.relatedEntity, m.relatedId);
               const aboutLabel = about?.label.replace(/ #\d+$/, "");
               const why =
@@ -297,6 +299,10 @@ export default async function OutboxPage({
                 : m.relatedEntity === "test_email"
                   ? "Test email"
                   : (m.subject ?? "Message");
+              const again =
+                m.status === "failed" &&
+                m.channel === "email" &&
+                triesAgain({ ...m, age });
               const off = m.status === "cancelled";
               const bad = m.status === "failed";
               const time = formatDbTimeIst(m.sentAt ?? m.createdAt, dbOffset);
@@ -333,6 +339,7 @@ export default async function OutboxPage({
                           className={`${u.why} ${m.status === "queued" ? u.whyWait : ""}`}
                         >
                           {why}
+                          {again ? " The ERP tries again by itself." : ""}
                         </span>
                       ) : null}
                     </div>

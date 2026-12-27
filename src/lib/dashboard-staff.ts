@@ -16,7 +16,6 @@ import {
   department,
   enrollment,
   hospital,
-  messageOutbox,
   programme,
   staff,
   staffLeave,
@@ -89,11 +88,6 @@ export async function countStudentLeaveToDecide(user: User): Promise<number> {
 
 export async function countPendingCertificates(): Promise<number> {
   const [row] = await db.select({ v: count() }).from(certificateRequest).where(eq(certificateRequest.status, "pending"));
-  return row.v;
-}
-
-export async function countFailedEmails(): Promise<number> {
-  const [row] = await db.select({ v: count() }).from(messageOutbox).where(eq(messageOutbox.status, "failed"));
   return row.v;
 }
 

@@ -38,6 +38,10 @@ export class SmtpEmailProvider implements EmailProvider {
         port: env.SMTP_PORT,
         secure: env.SMTP_SECURE,
         pool: this.pooled,
+        // Somebody may be waiting for the page: the usual 2 minutes are too long.
+        connectionTimeout: 15_000,
+        greetingTimeout: 15_000,
+        socketTimeout: 60_000,
         auth: env.SMTP_USER
           ? { user: env.SMTP_USER, pass: env.SMTP_PASS }
           : undefined,

@@ -1,10 +1,8 @@
-import { readFile, stat } from "node:fs/promises";
-import path from "node:path";
-
 import sharp from "sharp";
 
 import { db } from "@/db";
 import { institution } from "@/db/schema";
+import { readLogo } from "@/lib/logo-files";
 import type { PdfImage } from "@/lib/pdf";
 import { getSetting } from "@/lib/settings";
 
@@ -12,7 +10,6 @@ import {
   buildLetterhead,
   type Letterhead,
   PRINCIPAL_NAME_SETTING,
-  uploadedFileName,
 } from "./letterhead-rules";
 
 export * from "./letterhead-rules";
@@ -35,7 +32,8 @@ export async function loadLetterhead(): Promise<{
   return { letterhead: buildLetterhead(rows[0] ?? null), principalName };
 }
 
-const logoCache = new Map<string, { mtimeMs: number; image: PdfImage }>();
+/** The last one made. A new logo has a new address. */
+let lastLogo: { url: string; image: PdfImage } | null = null;
 
 /**
  * The uploaded logo as a small JPEG (flattened on white) for PDFs. Returns
@@ -44,22 +42,19 @@ const logoCache = new Map<string, { mtimeMs: number; image: PdfImage }>();
 export async function loadLetterheadLogo(
   logoUrl: string | null | undefined,
 ): Promise<PdfImage | null> {
-  const file = uploadedFileName(logoUrl);
-  if (!file) return null;
-  const full = path.join(process.cwd(), "public", "uploads", file);
+  if (!logoUrl) return null;
+  if (lastLogo?.url === logoUrl) return lastLogo.image;
   try {
-    const info = await stat(full);
-    const cached = logoCache.get(full);
-    if (cached && cached.mtimeMs === info.mtimeMs) return cached.image;
-
-    const { data, info: out } = await sharp(await readFile(full))
+    const content = await readLogo(logoUrl);
+    if (!content) return null;
+    const { data, info: out } = await sharp(content)
       .flatten({ background: "#ffffff" })
       .resize({ width: 240, height: 240, fit: "inside", withoutEnlargement: true })
       .jpeg({ quality: 88 })
       .toBuffer({ resolveWithObject: true });
 
     const image: PdfImage = { jpeg: data, width: out.width, height: out.height };
-    logoCache.set(full, { mtimeMs: info.mtimeMs, image });
+    lastLogo = { url: logoUrl, image };
     return image;
   } catch (error) {
     console.error("[letterhead] logo could not be read:", error);

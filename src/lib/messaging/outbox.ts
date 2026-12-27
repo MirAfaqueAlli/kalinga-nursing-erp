@@ -1,4 +1,4 @@
-import { and, asc, count, eq, inArray, lt, sql } from "drizzle-orm";
+import { and, asc, count, eq, gt, inArray, isNull, lt, sql } from "drizzle-orm";
 
 import type { Tx } from "@/db";
 import { db } from "@/db";
@@ -11,6 +11,7 @@ import {
   isSmsProviderConfigured,
 } from "./providers";
 import { hasSecrets, redactSecrets } from "./outbox-rules";
+import { failureKind, isDueAgain, MOST_TRIES, triesAgain, TRY_FOR_DAYS } from "./retry-rules";
 import { renderTemplate, type TemplateVariables } from "./template";
 
 export type QueueMessageInput = {
@@ -109,7 +110,17 @@ export type OutboxProcessSummary = {
 
 type OutboxRow = typeof messageOutbox.$inferSelect;
 
-async function deliverClaimedRows(rows: OutboxRow[]): Promise<OutboxProcessSummary> {
+/** Being sent by this ERP at this moment, so that trying again doesn't send them twice. */
+const sending = ((globalThis as { __erpSending?: Set<number> }).__erpSending ??= new Set<number>());
+
+/**
+ * Sends rows as they were read: waiting ones, or failed ones to try again.
+ * `stopWhenServerFails`: leave the rest for later instead of using up their tries.
+ */
+async function deliverClaimedRows(
+  rows: OutboxRow[],
+  options?: { stopWhenServerFails?: boolean },
+): Promise<OutboxProcessSummary> {
   if (rows.length === 0) {
     return { picked: 0, sent: 0, failed: 0 };
   }
@@ -120,6 +131,7 @@ async function deliverClaimedRows(rows: OutboxRow[]): Promise<OutboxProcessSumma
   let picked = 0;
   let sent = 0;
   let failed = 0;
+  let mine: number | null = null;
 
   try {
     const smsConfigured = isSmsProviderConfigured();
@@ -135,19 +147,24 @@ async function deliverClaimedRows(rows: OutboxRow[]): Promise<OutboxProcessSumma
         continue;
       }
 
-      // Atomic claim on (id, status='queued', attempts) prevents concurrent double-send
+      if (sending.has(msg.id)) continue;
+      mine = msg.id;
+      sending.add(msg.id);
+
+      // Atomic claim on (id, status, attempts) prevents concurrent double-send
       const [claim] = await db
         .update(messageOutbox)
-        .set({ attempts: msg.attempts + 1 })
+        .set({ status: "queued", attempts: msg.attempts + 1 })
         .where(
           and(
             eq(messageOutbox.id, msg.id),
-            eq(messageOutbox.status, "queued"),
+            eq(messageOutbox.status, msg.status),
             eq(messageOutbox.attempts, msg.attempts),
           ),
         );
 
       if (claim.affectedRows === 0) {
+        sending.delete(msg.id);
         continue;
       }
 
@@ -196,8 +213,11 @@ async function deliverClaimedRows(rows: OutboxRow[]): Promise<OutboxProcessSumma
           .where(eq(messageOutbox.id, msg.id));
         failed += 1;
       }
+      sending.delete(msg.id);
+      if (!res.ok && options?.stopWhenServerFails && failureKind(res.error) === "server") break;
     }
   } finally {
+    if (mine !== null) sending.delete(mine);
     await emailProvider.close?.();
   }
 
@@ -207,7 +227,7 @@ async function deliverClaimedRows(rows: OutboxRow[]): Promise<OutboxProcessSumma
 /**
  * Automatically delivers specific freshly-committed outbox rows without requiring
  * manual Super Admin approval or queue processing. Never throws so business actions
- * remain committed even if SMTP temporarily fails (failed rows stay logged in Outbox for retry).
+ * remain committed even if SMTP temporarily fails (`sendAgain` tries failed rows again).
  */
 export async function dispatchOutboxIds(
   ids: ReadonlyArray<number | null | undefined>,
@@ -268,6 +288,79 @@ export async function processOutbox(options?: {
     .limit(limit);
 
   return deliverClaimedRows(queued);
+}
+
+/** Minutes since a message was written, on the clock of the database. */
+export const ageInMinutes = sql<number>`TIMESTAMPDIFF(MINUTE, ${messageOutbox.createdAt}, NOW())`.mapWith(Number);
+const youngEnough = sql`${messageOutbox.createdAt} > NOW() - INTERVAL ${sql.raw(String(TRY_FOR_DAYS))} DAY`;
+
+/**
+ * Tries emails again that failed, and sends those that never went out because the ERP
+ * was stopped in between. Which ones and when: `retry-rules.ts`. Text messages stay waiting.
+ */
+export async function sendAgain(): Promise<OutboxProcessSummary> {
+  // Shown as failed from now on, so that somebody sees them.
+  await db
+    .update(messageOutbox)
+    .set({ status: "failed", error: `Waited for more than ${TRY_FOR_DAYS} days.` })
+    .where(and(eq(messageOutbox.status, "queued"), eq(messageOutbox.channel, "email"), sql`NOT (${youngEnough})`));
+
+  const rows = await db
+    .select({ row: messageOutbox, age: ageInMinutes })
+    .from(messageOutbox)
+    .where(
+      and(
+        inArray(messageOutbox.status, ["queued", "failed"]),
+        eq(messageOutbox.channel, "email"),
+        lt(messageOutbox.attempts, MOST_TRIES),
+        youngEnough,
+      ),
+    )
+    .orderBy(asc(messageOutbox.attempts), asc(messageOutbox.id))
+    .limit(2000);
+
+  const due: OutboxRow[] = [];
+  for (const { row, age } of rows) {
+    if (!isDueAgain({ ...row, age })) continue;
+    // Of two emails with a password only the newest one still works.
+    if (hasSecrets(row.body) && (await hasNewer(row))) continue;
+    due.push(row);
+  }
+  return deliverClaimedRows(due, { stopWhenServerFails: true });
+}
+
+async function hasNewer(m: OutboxRow): Promise<boolean> {
+  const [newer] = await db
+    .select({ id: messageOutbox.id })
+    .from(messageOutbox)
+    .where(
+      and(
+        gt(messageOutbox.id, m.id),
+        m.relatedEntity === null ? isNull(messageOutbox.relatedEntity) : eq(messageOutbox.relatedEntity, m.relatedEntity),
+        m.relatedId === null ? isNull(messageOutbox.relatedId) : eq(messageOutbox.relatedId, m.relatedId),
+        m.templateCode === null ? isNull(messageOutbox.templateCode) : eq(messageOutbox.templateCode, m.templateCode),
+      ),
+    )
+    .limit(1);
+  return newer !== undefined;
+}
+
+/** Failed messages the ERP doesn't try again by itself. */
+export async function countGivenUp(): Promise<number> {
+  const [[all], recent] = await Promise.all([
+    db.select({ n: count() }).from(messageOutbox).where(eq(messageOutbox.status, "failed")),
+    db
+      .select({
+        status: messageOutbox.status,
+        attempts: messageOutbox.attempts,
+        templateCode: messageOutbox.templateCode,
+        error: messageOutbox.error,
+        age: ageInMinutes,
+      })
+      .from(messageOutbox)
+      .where(and(eq(messageOutbox.status, "failed"), eq(messageOutbox.channel, "email"), youngEnough)),
+  ]);
+  return Number(all.n) - recent.filter(triesAgain).length;
 }
 
 export async function retryOutboxMessage(

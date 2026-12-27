@@ -1,7 +1,5 @@
-import { mkdir, writeFile } from "node:fs/promises";
-import path from "node:path";
-
 import { requireApiPermission } from "@/lib/auth";
+import { saveLogo } from "@/lib/logo-files";
 
 const MAX_BYTES = 2 * 1024 * 1024;
 const ALLOWED: Record<string, string> = {
@@ -38,11 +36,5 @@ export async function POST(request: Request) {
     return Response.json({ error: "File must be under 2 MB" }, { status: 400 });
   }
 
-  const name = `logo-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
-  const dir = path.join(process.cwd(), "public", "uploads");
-  await mkdir(dir, { recursive: true });
-  const buffer = Buffer.from(await file.arrayBuffer());
-  await writeFile(path.join(dir, name), buffer);
-
-  return Response.json({ url: `/uploads/${name}` });
+  return Response.json({ url: await saveLogo(Buffer.from(await file.arrayBuffer()), ext) });
 }

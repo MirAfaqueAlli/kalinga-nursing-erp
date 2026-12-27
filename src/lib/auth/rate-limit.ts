@@ -1,105 +1,93 @@
 import { headers } from "next/headers";
 
-export type RateLimitResult = {
-  allowed: boolean;
-  retryAfterSeconds: number;
-  remaining: number;
-};
+/**
+ * Counts tries in memory. A try is counted when it starts, so that many at the same
+ * moment can't all slip through; a right password takes the wrong ones back.
+ *
+ * Signing in is counted per login, never per address: a whole college shares the address
+ * of its Wi-Fi, and wrong passwords of some must not keep everybody else out.
+ */
 
-type Bucket = {
-  timestamps: number[];
-};
+const WINDOW_MS = 15 * 60 * 1000;
+/** Wrong passwords for one login from one address. */
+const LOGIN_HERE = 5;
+/** Wrong passwords for one login from all addresses together: changing the address doesn't help. */
+const LOGIN_ANYWHERE = 20;
+const RESETS_PER_ACCOUNT = 3;
+/** "Forgot password" from one address: a whole class may need it on the first day, and every one is an email. */
+const RESETS_PER_ADDRESS = 60;
 
-const WINDOW_MS = 15 * 60 * 1000; // 15 minutes
-const MAX_ATTEMPTS_PER_ACCOUNT = 5;
-const MAX_ATTEMPTS_PER_IP = 20;
+export type TryResult = { allowed: true } | { allowed: false; retryAfterSeconds: number };
+type Limit = readonly [key: string, most: number];
 
-type GlobalWithRateLimiter = typeof globalThis & {
-  __erpLoginBuckets?: Map<string, Bucket>;
-};
+export function createTryCounter(store: Map<string, number[]> = new Map(), windowMs = WINDOW_MS) {
+  let sweptAt = 0;
 
-const globalRef = globalThis as GlobalWithRateLimiter;
-const buckets = globalRef.__erpLoginBuckets ?? new Map<string, Bucket>();
-if (process.env.NODE_ENV !== "production") {
-  globalRef.__erpLoginBuckets = buckets;
-}
-
-function prune(bucket: Bucket, now: number, windowMs: number): number[] {
-  const cutoff = now - windowMs;
-  bucket.timestamps = bucket.timestamps.filter((t) => t > cutoff);
-  return bucket.timestamps;
-}
-
-export function createLoginRateLimiter(
-  store: Map<string, Bucket> = buckets,
-  options?: {
-    windowMs?: number;
-    maxPerAccount?: number;
-    maxPerIp?: number;
-  },
-) {
-  const windowMs = options?.windowMs ?? WINDOW_MS;
-  const maxPerAccount = options?.maxPerAccount ?? MAX_ATTEMPTS_PER_ACCOUNT;
-  const maxPerIp = options?.maxPerIp ?? MAX_ATTEMPTS_PER_IP;
-
-  function checkKey(key: string, max: number, now: number): RateLimitResult {
-    const bucket = store.get(key);
-    if (!bucket) {
-      return { allowed: true, retryAfterSeconds: 0, remaining: max };
-    }
-    const valid = prune(bucket, now, windowMs);
-    if (valid.length === 0) {
-      store.delete(key);
-      return { allowed: true, retryAfterSeconds: 0, remaining: max };
-    }
-    if (valid.length >= max) {
-      const oldest = valid[0];
-      const retryAfterSeconds = Math.max(1, Math.ceil((oldest + windowMs - now) / 1000));
-      return { allowed: false, retryAfterSeconds, remaining: 0 };
-    }
-    return {
-      allowed: true,
-      retryAfterSeconds: 0,
-      remaining: Math.max(0, max - valid.length),
-    };
+  function recent(key: string, now: number): number[] {
+    const times = (store.get(key) ?? []).filter((t) => t > now - windowMs);
+    if (times.length > 0) store.set(key, times);
+    else store.delete(key);
+    return times;
   }
 
-  function recordKey(key: string, now: number): void {
-    const bucket = store.get(key) ?? { timestamps: [] };
-    prune(bucket, now, windowMs);
-    bucket.timestamps.push(now);
-    store.set(key, bucket);
+  /** Names nobody asks for again would otherwise stay in memory. */
+  function sweep(now: number) {
+    if (now - sweptAt < 60_000) return;
+    sweptAt = now;
+    for (const key of [...store.keys()]) recent(key, now);
   }
 
   return {
-    check(ip: string, identifier: string, now = Date.now()): RateLimitResult {
-      const normId = identifier.trim().toLowerCase();
-      const ipRes = checkKey(`ip:${ip}`, maxPerIp, now);
-      if (!ipRes.allowed) return ipRes;
-      const acctRes = checkKey(`acct:${ip}:${normId}`, maxPerAccount, now);
-      if (!acctRes.allowed) return acctRes;
-      return {
-        allowed: true,
-        retryAfterSeconds: 0,
-        remaining: Math.min(ipRes.remaining, acctRes.remaining),
-      };
+    /** Counts one try under every key, or refuses it when one of them is full. */
+    take(limits: readonly Limit[], now = Date.now()): TryResult {
+      sweep(now);
+      let waitMs = 0;
+      for (const [key, most] of limits) {
+        const times = recent(key, now);
+        // Free again when so many have run out that there is room for one.
+        if (times.length >= most) waitMs = Math.max(waitMs, times[times.length - most] + windowMs - now);
+      }
+      if (waitMs > 0) return { allowed: false, retryAfterSeconds: Math.ceil(waitMs / 1000) };
+      for (const [key] of limits) store.set(key, [...recent(key, now), now]);
+      return { allowed: true };
     },
-    recordFailure(ip: string, identifier: string, now = Date.now()): void {
-      const normId = identifier.trim().toLowerCase();
-      recordKey(`ip:${ip}`, now);
-      recordKey(`acct:${ip}:${normId}`, now);
-    },
-    clearSuccess(ip: string, identifier: string): void {
-      const normId = identifier.trim().toLowerCase();
-      store.delete(`acct:${ip}:${normId}`);
-    },
-    resetAll(): void {
-      store.clear();
+    /** Forgets the tries of the first key, under the other keys too. */
+    forgive([first, ...others]: readonly Limit[]): void {
+      const gone = store.get(first[0]) ?? [];
+      store.delete(first[0]);
+      for (const [key] of others) {
+        const left = [...(store.get(key) ?? [])];
+        for (const t of gone) {
+          const at = left.indexOf(t);
+          if (at >= 0) left.splice(at, 1);
+        }
+        if (left.length > 0) store.set(key, left);
+        else store.delete(key);
+      }
     },
   };
 }
 
-export const loginRateLimiter = createLoginRateLimiter();
+/** One name for a login, whether the username or the email was typed. */
+export const tryName = (userId: number | null | undefined, typed: string): string =>
+  userId ? `user:${userId}` : `typed:${typed.trim().toLowerCase().slice(0, 100)}`;
+
+export const loginLimits = (ip: string, name: string): Limit[] => [
+  [`here:${ip}|${name}`, LOGIN_HERE],
+  [`anywhere:${name}`, LOGIN_ANYWHERE],
+];
+
+export const resetLimits = (ip: string, name: string): Limit[] => [
+  [`account:${name}`, RESETS_PER_ACCOUNT],
+  [`address:${ip}`, RESETS_PER_ADDRESS],
+];
+
+// Kept over a reload of the code while developing.
+const kept = globalThis as typeof globalThis & { __erpTries?: { login: Map<string, number[]>; reset: Map<string, number[]> } };
+const stores = (kept.__erpTries ??= { login: new Map(), reset: new Map() });
+
+export const loginTries = createTryCounter(stores.login);
+export const resetTries = createTryCounter(stores.reset);
 
 export async function getRequestIp(): Promise<string> {
   try {

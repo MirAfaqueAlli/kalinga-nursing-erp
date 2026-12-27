@@ -4510,3 +4510,15 @@ The user asked for updates that run by themselves on a server instead of one fil
 - Right after the update tsc showed 3 errors from old generated files in `.next`; they were gone after `npm run build`.
 - `next dev` now adds a block about upgrade reminders to `AGENTS.md`; leave it. When a new security hole is known, a build started by an AI tool stops once with that reminder and works on the second try. Builds by a person or a server are not stopped, and `next start` doesn't check.
 - The guides moved inside `node_modules/next/dist/docs/`: now `app/guides`, `app/api-reference`, `app/getting-started`.
+
+## 2026-12-27 — Login block, failed emails, college logo
+
+Three corrections before the ERP goes on a server. No migration.
+
+- **Login block** (`lib/auth/rate-limit.ts`): counted per login, never per address, because a whole college shares the address of its Wi-Fi (20 wrong passwords blocked everybody). Per 15 minutes: 5 wrong tries for one login from one address, 20 from all addresses together. Username and email count as one login. A try counts when it starts, so many at the same moment don't slip through; the right password takes them back. A name nobody has takes as long to answer as a real one. "Forgot password": 3 per person, 60 per address (was 15).
+- The counts are in the memory of the ERP: a restart empties them, and two servers would count separately.
+- **For the server setup:** the address comes from `x-forwarded-for`, so nginx must write it itself (`proxy_set_header X-Forwarded-For $remote_addr`), and should limit how many requests one address may send to `/login`.
+- **Failed emails** (`lib/messaging/retry-rules.ts`, `sendAgain` in `outbox.ts`, run every 10 minutes by `daily-jobs.ts`): tried again 10 minutes, 1, 4, 12 and 30 hours after they were written, then left to a person. The same for emails never sent because the ERP was stopped. Not tried again: a refused address, a password link after 45 minutes, a password email when a newer one exists, anything older than 2 days. When the mail server is off or the daily limit is reached, only one try is used each time. It replaces `sendLeftOverReminders`; no scheduler with `outbox:send` is needed any more.
+- The bell and dashboard count only emails the ERP stopped trying. The Outbox says "The ERP tries again by itself" at the others. An unreachable mail server now answers after 15 seconds instead of 2 minutes.
+- **College logo** (`lib/logo-files.ts`, `app/uploads/[name]/route.ts`): saved in `UPLOAD_DIR/logo` instead of `public/uploads`, so all files are in one folder, and shown without a restart. Logos in `public/uploads` still work; the backup needs that folder too until the logo is uploaded again.
+- Checks: 1268 unit tests, tsc, eslint, build; on a private copy with a pretend mail server (off, daily limit, refused address, three at once), 60 wrong names from one address, and the logo before and after a restart and on a receipt.

@@ -298,24 +298,6 @@ export async function runDailyReminders(p: { today?: string; actorUserId?: numbe
   return { ran: true, students: done.students, messages: done.outbox.length };
 }
 
-/** Reminders that were written but not sent because the server stopped in between. */
-export async function sendLeftOverReminders(): Promise<void> {
-  const rows = await db
-    .select({ id: messageOutbox.id })
-    .from(messageOutbox)
-    .where(
-      and(
-        eq(messageOutbox.status, "queued"),
-        eq(messageOutbox.channel, "email"),
-        eq(messageOutbox.attempts, 0),
-        inArray(messageOutbox.relatedEntity, ["fee_reminder", "fee_reminder_manual"]),
-        sql`${messageOutbox.createdAt} BETWEEN NOW() - INTERVAL 2 DAY AND NOW() - INTERVAL 10 MINUTE`,
-      ),
-    )
-    .limit(500);
-  if (rows.length > 0) await dispatchOutboxIds(rows.map((r) => r.id));
-}
-
 export async function lastReminderRun(): Promise<{ day: string; students: number; messages: number } | null | "needs74"> {
   try {
     const [row] = await db.select().from(reminderRun).orderBy(desc(reminderRun.runDate)).limit(1);

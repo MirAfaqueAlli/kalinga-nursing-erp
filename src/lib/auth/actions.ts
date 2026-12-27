@@ -11,22 +11,15 @@ import { db, withTransaction } from "@/db";
 import { institution, userAccount } from "@/db/schema";
 import { recordAudit } from "@/lib/audit";
 import { getSessionUser } from "@/lib/auth";
-import {
-  createLoginRateLimiter,
-  getRequestIp,
-  loginRateLimiter,
-} from "@/lib/auth/rate-limit";
+import { getRequestIp, loginLimits, loginTries, resetLimits, resetTries, tryName } from "@/lib/auth/rate-limit";
 import { destroySession, renewSessionAfterPasswordChange, setSession } from "@/lib/auth/session";
 import { env } from "@/lib/env";
 import { dispatchOutboxIds, queueMessage } from "@/lib/messaging/outbox";
 import { getSetting } from "@/lib/settings";
 import { shouldShowProfileCheck } from "@/lib/student-profile-check";
 
-const resetRateLimiter = createLoginRateLimiter(new Map(), {
-  windowMs: 15 * 60 * 1000,
-  maxPerAccount: 3,
-  maxPerIp: 15,
-});
+/** Compared with when nobody has that name, so that the answer takes as long as for a real login. */
+let nobodysHash: Promise<string> | undefined;
 
 function toMysqlUtcDatetime(date: Date): string {
   return date.toISOString().slice(0, 19).replace("T", " ");
@@ -61,24 +54,6 @@ export async function loginAction(formData: FormData): Promise<void> {
   const normalizedEmail = identifier.toLowerCase();
   const ip = await getRequestIp();
 
-  const limitCheck = loginRateLimiter.check(ip, identifier);
-  if (!limitCheck.allowed) {
-    await recordAudit({
-      action: "auth.login_rate_limited",
-      entityName: "user_account",
-      entityId: identifier.slice(0, 100),
-      ip,
-      newValue: { retryAfterSeconds: limitCheck.retryAfterSeconds },
-    });
-    const mins = Math.max(1, Math.ceil(limitCheck.retryAfterSeconds / 60));
-    redirect(
-      "/login?error=" +
-        encodeURIComponent(
-          `Too many failed login attempts. Try again in ${mins} minute(s).`,
-        ),
-    );
-  }
-
   const users = await db
     .select()
     .from(userAccount)
@@ -91,12 +66,30 @@ export async function loginAction(formData: FormData): Promise<void> {
     .limit(1);
 
   const user = users[0];
-  const valid = user
-    ? await bcrypt.compare(parsed.data.password, user.passwordHash)
-    : false;
+
+  const limits = loginLimits(ip, tryName(user?.userId, identifier));
+  const attempt = loginTries.take(limits);
+  if (!attempt.allowed) {
+    await recordAudit({
+      action: "auth.login_rate_limited",
+      entityName: "user_account",
+      entityId: identifier.slice(0, 100),
+      ip,
+      newValue: { retryAfterSeconds: attempt.retryAfterSeconds },
+    });
+    const mins = Math.ceil(attempt.retryAfterSeconds / 60);
+    redirect(
+      "/login?error=" +
+        encodeURIComponent(
+          `Too many wrong passwords for this login. Try again in ${mins} ${mins === 1 ? "minute" : "minutes"}.`,
+        ),
+    );
+  }
+
+  const hash = user?.passwordHash ?? (await (nobodysHash ??= bcrypt.hash(randomBytes(16).toString("hex"), 10)));
+  const valid = (await bcrypt.compare(parsed.data.password, hash)) && user !== undefined;
 
   if (!user || !valid) {
-    loginRateLimiter.recordFailure(ip, identifier);
     await recordAudit({
       userId: user?.userId ?? null,
       action: "auth.login_failed",
@@ -106,6 +99,8 @@ export async function loginAction(formData: FormData): Promise<void> {
     });
     redirect("/login?error=" + encodeURIComponent("Invalid username/email or password."));
   }
+
+  loginTries.forgive(limits);
 
   if (user.status !== "active") {
     await recordAudit({
@@ -117,8 +112,6 @@ export async function loginAction(formData: FormData): Promise<void> {
     });
     redirect("/login?error=" + encodeURIComponent("Account is not active."));
   }
-
-  loginRateLimiter.clearSuccess(ip, identifier);
 
   await db
     .update(userAccount)
@@ -223,15 +216,6 @@ export async function requestPasswordResetAction(formData: FormData): Promise<vo
 
   const identifier = parsed.data.identifier.trim();
   const ip = await getRequestIp();
-  const limitCheck = resetRateLimiter.check(ip, identifier);
-  if (!limitCheck.allowed) {
-    redirect(
-      "/forgot-password?error=" +
-        encodeURIComponent("Too many reset requests. Please try again later."),
-    );
-  }
-  resetRateLimiter.recordFailure(ip, identifier);
-
   const users = await db
     .select()
     .from(userAccount)
@@ -247,6 +231,13 @@ export async function requestPasswordResetAction(formData: FormData): Promise<vo
     .limit(1);
 
   const account = users[0];
+  if (!resetTries.take(resetLimits(ip, tryName(account?.userId, identifier))).allowed) {
+    redirect(
+      "/forgot-password?error=" +
+        encodeURIComponent("Too many reset requests. Please try again in 15 minutes."),
+    );
+  }
+
   if (account?.email) {
     const rawToken = randomBytes(32).toString("hex");
     const tokenHash = hashResetToken(rawToken);

@@ -6,7 +6,8 @@ import { keepOpenForms } from "@/lib/feedback";
 import { getLateFineRule } from "@/lib/fee-set";
 import { todayCollegeIso } from "@/lib/fees";
 import { closeOldGrievances } from "@/lib/grievances";
-import { runDailyReminders, sendLeftOverReminders } from "@/lib/reminders";
+import { sendAgain } from "@/lib/messaging/outbox";
+import { runDailyReminders } from "@/lib/reminders";
 
 /** The hour, on the college's clock, from which the morning's work is done. */
 export const MORNING_HOUR = 9;
@@ -58,9 +59,13 @@ async function tick() {
   try {
     // A server started later in the day does it then; runDailyReminders does a day only once.
     if (hourNow() >= MORNING_HOUR) await runDailyReminders();
-    await sendLeftOverReminders();
   } catch (e) {
     console.error("[daily] fee reminders:", e);
+  }
+  try {
+    await sendAgain();
+  } catch (e) {
+    console.error("[daily] emails:", e);
   } finally {
     busy = false;
   }
