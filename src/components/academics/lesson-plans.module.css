@@ -1,0 +1,694 @@
+/* Lesson plans: the list of subjects, one plan, its editor and what is printed. Sky tokens from SkyPage. */
+
+/* ---- The list of subjects ---- */
+.head,
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1.1fr) 120px 120px 170px 20px;
+  gap: 4px 24px;
+  align-items: center;
+}
+.head {
+  padding: 11px 24px;
+  border-block: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rows li + li {
+  border-top: 1px solid #edf2f7;
+}
+.rows li:last-child > a {
+  border-radius: 0 0 var(--radius) var(--radius);
+}
+.row {
+  min-height: 66px;
+  padding: 12px 24px;
+  color: var(--ink);
+  font-size: 14px;
+  text-decoration: none;
+  transition: background-color 0.15s ease;
+}
+.row:hover {
+  background: var(--sky50);
+}
+.row > svg {
+  color: var(--faint);
+}
+.row strong,
+.row small {
+  display: block;
+}
+.row strong {
+  font-size: 15px;
+  font-weight: 700;
+}
+.row small {
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.num {
+  color: var(--body);
+  font-variant-numeric: tabular-nums;
+}
+.num em {
+  display: none;
+  font-style: normal;
+}
+
+/* ---- One plan ---- */
+.messages:not(:empty) {
+  margin-bottom: 16px;
+}
+.summary {
+  margin-bottom: 16px;
+  padding: 18px 24px;
+}
+.figures {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 44px;
+  margin: 0;
+}
+.figures dt {
+  color: var(--muted);
+  font-size: 13px;
+}
+.figures dd {
+  margin: 2px 0 0;
+  color: var(--ink);
+  font-size: 21px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.figures dd small {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+.figures > :last-child {
+  margin-left: auto;
+}
+.notes {
+  display: grid;
+  gap: 7px;
+  margin: 14px 0 0;
+  padding: 14px 0 0;
+  border-top: 1px solid var(--line);
+  color: var(--body);
+  font-size: 14px;
+  list-style: none;
+}
+.notes a {
+  color: var(--sky700);
+  font-weight: 600;
+}
+.notes .bad {
+  color: var(--red);
+  font-weight: 600;
+}
+.notes .late {
+  color: var(--amber);
+  font-weight: 600;
+}
+.part {
+  margin: 22px 0 10px;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 700;
+}
+.part small {
+  margin-left: 8px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+.unit + .unit {
+  border-top: 1px solid var(--line);
+}
+.unit > summary {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) auto auto 20px;
+  gap: 4px 18px;
+  align-items: center;
+  min-height: 64px;
+  padding: 12px 24px;
+  cursor: pointer;
+  list-style: none;
+}
+.unit > summary::-webkit-details-marker {
+  display: none;
+}
+.unit > summary:hover {
+  background: var(--sky50);
+}
+.unit > summary:focus-visible {
+  outline: 2px solid var(--sky600);
+  outline-offset: -2px;
+}
+.unit:first-child > summary {
+  border-radius: var(--radius) var(--radius) 0 0;
+}
+.unit > summary > svg {
+  color: var(--faint);
+  transition: transform 0.2s ease;
+}
+.unit[open] > summary > svg {
+  transform: rotate(180deg);
+}
+.no {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: var(--sky50);
+  color: var(--sky800);
+  font-size: 13.5px;
+  font-weight: 700;
+}
+.done .no {
+  background: #e6f6ec;
+  color: #1c7a45;
+}
+.unitName strong,
+.unitName small {
+  display: block;
+}
+.unitName strong {
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 700;
+}
+.unitName small,
+.unitMeta {
+  color: var(--muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.topics {
+  margin: 0;
+  padding: 0 0 6px;
+  list-style: none;
+}
+.topic {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) 90px 230px 18px;
+  gap: 2px 18px;
+  align-items: center;
+  min-height: 48px;
+  padding: 8px 24px 8px 38px;
+  border-top: 1px solid #edf2f7;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.45;
+  text-decoration: none;
+}
+.topic:hover {
+  background: var(--sky50);
+}
+.topic > svg {
+  color: var(--faint);
+}
+.topic > .tick {
+  color: #1c7a45;
+}
+.topic .kind {
+  margin-left: 8px;
+  white-space: nowrap;
+}
+.topic small {
+  display: block;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.when {
+  color: var(--body);
+  font-variant-numeric: tabular-nums;
+}
+.when.none {
+  color: var(--amber);
+  font-weight: 600;
+}
+.unitFoot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  align-items: center;
+  padding: 6px 24px 18px 76px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+/* ---- No plan yet ---- */
+.start {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+}
+.start > section {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 24px;
+}
+.start h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+}
+.start p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+.start form {
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+  width: 100%;
+}
+.start select {
+  width: 100%;
+}
+.choose {
+  display: grid;
+  gap: 9px;
+  width: 100%;
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--sky50);
+  list-style: none;
+}
+.wide {
+  grid-column: 1 / -1;
+}
+
+/* ---- Changing the topics of a unit ---- */
+.editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 340px);
+  gap: 16px;
+  align-items: start;
+}
+.editor.alone {
+  grid-template-columns: minmax(0, 1fr);
+}
+.editRows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.editRow,
+.editHead {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) 130px 84px 40px;
+  gap: 8px 14px;
+  align-items: center;
+  padding: 10px 20px;
+}
+.editRow {
+  border-top: 1px solid #edf2f7;
+}
+.editHead {
+  padding-block: 12px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+.editRow textarea {
+  min-height: 46px;
+  padding-block: 11px;
+  line-height: 1.45;
+  resize: none;
+  field-sizing: content;
+}
+.moves {
+  display: grid;
+}
+.moves button,
+.remove {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+.moves button {
+  width: 30px;
+  height: 24px;
+}
+.remove {
+  width: 40px;
+  height: 40px;
+}
+.moves button:hover:not(:disabled),
+.remove:hover {
+  background: var(--sky100);
+  color: var(--sky800);
+}
+.moves button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.wasTaught {
+  color: #1c7a45;
+  font-size: 12px;
+  font-weight: 700;
+}
+.addRow {
+  padding: 12px 20px 18px;
+  border-top: 1px solid #edf2f7;
+}
+.fromSyllabus {
+  position: sticky;
+  top: 90px;
+  max-height: calc(100dvh - 190px);
+  padding: 18px 20px;
+  overflow-y: auto;
+}
+.fromSyllabus h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+}
+.fromSyllabus > p {
+  margin: 3px 0 12px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.fromSyllabus ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.fromSyllabus li button {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  gap: 9px;
+  width: 100%;
+  padding: 9px 11px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 13.5px;
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+}
+.fromSyllabus li button:hover {
+  border-color: var(--sky400);
+  background: var(--sky50);
+}
+.fromSyllabus li svg {
+  margin-top: 2px;
+  color: var(--sky700);
+}
+
+/* ---- Taught already ---- */
+.taughtBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  margin-bottom: 16px;
+  padding: 16px 24px;
+}
+.taughtBar input[type="date"] {
+  width: 180px;
+}
+.taughtBar p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13.5px;
+}
+.tickUnit {
+  padding: 14px 24px;
+}
+.tickUnit + .tickUnit {
+  border-top: 1px solid var(--line);
+}
+.tickUnit > label {
+  font-weight: 700;
+}
+.tickUnit ul {
+  display: grid;
+  gap: 11px;
+  margin: 12px 0 2px;
+  padding: 0 0 0 30px;
+  list-style: none;
+}
+.tickUnit li small {
+  margin-left: 6px;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+/* ---- One topic ---- */
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 14px 28px;
+  margin: 0 0 16px;
+  padding: 18px 24px;
+}
+.facts dt {
+  color: var(--muted);
+  font-size: 13px;
+}
+.facts dd {
+  margin: 2px 0 0;
+  color: var(--ink);
+  font-size: 14.5px;
+  font-weight: 600;
+}
+.details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 20px;
+  padding: 22px 24px;
+}
+.details textarea {
+  min-height: 96px;
+  resize: vertical;
+}
+.details .big textarea {
+  min-height: 150px;
+}
+.details dt {
+  margin-bottom: 3px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.details dd {
+  margin: 0;
+  color: var(--ink);
+  font-size: 14.5px;
+  white-space: pre-line;
+}
+.detailsFoot {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+/* ---- Paper ---- */
+.paper {
+  display: none;
+}
+
+@media (max-width: 1000px) {
+  .editor {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fromSyllabus {
+    position: static;
+    max-height: none;
+  }
+}
+@media (max-width: 860px) {
+  .head {
+    display: none;
+  }
+  .rows {
+    border-top: 1px solid var(--line);
+  }
+  .row {
+    grid-template-columns: minmax(0, 1fr) auto 18px;
+    padding: 14px 16px;
+  }
+  .row > :nth-child(1) {
+    grid-column: 1 / 3;
+  }
+  .row > :nth-child(2) {
+    grid-column: 1 / 3;
+  }
+  .row > :nth-child(3),
+  .row > :nth-child(4) {
+    grid-column: 1;
+  }
+  .row > :nth-child(5) {
+    grid-area: 3 / 2 / 5 / 3;
+    align-self: end;
+  }
+  .row > svg {
+    grid-area: 1 / 3 / 5 / 4;
+    align-self: center;
+  }
+  .num em {
+    display: inline;
+  }
+  .summary,
+  .taughtBar,
+  .tickUnit,
+  .details,
+  .facts {
+    padding-inline: 16px;
+  }
+  .figures {
+    gap: 12px 28px;
+  }
+  .figures > :last-child {
+    margin-left: 0;
+  }
+  .unit > summary {
+    grid-template-columns: 32px minmax(0, 1fr) 20px;
+    gap: 2px 12px;
+    padding-inline: 16px;
+  }
+  .unit > summary > :nth-child(3) {
+    grid-area: 2 / 2;
+  }
+  .unit > summary > :nth-child(4) {
+    grid-area: 3 / 2;
+  }
+  .unit > summary > svg {
+    grid-area: 1 / 3 / 4 / 4;
+  }
+  .no {
+    grid-row: 1 / 4;
+    align-self: start;
+  }
+  .topic {
+    grid-template-columns: 18px minmax(0, 1fr) 16px;
+    gap: 1px 10px;
+    padding: 11px 16px;
+  }
+  .topic > :nth-child(3),
+  .topic > :nth-child(4) {
+    grid-column: 2;
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .topic > svg:last-child {
+    grid-area: 1 / 3 / 4 / 4;
+  }
+  .topic > :first-child {
+    align-self: start;
+    margin-top: 2px;
+  }
+  .unitFoot {
+    padding: 8px 16px 16px;
+  }
+  .details {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .editHead {
+    display: none;
+  }
+  .editRow {
+    grid-template-columns: 30px minmax(0, 1fr) 84px 40px;
+    padding: 12px 14px;
+  }
+  .editRow > :nth-child(2) {
+    grid-column: 2 / -1;
+  }
+  .editRow > :nth-child(3) {
+    grid-column: 2;
+  }
+  .editRow > :nth-child(4) {
+    grid-column: 3;
+  }
+  .editRow > :nth-child(5) {
+    grid-column: 4;
+  }
+}
+
+@media print {
+  .paper {
+    display: block;
+    color: #0f172a;
+    font-size: 11px;
+  }
+  .paper h1 {
+    margin: 0 0 2px;
+    font-size: 15px;
+    font-weight: 800;
+    text-align: center;
+    text-transform: uppercase;
+  }
+  .paper > p {
+    margin: 0 0 8px;
+    text-align: center;
+  }
+  .paper table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .paper :is(th, td) {
+    padding: 4px 6px;
+    border: 1px solid #9fb0bf;
+    line-height: 1.35;
+    text-align: left;
+    vertical-align: top;
+  }
+  .paper thead th {
+    background: #eef4f9;
+    font-weight: 700;
+  }
+  .paper .unitLine th {
+    background: #f6f9fc;
+    break-after: avoid;
+  }
+  .paper tr {
+    break-inside: avoid;
+  }
+  .paper .narrow {
+    width: 60px;
+    text-align: center;
+  }
+  .paper .date {
+    width: 172px;
+  }
+  .paper .teacher {
+    width: 170px;
+  }
+  .paper .lesson th {
+    width: 170px;
+    background: #f6f9fc;
+  }
+  .paper .lesson td {
+    white-space: pre-line;
+  }
+  .paper .lesson .room td {
+    height: 74px;
+  }
+}

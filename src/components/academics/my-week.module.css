@@ -1,0 +1,229 @@
+/* One's own week: the student's timetable and the teacher's classes. */
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.bar h2 {
+  margin: 0 8px 0 0;
+  color: var(--ink);
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.bar > :last-child {
+  margin-left: auto;
+}
+.sheet {
+  overflow: hidden;
+  margin-top: 16px;
+}
+.sheet .grid {
+  border-top: 0;
+}
+.grid tbody th small {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.grid thead b {
+  font-variant-numeric: tabular-nums;
+}
+.grid tr.today > th {
+  box-shadow: inset 4px 0 0 var(--sky600);
+  background: var(--sky50);
+  color: var(--sky700);
+}
+.grid tr.today > td {
+  background: #fafdff;
+}
+/* Of a day with a banner only, or above its classes. */
+.grid tr.bannerRow,
+.grid td.bannerCell {
+  height: auto;
+}
+.grid td.bannerCell {
+  vertical-align: middle;
+}
+.banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 14px;
+  border-radius: 10px;
+  background: var(--amber-soft);
+  color: var(--amber);
+  font-size: 13.5px;
+  font-weight: 700;
+}
+.banner > svg {
+  flex: none;
+}
+.banner + .banner {
+  margin-top: 4px;
+}
+.exam {
+  border-left-color: var(--amber);
+  background: var(--amber-soft);
+}
+.asked {
+  box-shadow: 0 0 0 2px var(--amber);
+}
+.muted {
+  border-left-color: #c3d0db;
+  background: #f4f7fa;
+}
+.muted > strong,
+.muted > span:not([class*="pill"]) {
+  color: var(--muted);
+}
+.muted > strong {
+  font-weight: 600;
+}
+.notes,
+.actions {
+  display: flex !important;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 5px;
+}
+.notes > span {
+  padding: 1px 8px;
+  /* The card has the same soft colours. */
+  background: #fff;
+  font-size: 11px;
+  white-space: normal;
+}
+.actions {
+  margin-top: 8px;
+}
+.actions :is(button, a) {
+  height: 32px;
+  padding: 0 11px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.actions a.marked {
+  height: auto;
+  padding: 2px 9px;
+  font-size: 11px;
+}
+
+/* Phones: the days on top, one of them below. */
+.days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  padding: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.days a {
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+  padding: 8px 0;
+  border-radius: 14px;
+  color: var(--body);
+  text-decoration: none;
+}
+.days small {
+  color: var(--muted);
+  font-size: 11.5px;
+}
+.days b {
+  font-size: 15.5px;
+}
+.days a[aria-current] {
+  background: var(--sky600);
+}
+.days a[aria-current] :is(b, small) {
+  color: #fff;
+}
+.days a.isToday:not([aria-current]) b {
+  color: var(--sky700);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.oneDay {
+  display: grid;
+  gap: 8px;
+  padding: 14px;
+}
+.oneDay > h3 {
+  margin: 0 2px 2px;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 700;
+}
+.oneDay .banner + .banner {
+  margin-top: 0;
+}
+.oneDay > p {
+  margin: 0;
+  padding: 18px 2px;
+  color: var(--muted);
+}
+.oneDay .slot {
+  padding: 11px 13px;
+}
+.oneDay .slot > * {
+  font-size: 13.5px;
+}
+.oneDay .slot > strong {
+  font-size: 15px;
+}
+.oneDay .notes > span {
+  font-size: 12px;
+}
+.oneDay .actions :is(button, a) {
+  height: 40px;
+  padding: 0 16px;
+  font-size: 13.5px;
+}
+.oneDay .actions a.marked {
+  height: auto;
+  padding: 5px 12px;
+  font-size: 12.5px;
+}
+.waiting {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 16px;
+  padding: 12px 14px 12px 20px;
+  color: var(--ink);
+  font-weight: 700;
+}
+
+@media (max-width: 760px) {
+  .bar h2 {
+    width: 100%;
+  }
+  .bar > :last-child {
+    display: none;
+  }
+}
+@media print {
+  .sheet {
+    overflow: visible;
+    margin-top: 0;
+    border-radius: 0;
+  }
+  .actions {
+    display: none !important;
+  }
+  .grid tr.today > * {
+    box-shadow: none;
+    background: none;
+  }
+  .banner {
+    padding: 5px 8px;
+    font-size: 11.5px;
+  }
+}

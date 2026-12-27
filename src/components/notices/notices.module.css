@@ -1,0 +1,343 @@
+/* Notice-only pieces. Colours come from the --sky* variables set by <SkyPage>. */
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.toolbarNote {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* --------------------------------------------------------- Reader's list */
+.list {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.item {
+  position: relative;
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 18px;
+  padding: 18px 22px 18px 18px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: var(--shadow);
+  color: inherit;
+  text-decoration: none;
+  transition:
+    border-color 0.2s ease,
+    transform 0.2s ease;
+}
+.item:hover {
+  border-color: var(--sky400);
+  transform: translateY(-1px);
+}
+.unread {
+  border-color: var(--sky200);
+  background: linear-gradient(90deg, var(--sky50) 0%, #fff 38%);
+}
+.dateTile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 64px;
+  border-radius: 16px;
+  background: var(--sky50);
+  color: var(--sky800);
+}
+.unread .dateTile {
+  background: var(--sky700);
+  color: #fff;
+}
+.dateTile strong {
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+.dateTile span {
+  margin-top: 3px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.newTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-right: 2px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--sky700);
+}
+.newTag::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--sky600);
+  box-shadow: 0 0 0 4px rgb(62 160 230 / 0.18);
+}
+.title {
+  margin: 8px 0 0;
+  font-size: 16.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+}
+.unread .title {
+  font-weight: 800;
+}
+.number {
+  color: var(--faint);
+  font-weight: 600;
+}
+.snippet {
+  margin: 5px 0 0;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+.byline {
+  margin-top: 8px;
+  font-size: 12.5px;
+  color: var(--faint);
+}
+.chevron {
+  align-self: center;
+  color: #b6c4d2;
+}
+.item:hover .chevron {
+  color: var(--sky600);
+}
+
+/* ------------------------------------------------------------ Manage table */
+.rowNumber {
+  margin-bottom: 3px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--sky700);
+  font-variant-numeric: tabular-nums;
+}
+.noticeLink {
+  font-weight: 700;
+  color: var(--ink);
+  text-decoration: none;
+}
+.noticeLink:hover {
+  color: var(--sky700);
+}
+.rowMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 7px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.audience {
+  max-width: 240px;
+  font-size: 13px;
+  color: var(--body);
+}
+.dates {
+  font-size: 13px;
+  white-space: nowrap;
+  color: var(--body);
+}
+.datesSub {
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--faint);
+}
+.reach {
+  min-width: 120px;
+}
+.reachText {
+  font-size: 13px;
+  white-space: nowrap;
+  color: var(--body);
+}
+.reachText strong {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.reachBar {
+  height: 6px;
+  margin-top: 7px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #edf2f7;
+}
+.reachBar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--sky600), var(--sky400));
+}
+.rowActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.rowActions form {
+  display: contents;
+}
+
+/* ----------------------------------------------------------- One notice */
+.article {
+  padding: 30px 34px;
+}
+.body {
+  /* Long lines are hard to read: the text keeps a comfortable width inside the full-width card. */
+  max-width: 900px;
+  margin: 0;
+  font-size: 15.5px;
+  line-height: 1.75;
+  white-space: pre-wrap;
+  color: var(--ink);
+}
+.noBody {
+  margin: 0;
+  color: var(--muted);
+}
+.attachment {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 24px;
+  padding: 14px 18px;
+  border: 1px solid var(--sky100);
+  border-radius: 18px;
+  background: var(--sky50);
+  color: inherit;
+  text-decoration: none;
+}
+.attachment:hover {
+  border-color: var(--sky400);
+}
+.attachmentIcon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  background: #fff;
+  color: var(--sky700);
+}
+.attachment strong {
+  display: block;
+  font-size: 14px;
+}
+.attachment span {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 14px;
+  margin: 0;
+}
+.facts div {
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--paper);
+}
+.facts dt {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.facts dd {
+  margin: 4px 0 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* ------------------------------------------------------------------ Form */
+.groupsPanel,
+.scheduleField {
+  display: none;
+}
+.form:has(input[name="audience"][value="groups"]:checked) .groupsPanel {
+  display: grid;
+}
+.form:has(input[name="publishMode"][value="schedule"]:checked) .scheduleField {
+  display: block;
+}
+.groupsPanel {
+  gap: 20px;
+  margin-top: 18px;
+  padding: 20px;
+  border-radius: 18px;
+  background: var(--paper);
+}
+.whenGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 18px;
+}
+.current {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin-top: 10px;
+  font-size: 13px;
+}
+
+@media (max-width: 760px) {
+  .item {
+    grid-template-columns: 52px minmax(0, 1fr);
+    gap: 14px;
+    padding: 16px;
+  }
+  .dateTile {
+    height: 52px;
+  }
+  .chevron {
+    display: none;
+  }
+  .article {
+    padding: 22px;
+  }
+  .whenGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .audience {
+    max-width: none;
+  }
+  .rowActions {
+    justify-content: flex-start;
+    margin-top: 8px;
+  }
+}

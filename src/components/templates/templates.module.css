@@ -1,0 +1,236 @@
+/* Core → Templates: rows, the gate note and the wide edit window with its live preview.
+   The group picker on the left reuses core/masters.module.css. Sky tokens from SkyPage. */
+
+.head {
+  padding: 20px 24px 14px;
+  border-bottom: 1px solid var(--line);
+}
+.head h2 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.gate {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin-top: 10px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--amber-soft);
+  color: var(--amber);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.gate a {
+  color: var(--sky700);
+  text-decoration: none;
+}
+.gate a:hover {
+  text-decoration: underline;
+}
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 20px;
+  padding: 15px 24px;
+}
+.row + .row {
+  border-top: 1px solid var(--line);
+}
+.rowOff {
+  background: #fafbfd;
+}
+.text {
+  flex: 1 1 360px;
+  min-width: 0;
+}
+.text strong {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  font-size: 14.5px;
+  font-weight: 700;
+}
+.text p {
+  margin: 3px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.rowOff .text strong {
+  color: var(--muted);
+}
+.controls {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 14px;
+}
+.lock {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--faint);
+}
+.unused {
+  margin-top: 14px;
+  padding: 0 4px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.unused summary {
+  width: fit-content;
+  cursor: pointer;
+  font-weight: 600;
+}
+.unused ul {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  list-style: disc;
+}
+
+/* Edit window */
+.wide {
+  width: min(1080px, calc(100vw - 32px)) !important;
+}
+.editor {
+  margin-top: 4px;
+}
+.meta {
+  margin: 0 0 16px !important;
+  font-size: 13px !important;
+}
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 20px;
+}
+.fields {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+}
+.body {
+  font-size: 13.5px !important;
+  line-height: 1.6 !important;
+  resize: vertical;
+}
+.insertLabel {
+  display: block;
+  margin-bottom: 7px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.chip {
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--body);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 0.14s ease,
+    border-color 0.14s ease;
+}
+.chip:hover {
+  border-color: var(--sky200);
+  background: var(--sky50);
+  color: var(--sky800);
+}
+.chipNeeded {
+  border-color: var(--sky200);
+  color: var(--sky800);
+}
+.preview {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.previewLabel {
+  margin-bottom: 7px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.paper {
+  flex: 1;
+  min-height: 220px;
+  max-height: 460px;
+  overflow: auto;
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: linear-gradient(180deg, var(--sky50), #fff 120px);
+}
+.paper strong {
+  display: block;
+  margin-bottom: 10px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.paper p {
+  margin: 0;
+  font-size: 14px !important;
+  line-height: 1.6 !important;
+  color: var(--body) !important;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.certificate {
+  background: #fff;
+  text-align: center;
+}
+.warn {
+  margin-top: 12px !important;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--amber-soft);
+  color: var(--amber) !important;
+  font-size: 13px !important;
+}
+.msg {
+  margin-top: 12px !important;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 20px;
+}
+.actionsRight {
+  display: flex;
+  gap: 10px;
+}
+
+@media (max-width: 860px) {
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .paper {
+    min-height: 0;
+  }
+}
+@media (max-width: 760px) {
+  .head,
+  .row {
+    padding-inline: 16px;
+  }
+}

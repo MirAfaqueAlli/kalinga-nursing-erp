@@ -1,0 +1,107 @@
+/* PhotoCropper on sky pages (look="sky"). */
+.box {
+  display: grid;
+  gap: 12px;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px;
+}
+.img,
+.empty {
+  flex: none;
+  width: 96px;
+  height: 114px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  object-fit: cover;
+}
+.empty {
+  display: grid;
+  place-items: center;
+  border-style: dashed;
+  background: var(--sky50);
+  color: var(--faint);
+  font-size: 12px;
+}
+.side {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+.title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--body);
+}
+.file {
+  max-width: 100%;
+  font-size: 13px;
+  color: var(--muted);
+}
+.file::file-selector-button {
+  margin-right: 10px;
+  padding: 7px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.file::file-selector-button:hover {
+  background: var(--sky50);
+}
+.remove {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--red);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.crop {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 16px;
+  border: 1px solid var(--sky200);
+  background: var(--sky50);
+}
+.canvas {
+  width: 128px;
+  height: 128px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: #fff;
+}
+.sliders {
+  flex: 1;
+  min-width: 200px;
+  display: grid;
+  gap: 8px;
+  font-size: 13px;
+}
+.sliders input {
+  width: 100%;
+  accent-color: var(--sky600);
+}
+.sliderLabel {
+  display: block;
+  font-weight: 600;
+  color: var(--muted);
+}
+.buttons {
+  display: flex;
+  gap: 8px;
+}
+.error {
+  margin: 0;
+  font-size: 13px;
+  color: var(--red);
+}

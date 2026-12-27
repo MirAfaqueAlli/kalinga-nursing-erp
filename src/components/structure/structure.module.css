@@ -1,0 +1,126 @@
+/* Core → College Structure: figures band, programme cards and batch tiles. Sky tokens from SkyPage. */
+
+.bandWrap {
+  margin-bottom: 20px;
+  overflow: hidden;
+  border-radius: 20px;
+  box-shadow: 0 14px 34px -22px rgb(22 115 184 / 0.55);
+}
+.cards {
+  display: grid;
+  gap: 16px;
+}
+.off {
+  opacity: 0.65;
+}
+.progHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  padding: 18px 24px;
+}
+.progHead > a {
+  flex: none;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--sky700);
+  text-decoration: none;
+}
+.progHead > a:hover {
+  text-decoration: underline;
+}
+.body {
+  padding: 0 24px 20px;
+}
+.batches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 12px;
+}
+.batch {
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: linear-gradient(180deg, var(--sky50), #fff 70%);
+}
+.batchTop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.batchTop strong {
+  display: block;
+  font-size: 15px;
+  font-weight: 700;
+}
+.batchTop a {
+  flex: none;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--sky700);
+  text-decoration: none;
+}
+.batchTop a:hover {
+  text-decoration: underline;
+}
+.meta {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.amber {
+  color: var(--amber);
+  font-weight: 600;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+.empty {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: var(--amber-soft);
+  color: var(--amber);
+  font-size: 14px;
+  font-weight: 600;
+}
+.closed {
+  margin-top: 12px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.closed summary {
+  cursor: pointer;
+  width: fit-content;
+}
+.closed ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  list-style: disc;
+}
+
+@media (max-width: 640px) {
+  .bandWrap > nav {
+    grid-auto-flow: row;
+    grid-template-columns: 1fr 1fr;
+  }
+  .progHead {
+    align-items: flex-start;
+    padding: 16px;
+  }
+  .body {
+    padding: 0 16px 16px;
+  }
+  .batches {
+    grid-template-columns: 1fr;
+  }
+}

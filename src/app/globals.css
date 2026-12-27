@@ -1,0 +1,487 @@
+@import "tailwindcss";
+
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0a0a0a;
+    --foreground: #ededed;
+  }
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+}
+
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 10mm;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
+
+/* =============================================================================
+   The sky tokens: the colours of the dashboard / sky kit (components/sky).
+   Shared by the skin below and by PageHeader / the banners (components/page.tsx).
+   ========================================================================== */
+.sky-tokens {
+  --sky900: #0b3b66;
+  --sky800: #0f5c99;
+  --sky700: #1673b8;
+  --sky600: #2389d6;
+  --sky500: #3ea0e6;
+  --sky400: #72bdf0;
+  --sky200: #bfe0f8;
+  --sky100: #d9edfb;
+  --sky50: #eef7fe;
+  --ink: #0f2233;
+  --body: #34495c;
+  --muted: #5f7082;
+  --faint: #8a99a8;
+  --line: #e3ebf2;
+  --paper: #f4f8fc;
+  --amber: #a8650f;
+  --amber-soft: #fff4e2;
+  --red: #c0483f;
+  --red-soft: #fdeeed;
+  --green: #22855f;
+  --green-soft: #e7f6ef;
+  font-family: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+}
+
+/* =============================================================================
+   The skin: every page not yet rebuilt with the sky kit (see
+   src/components/skin-scope.tsx) gets the dashboard's light-blue look.
+   Works by re-pointing Tailwind's colour variables inside `.skin`, plus a few
+   unlayered element rules (unlayered CSS outranks Tailwind's layers).
+   Each module is rebuilt with the sky kit in turn; then it leaves the skin.
+   ========================================================================== */
+
+/* `.skin-palette` gives only the colours: for old components (e.g. the head picker)
+   used inside pages already rebuilt with the sky kit. */
+.skin,
+.skin-palette {
+  /* Neutrals (re-pointed slate scale): the sky kit's greys and ink. */
+  --color-slate-50: #f4f8fc;
+  --color-slate-100: #edf3f8;
+  --color-slate-200: #e3ebf2;
+  --color-slate-300: #cfdbe6;
+  --color-slate-400: #8a99a8;
+  --color-slate-500: #5f7082;
+  --color-slate-600: #4a5d70;
+  --color-slate-700: #34495c;
+  --color-slate-800: #1d3346;
+  --color-slate-900: #0f2233;
+  --color-slate-950: #0a1826;
+
+  /* Accent (re-pointed teal scale): nursing light blue. 600/700 carry white text. */
+  --color-teal-50: #eef7fe;
+  --color-teal-100: #d9edfb;
+  --color-teal-200: #bfe0f8;
+  --color-teal-300: #9fd0f4;
+  --color-teal-400: #72bdf0;
+  --color-teal-500: #2389d6;
+  --color-teal-600: #1673b8;
+  --color-teal-700: #0f5c99;
+  --color-teal-800: #0d4d82;
+  --color-teal-900: #0b3b66;
+
+  /* Status tones, as in the sky kit. */
+  --color-emerald-50: #e7f6ef;
+  --color-emerald-100: #d3ede1;
+  --color-emerald-200: #b1dac6;
+  --color-emerald-600: #22855f;
+  --color-emerald-700: #1b6b4c;
+  --color-amber-50: #fff4e2;
+  --color-amber-100: #fbe6c4;
+  --color-amber-200: #f0c27a;
+  --color-amber-700: #a8650f;
+  --color-amber-800: #7d5317;
+  --color-red-50: #fdeeed;
+  --color-red-100: #f8dcda;
+  --color-red-200: #f3d2cf;
+  --color-red-600: #c0483f;
+  --color-red-700: #9b3a32;
+
+  /* Geometry: rounder, like the sky cards. */
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 18px;
+  --radius-2xl: 22px;
+
+  --skin-ink: #0f2233;
+  --skin-rule: #e3ebf2;
+  --skin-accent: #1673b8;
+  --skin-focus: rgb(114 189 240 / 0.35);
+  --skin-card-shadow: 0 12px 32px -24px rgb(15 60 100 / 0.45);
+}
+.skin {
+  background-color: #f4f8fc;
+  color: var(--skin-ink);
+  font-size: 14.5px;
+  -webkit-font-smoothing: antialiased;
+}
+.skin :where(button, input, select, textarea) {
+  font-family: inherit;
+}
+
+/* --- Surfaces ------------------------------------------------------------------ */
+.skin .rounded-xl.border,
+.skin .rounded-2xl.border {
+  border-color: var(--skin-rule);
+  box-shadow: var(--skin-card-shadow);
+}
+.skin a.rounded-xl.border {
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+}
+.skin a.rounded-xl.border:hover {
+  transform: translateY(-1px);
+  border-color: var(--color-teal-200);
+  box-shadow: 0 16px 32px -20px rgb(15 60 100 / 0.45);
+}
+
+/* Stat tiles (dashboard KPI style): a card whose direct child is the big number. */
+.skin .rounded-xl.border:has(> .text-2xl) {
+  position: relative;
+  overflow: hidden;
+}
+.skin .rounded-xl.border:has(> .text-2xl) > div:first-child {
+  font-size: 11px;
+  font-weight: 650;
+  color: var(--color-slate-500);
+}
+.skin :is(.text-2xl, .text-3xl).font-bold {
+  font-size: 25px;
+  font-weight: 780;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.skin :is(h2, h3).font-semibold {
+  letter-spacing: -0.006em;
+}
+
+/* --- Tables -------------------------------------------------------------------- */
+.skin table {
+  font-variant-numeric: tabular-nums;
+}
+.skin thead th {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--color-slate-500);
+}
+.skin thead tr {
+  background-color: var(--color-slate-50);
+  border-bottom-color: var(--skin-rule);
+}
+.skin tbody tr {
+  transition: background-color 0.12s ease;
+}
+.skin tbody tr:hover {
+  background-color: rgb(234 242 251 / 0.6);
+}
+
+/* --- Form controls --------------------------------------------------------------- */
+.skin label.mb-1.block {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.015em;
+  color: var(--color-slate-600);
+}
+.skin
+  :is(
+    input:not([type="checkbox"], [type="radio"], [type="hidden"], [type="file"], [type="color"], [type="range"], [type="submit"], [type="button"]),
+    select,
+    textarea
+  ) {
+  background-color: #fff;
+  border-color: var(--color-slate-300);
+  color: var(--skin-ink);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.skin
+  :is(
+    input:not([type="checkbox"], [type="radio"], [type="hidden"], [type="file"], [type="color"], [type="range"], [type="submit"], [type="button"]),
+    select,
+    textarea
+  ):hover:not(:focus, :disabled) {
+  border-color: var(--color-slate-400);
+}
+.skin :is(input, select, textarea):focus,
+.skin :is(input, select, textarea):focus-visible {
+  outline: none;
+  border-color: var(--skin-accent);
+  box-shadow: 0 0 0 3px var(--skin-focus);
+}
+.skin :is(input, select, textarea):disabled {
+  background-color: var(--color-slate-50);
+  color: var(--color-slate-500);
+  cursor: not-allowed;
+}
+.skin :is(input, textarea)::placeholder {
+  color: var(--color-slate-400);
+}
+.skin select:not([multiple]) {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 1.9rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M3 4.5 6 7.5 9 4.5' stroke='%236c6a62' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.6rem center;
+  background-size: 0.75rem;
+}
+.skin input[type="checkbox"],
+.skin input[type="radio"] {
+  accent-color: var(--skin-accent);
+}
+.skin input[type="file"]::file-selector-button {
+  margin-right: 0.75rem;
+  border: 1px solid var(--color-slate-300);
+  border-radius: 6px;
+  background: #fff;
+  padding: 0.35rem 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-slate-700);
+  cursor: pointer;
+}
+
+/* --- Buttons & links: pills, like the sky kit ------------------------------------------- */
+/* Filled buttons (teal, or the old dark slate ones) become the blue primary pill. */
+.skin :is(button, a)[class~="bg-teal-600"],
+.skin :is(button, a)[class~="bg-teal-700"],
+.skin :is(button, a)[class~="bg-slate-900"],
+.skin :is(button, a)[class~="bg-slate-800"] {
+  border-radius: 999px;
+  background-color: var(--sky700);
+  color: #fff;
+  font-weight: 600;
+  transition: background-color 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease;
+}
+.skin :is(button, a)[class~="bg-teal-600"]:hover:not(:disabled),
+.skin :is(button, a)[class~="bg-teal-700"]:hover:not(:disabled),
+.skin :is(button, a)[class~="bg-slate-900"]:hover:not(:disabled),
+.skin :is(button, a)[class~="bg-slate-800"]:hover:not(:disabled) {
+  background-color: var(--sky800);
+}
+/* Outlined and red buttons: pills too. */
+.skin button:is(.rounded, .rounded-md, .rounded-lg):is(.border, [class~="bg-red-600"]),
+.skin a:is(.rounded, .rounded-md, .rounded-lg).border[class*="py-1"],
+.skin a:is(.rounded, .rounded-md, .rounded-lg).border[class*="py-2"] {
+  border-radius: 999px;
+  font-weight: 600;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+}
+.skin button:is(.rounded, .rounded-md, .rounded-lg).border:hover:not(:disabled),
+.skin a:is(.rounded, .rounded-md, .rounded-lg).border:is([class*="py-1"], [class*="py-2"]):hover {
+  border-color: var(--sky600);
+  color: var(--sky700);
+}
+.skin :is(button, a)[class*="rounded"]:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.skin :is(button, a, summary):focus-visible {
+  outline: 2px solid var(--color-teal-400);
+  outline-offset: 2px;
+}
+.skin button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* --- Status chips: small pills get a hairline ring and a leading dot ---------------- */
+.skin span.rounded-full[class*="py-0.5"] {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 20%, transparent);
+  line-height: 1.35;
+}
+.skin span.rounded-full[class*="py-0.5"]::before {
+  content: "";
+  width: 0.375rem;
+  height: 0.375rem;
+  flex: none;
+  border-radius: 9999px;
+  background: currentColor;
+  opacity: 0.8;
+}
+
+/* --- Disclosure ----------------------------------------------------------------------- */
+.skin details > summary:not(:has(svg)) {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  list-style: none;
+  cursor: pointer;
+}
+.skin details > summary:not(:has(svg))::-webkit-details-marker {
+  display: none;
+}
+.skin details > summary:not(:has(svg))::before {
+  content: "";
+  width: 0.45rem;
+  height: 0.45rem;
+  flex: none;
+  border-right: 1.5px solid var(--skin-accent);
+  border-bottom: 1.5px solid var(--skin-accent);
+  transform: rotate(-45deg);
+  transition: transform 0.15s ease;
+}
+.skin details[open] > summary:not(:has(svg))::before {
+  transform: rotate(45deg);
+}
+
+/* --- Scroll containers ------------------------------------------------------------------ */
+.skin .overflow-x-auto {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-slate-300) transparent;
+}
+
+/* --- Width: the whole content area, capped on very wide screens (as SkyPage) ------------ */
+.skin > * {
+  max-width: 1600px;
+  margin-inline: auto;
+}
+
+/* --- Required fields: an asterisk after the label of any editable required control --- */
+.skin label:not(:has(.req)):has(+ :is(input, select, textarea):required:not(:disabled))::after {
+  content: "*";
+  margin-left: 0.2rem;
+  color: var(--color-red-600);
+  font-weight: 600;
+}
+/* A label that writes its own asterisk: same red, no second one. */
+.skin .req {
+  color: var(--color-red-600);
+  font-weight: 600;
+}
+.skin :is(input, select, textarea):user-invalid {
+  border-color: var(--color-red-500);
+  box-shadow: 0 0 0 3px rgb(196 91 91 / 0.14);
+}
+
+/* --- Motion: a short, light rise on load (opacity + transform only) --------------------- */
+@keyframes skin-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+.skin > * > :not(input, script, style, dialog) {
+  animation: skin-rise 0.24s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+.skin > * > :nth-child(2) { animation-delay: 30ms; }
+.skin > * > :nth-child(3) { animation-delay: 60ms; }
+.skin > * > :nth-child(4) { animation-delay: 90ms; }
+.skin > * > :nth-child(5) { animation-delay: 120ms; }
+.skin > * > :nth-child(n + 6) { animation-delay: 150ms; }
+@media (prefers-reduced-motion: reduce) {
+  .skin *,
+  .skin *::before,
+  .skin *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* --- Dialogs ---------------------------------------------------------------------------------- */
+@keyframes skin-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes skin-pop {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+}
+.skin .ui-dialog,
+.skin-palette.ui-dialog {
+  animation: skin-fade 0.18s ease backwards;
+}
+.skin .ui-dialog .ui-dialog-panel,
+.skin-palette.ui-dialog .ui-dialog-panel {
+  animation: skin-pop 0.24s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+.skin .ui-option:disabled:hover {
+  background: transparent;
+}
+
+@keyframes skin-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+.skin .ui-progress {
+  transform-origin: left center;
+  animation: skin-grow 0.6s 0.15s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+
+@media print {
+  .skin {
+    background: #fff !important;
+  }
+  .skin .rounded-xl.border {
+    box-shadow: none !important;
+  }
+}
+
+/* Main menu (src/components/app-sidebar.tsx): a thin, quiet scrollbar on the dark panel. */
+.sidebar-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 255 255 / 0.14) transparent;
+}
+.sidebar-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+.sidebar-scroll::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.14);
+}
+
+/* ---- View transitions (React <ViewTransition>, see components/sky/kit.tsx) ----
+   Only named pieces animate (e.g. the tab underline sliding). The rest of the page swaps
+   straight away; the pages' own light fade-in handles that. Clicks pass through. */
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}
+::view-transition-group(.sky-tab-slide) {
+  animation-duration: 0.22s;
+  animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+}

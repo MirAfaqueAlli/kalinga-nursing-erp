@@ -1,0 +1,383 @@
+/* Students overview: strength summary */
+
+.strength {
+  margin-top: 20px;
+}
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 18px 24px 14px;
+}
+.head h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.head small {
+  display: block;
+  margin-top: 2px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.scroll {
+  overflow-x: auto;
+  border-top: 1px solid var(--line);
+}
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+  font-variant-numeric: tabular-nums;
+}
+.table th,
+.table td {
+  padding: 10px 12px;
+  text-align: right;
+  white-space: nowrap;
+}
+.table th:first-child,
+.table td:first-child {
+  padding-left: 24px;
+  text-align: left;
+}
+.table th:last-child,
+.table td:last-child {
+  padding-right: 24px;
+}
+.table thead th {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--faint);
+  background: var(--sky50);
+}
+.table thead tr:first-child:not(:last-child) th {
+  padding-bottom: 2px;
+}
+.group {
+  text-align: center !important;
+  border-bottom: 1px solid var(--sky100);
+}
+.table tbody td {
+  border-top: 1px solid var(--line);
+  color: var(--body);
+}
+.zero {
+  color: var(--faint) !important;
+}
+.total {
+  font-weight: 700;
+  color: var(--ink) !important;
+}
+.subtotal td {
+  background: #fafcfe;
+  font-weight: 700;
+  color: var(--ink);
+}
+.grand td {
+  background: var(--sky50);
+  font-weight: 800;
+  color: var(--ink);
+}
+.printTitle {
+  display: none;
+}
+
+@media print {
+  .noPrint {
+    display: none !important;
+  }
+  .strength {
+    margin: 0;
+    box-shadow: none !important;
+    border: 0 !important;
+  }
+  .head button {
+    display: none;
+  }
+  .printTitle {
+    display: block;
+    margin: 0 0 4px;
+    font-size: 18px;
+    font-weight: 800;
+  }
+  .scroll {
+    overflow: visible;
+  }
+  .table {
+    font-size: 11px;
+  }
+  .table th,
+  .table td {
+    padding: 6px 6px;
+    border: 1px solid #c8d3de;
+  }
+}
+
+/* ---- Student record (/students/directory/[id]) ---- */
+/* Grid children may shrink below their content (the tabs scroll instead of widening the page). */
+.record {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.tabs > nav {
+  margin: 4px 0 14px;
+}
+.pad {
+  padding: 18px 24px 0;
+}
+p.pad {
+  padding-bottom: 20px;
+}
+.cellText {
+  min-width: 0;
+}
+.rowActions {
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.creds {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  margin-top: 8px;
+}
+.creds code {
+  margin-left: 4px;
+  padding: 2px 8px;
+  border-radius: 8px;
+  background: #fff;
+  font-family: ui-monospace, monospace;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+}
+@media (max-width: 760px) {
+  .pad {
+    padding: 14px 16px 0;
+  }
+  .rowActions {
+    grid-column: 1 / -1 !important;
+    grid-row: 3 !important;
+    justify-content: flex-start !important;
+    padding-left: 58px;
+  }
+}
+
+/* ---- Student leave ---- */
+/* Same columns on every row, however many buttons it has. */
+@media (min-width: 1100px) {
+  /* Doubled: it must win over the base row whichever stylesheet loads last. */
+  .leaveRow.leaveRow {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) 290px;
+  }
+}
+.short {
+  color: var(--red) !important;
+  font-weight: 700;
+}
+.link {
+  color: var(--sky700);
+  font-weight: 600;
+  text-decoration: none;
+}
+.link:hover {
+  text-decoration: underline;
+}
+.rulesCard {
+  overflow-x: auto;
+}
+.rules {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.rules th,
+.rules td {
+  padding: 12px 14px;
+  text-align: left;
+  vertical-align: top;
+}
+.rules th:first-child {
+  padding-left: 24px;
+  white-space: nowrap;
+}
+.rules thead th {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+  background: var(--sky50);
+}
+.rules tbody th {
+  font-weight: 500;
+  color: var(--muted);
+}
+.rules tbody th strong {
+  display: block;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.rules tbody tr {
+  border-top: 1px solid var(--line);
+}
+.rules tbody tr.firstYear:not(:first-child) {
+  border-top: 2px solid var(--sky100);
+}
+.rules td small {
+  display: block;
+  margin-top: 5px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.ruleBtn {
+  padding: 4px 12px;
+  border: 1px solid var(--sky100);
+  border-radius: 999px;
+  background: var(--sky50);
+  color: var(--sky700);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+.ruleBtn:hover {
+  background: var(--sky700);
+  color: #fff;
+}
+.ruleOff {
+  border-style: dashed;
+  border-color: var(--line);
+  background: transparent;
+  color: var(--faint);
+}
+@media (max-width: 760px) {
+  .rules th,
+  .rules td {
+    min-width: 150px;
+    padding: 12px 10px;
+  }
+  .rules th:first-child {
+    min-width: 0;
+    padding-left: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ruleBtn {
+    transition: none;
+  }
+}
+
+/* ---- Promotions ---- */
+.promoTools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+@media (min-width: 1100px) {
+  .promoRow {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) 350px;
+  }
+}
+.promoPick {
+  gap: 8px;
+}
+.promoPick select {
+  width: auto;
+  height: 40px;
+  padding-left: 14px;
+  padding-right: 36px;
+  background-position: right 12px center;
+  font-size: 13.5px;
+}
+.promoSet {
+  border-color: var(--sky600) !important;
+  background-color: var(--sky50) !important;
+  font-weight: 600;
+}
+.promoApply {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-left: auto;
+  font-size: 14px;
+  color: var(--muted);
+}
+.promoApply strong {
+  color: var(--ink);
+}
+.promoBar {
+  display: flex;
+  margin-top: 14px;
+}
+.promoIdle {
+  cursor: not-allowed !important;
+}
+.promoCounts {
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
+}
+.promoCounts li {
+  display: flex;
+  justify-content: space-between;
+  padding: 9px 0;
+  font-size: 14px;
+  color: var(--body);
+}
+.promoCounts li + li {
+  border-top: 1px solid var(--line);
+}
+.promoCounts strong {
+  color: var(--ink);
+}
+.promoDespite {
+  display: grid;
+  gap: 2px;
+  margin-bottom: 10px;
+}
+@media (max-width: 760px) {
+  .promoApply {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .promoPick {
+    grid-column: 1 / -1 !important;
+    grid-row: 3 !important;
+    justify-content: flex-start !important;
+  }
+  .promoPick select {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .promoPick:empty {
+    display: none;
+  }
+}
+
+/* ---- Certificates ---- */
+.certField {
+  display: block;
+  margin-top: 14px;
+}
+.certNext {
+  margin-top: 14px !important;
+}
+
+/* What a kind of leave asks for, and who decides it. */
+.leaveGoes {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}

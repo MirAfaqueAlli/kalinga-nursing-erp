@@ -1,0 +1,458 @@
+/* The bell's window: same light-blue look as the sky pages (components/sky). */
+
+.root {
+  --sky800: #0f5c99;
+  --sky700: #1673b8;
+  --sky600: #2389d6;
+  --sky400: #72bdf0;
+  --sky100: #d9edfb;
+  --sky50: #eef7fe;
+  --ink: #0f2233;
+  --muted: #5f7082;
+  --faint: #8a99a8;
+  --line: #e3ebf2;
+  --amber: #a8650f;
+  --amber-soft: #fff4e2;
+  --red: #c0483f;
+  --red-soft: #fdeeed;
+  --green: #22855f;
+  --green-soft: #e7f6ef;
+
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  color: var(--ink);
+  font-family: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+.root *,
+.root *::before,
+.root *::after {
+  box-sizing: border-box;
+}
+.root :where(button) {
+  font: inherit;
+}
+.root a:focus-visible,
+.root button:focus-visible {
+  outline: 3px solid var(--sky400);
+  outline-offset: -3px;
+}
+
+/* Phones only: dims the page behind the sheet. */
+.backdrop {
+  display: none;
+}
+
+.panel {
+  position: fixed;
+  display: flex;
+  flex-direction: column;
+  width: min(400px, calc(100vw - 24px));
+  max-height: min(580px, calc(100vh - 88px));
+  overflow: hidden;
+  pointer-events: auto;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow:
+    0 24px 48px -20px rgb(15 60 100 / 0.35),
+    0 2px 6px rgb(15 60 100 / 0.06);
+  transform-origin: top right;
+  animation: bellIn 0.18s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+.panel:focus {
+  outline: none;
+}
+.handle {
+  display: none;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 56px;
+  padding: 12px 16px 6px 20px;
+}
+.title {
+  flex: 1;
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.textButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--sky700);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+.textButton:hover {
+  background: var(--sky50);
+}
+.textButton:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.close {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.close:hover {
+  background: var(--sky50);
+}
+
+.tabs {
+  display: flex;
+  gap: 4px;
+  padding: 0 16px 10px;
+  border-bottom: 1px solid var(--line);
+}
+.tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+.tab:hover {
+  color: var(--ink);
+  background: var(--sky50);
+}
+.tabActive,
+.tabActive:hover {
+  background: var(--sky100);
+  color: var(--sky800);
+}
+.tabCount {
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--sky800);
+  font-size: 11.5px;
+  line-height: 18px;
+  text-align: center;
+}
+.tab:not(.tabActive) .tabCount {
+  background: var(--sky50);
+}
+
+.scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 6px 0 8px;
+}
+.section {
+  margin: 10px 20px 4px;
+  color: var(--faint);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.list {
+  margin: 0;
+  padding: 0 8px;
+  list-style: none;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  color: inherit;
+  text-decoration: none;
+  transition: background-color 0.15s;
+}
+.row:hover {
+  background: var(--sky50);
+}
+.icon {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  background: var(--sky50);
+  color: var(--sky700);
+}
+.iconRed {
+  background: var(--red-soft);
+  color: var(--red);
+}
+.iconAmber {
+  background: var(--amber-soft);
+  color: var(--amber);
+}
+.iconGreen {
+  background: var(--green-soft);
+  color: var(--green);
+}
+.rowButton {
+  width: 100%;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.rowTitle {
+  overflow: hidden;
+  color: var(--ink);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.unread .rowTitle {
+  font-weight: 800;
+}
+.rowMeta {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+.rowMeta > * {
+  flex: none;
+}
+.rowMeta > .metaTail {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tag {
+  padding: 0 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 18px;
+}
+.tagRed {
+  background: var(--red-soft);
+  color: var(--red);
+}
+.tagAmber {
+  background: var(--amber-soft);
+  color: var(--amber);
+}
+.dot {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--sky600);
+}
+.count {
+  flex: none;
+  min-width: 28px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--sky100);
+  color: var(--sky800);
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 24px;
+  text-align: center;
+}
+.countRed {
+  background: var(--red-soft);
+  color: var(--red);
+}
+.chevron {
+  flex: none;
+  color: var(--faint);
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 36px 20px;
+  color: var(--muted);
+  text-align: center;
+}
+.empty p {
+  margin: 0;
+  font-weight: 600;
+}
+.emptyIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--sky50);
+  color: var(--sky700);
+}
+
+.loading {
+  display: grid;
+  gap: 10px;
+  padding: 10px 20px;
+}
+.loading span {
+  height: 44px;
+  border-radius: 12px;
+  background: linear-gradient(90deg, var(--sky50) 0%, #f7fbfe 50%, var(--sky50) 100%);
+  background-size: 200% 100%;
+  animation: bellShimmer 1.2s linear infinite;
+}
+
+.foot {
+  border-top: 1px solid var(--line);
+  padding: 6px 8px;
+}
+.footLink {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 10px;
+  border-radius: 12px;
+  color: var(--sky700);
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color 0.15s;
+}
+.footLink:hover {
+  background: var(--sky50);
+}
+
+/* The number on the bell pops a little when it changes. */
+.badge {
+  animation: badgePop 0.26s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+
+/* Phones: a sheet from the bottom of the screen. */
+@media (max-width: 639px) {
+  .root {
+    pointer-events: auto;
+  }
+  .backdrop {
+    display: block;
+    position: absolute;
+    inset: 0;
+    background: rgb(15 34 51 / 0.38);
+    animation: bellFade 0.2s ease backwards;
+  }
+  .panel {
+    top: auto !important;
+    right: 0 !important;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    max-height: 82vh;
+    border-radius: 22px 22px 0 0;
+    border-bottom: 0;
+    padding-bottom: env(safe-area-inset-bottom);
+    animation: sheetIn 0.24s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+  .handle {
+    display: block;
+    width: 40px;
+    height: 4px;
+    margin: 8px auto 0;
+    border-radius: 999px;
+    background: var(--line);
+  }
+  .head {
+    padding-top: 8px;
+  }
+  .close {
+    display: inline-flex;
+  }
+  .row {
+    padding: 12px;
+  }
+}
+
+@keyframes bellIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+}
+@keyframes sheetIn {
+  from {
+    transform: translateY(40px);
+    opacity: 0;
+  }
+}
+@keyframes bellFade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes badgePop {
+  from {
+    transform: scale(0.6);
+  }
+}
+@keyframes bellShimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel,
+  .backdrop,
+  .badge,
+  .loading span {
+    animation: none;
+  }
+  .row,
+  .tab,
+  .textButton,
+  .footLink {
+    transition: none;
+  }
+}

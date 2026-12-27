@@ -1,0 +1,140 @@
+/* Sky list rows (Departments, Programmes…) and the small edit/add windows. Sky tokens from SkyPage. */
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px 24px;
+  padding: 16px 24px;
+}
+.row + .row {
+  border-top: 1px solid var(--line);
+}
+.off {
+  opacity: 0.62;
+}
+.who {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+.code {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: var(--sky50);
+  color: var(--sky700);
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+.name {
+  display: block;
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sub {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.sub a {
+  color: var(--sky700);
+  font-weight: 600;
+  text-decoration: none;
+}
+.sub a:hover {
+  text-decoration: underline;
+}
+/* The middle column. */
+.mid {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  font-size: 13.5px;
+  color: var(--muted);
+}
+.actions {
+  display: flex;
+  justify-content: flex-end;
+}
+.groupLabel {
+  margin: 26px 0 10px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+/* Windows */
+.dialogForm {
+  margin-top: 16px;
+}
+.dangerZone {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+.dangerZone p,
+.dialogForm p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+.field + .field,
+.fields + .field,
+.field + .fields,
+.fields + p,
+.field + p {
+  margin-top: 14px;
+}
+.fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.note {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--amber-soft);
+  color: var(--amber) !important;
+  font-size: 13px !important;
+}
+
+@media (max-width: 760px) {
+  .row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: 14px 16px;
+  }
+  .name {
+    white-space: normal;
+  }
+  .mid {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    padding-left: 58px;
+  }
+  .mid:empty {
+    display: none;
+  }
+  .actions {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}

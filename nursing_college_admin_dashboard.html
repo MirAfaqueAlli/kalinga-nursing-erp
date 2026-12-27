@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nursing College ERP — Admin Dashboard Concept</title>
+<style>
+:root{
+  --ink:#172b3a;--muted:#71808b;--line:#e7edf0;--paper:#f5f8f9;--white:#fff;
+  --teal:#2868ad;--teal-dark:#1e518d;--teal-soft:#eaf2fb;--navy:#173b50;
+  --blue:#4f7fa3;--blue-soft:#edf4f9;--amber:#c8872d;--amber-soft:#fff5e6;
+  --red:#c45b5b;--red-soft:#fff0ef;--green:#34856d;--green-soft:#eaf6f0;
+  --shadow:0 4px 18px rgba(24,53,68,.055);--radius:13px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,select{font:inherit}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #8eb9e6;outline-offset:2px}
+.dashboard{max-width:1600px;margin:0 auto;padding:28px 32px 44px}
+.eyebrow{font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--teal)}
+.header{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;margin-bottom:22px}
+h1{font-size:26px;line-height:1.2;letter-spacing:-.035em;margin:5px 0 7px;font-weight:750}
+.subtitle{color:var(--muted);font-size:13px}
+.header-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.select-wrap{position:relative}
+select{appearance:none;background:#fff;border:1px solid var(--line);border-radius:9px;padding:10px 34px 10px 12px;color:var(--ink);font-weight:650;font-size:12px}
+.select-wrap:after{content:"⌄";position:absolute;right:12px;top:7px;color:var(--muted);pointer-events:none;font-size:17px}
+.button{border:0;border-radius:9px;padding:10px 13px;font-size:12px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+.button.primary{background:var(--teal);color:#fff}.button.primary:hover{background:var(--teal-dark)}
+.button.ghost{background:#fff;border:1px solid var(--line);color:var(--ink)}
+.welcome{background:linear-gradient(105deg,#153c50 0%,#2868ad 100%);color:#fff;border-radius:16px;padding:20px 23px;display:flex;justify-content:space-between;align-items:center;gap:20px;margin-bottom:19px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.welcome:after{content:"";position:absolute;width:260px;height:260px;border:1px solid rgba(255,255,255,.13);border-radius:50%;right:10%;top:-170px;box-shadow:0 0 0 28px rgba(255,255,255,.035),0 0 0 58px rgba(255,255,255,.025)}
+.welcome h2{font-size:19px;margin:3px 0 4px;letter-spacing:-.02em}.welcome p{margin:0;color:rgba(255,255,255,.75);font-size:12px}
+.welcome .meta{display:flex;gap:20px;position:relative;z-index:1}.meta-item{padding-left:16px;border-left:1px solid rgba(255,255,255,.22)}.meta-item:first-child{border:0;padding:0}
+.meta-label{font-size:10px;color:rgba(255,255,255,.65);text-transform:uppercase;letter-spacing:.09em}.meta-value{font-size:13px;font-weight:700;margin-top:3px}
+.section-head{display:flex;justify-content:space-between;align-items:center;margin:23px 0 11px;gap:12px}
+.section-head h2{font-size:14px;margin:0;font-weight:750;letter-spacing:-.01em}.section-head p{font-size:11px;color:var(--muted);margin:2px 0 0}
+.link{color:var(--teal);font-size:11px;font-weight:750;text-decoration:none;white-space:nowrap}.link:hover{text-decoration:underline}
+.grid{display:grid;gap:13px}.kpis{grid-template-columns:repeat(6,minmax(0,1fr))}
+.card{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);min-width:0}
+.kpi{padding:15px 16px 13px;position:relative;overflow:hidden}
+.kpi-top{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:11px;font-weight:650}
+.icon{width:29px;height:29px;border-radius:9px;display:grid;place-items:center;font-size:14px;background:var(--teal-soft);color:var(--teal)}
+.kpi:nth-child(2) .icon{background:var(--blue-soft);color:var(--blue)}.kpi:nth-child(3) .icon{background:#f1effb;color:#7667b3}.kpi:nth-child(4) .icon{background:#fff5e6;color:var(--amber)}.kpi:nth-child(5) .icon{background:#eef5ef;color:var(--green)}.kpi:nth-child(6) .icon{background:#f1f3f5;color:#667783}
+.kpi-value{font-size:25px;font-weight:780;letter-spacing:-.04em;margin:10px 0 2px;font-variant-numeric:tabular-nums}
+.kpi-foot{font-size:10px;color:var(--muted)}.trend{color:var(--green);font-weight:750}.kpi-bar{height:3px;background:#edf1f2;border-radius:5px;margin-top:12px;overflow:hidden}.kpi-bar span{display:block;height:100%;background:var(--teal);border-radius:5px}
+.main-grid{grid-template-columns:minmax(0,1.2fr) minmax(330px,.8fr);align-items:stretch}
+.panel{padding:17px 18px}
+.panel-title{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:15px}
+.panel-title h3{margin:0;font-size:13px;font-weight:750}.panel-title p{margin:3px 0 0;color:var(--muted);font-size:10px}
+.pill{font-size:10px;font-weight:750;border-radius:20px;padding:5px 8px;white-space:nowrap}.pill.green{background:var(--green-soft);color:var(--green)}.pill.amber{background:var(--amber-soft);color:#9b681e}.pill.red{background:var(--red-soft);color:var(--red)}.pill.blue{background:var(--blue-soft);color:var(--blue)}.pill.gray{background:#f0f3f4;color:#687985}
+.finance-summary{display:flex;gap:26px;align-items:flex-start;margin-bottom:16px}.finance-stat{flex:1}.finance-stat small{display:block;color:var(--muted);font-size:10px}.finance-stat strong{font-size:21px;letter-spacing:-.03em;display:block;margin-top:3px}.finance-stat .positive{color:var(--green)}.finance-stat .pending{color:var(--amber)}
+.chart{display:flex;gap:16px;align-items:flex-end;height:122px;border-bottom:1px solid var(--line);padding:4px 8px 0;margin:0 0 9px}
+.month{height:100%;flex:1;display:flex;align-items:flex-end;justify-content:center;gap:4px;position:relative}
+.bar{width:12px;border-radius:4px 4px 0 0;min-height:3px}.bar.collected{background:#347fc4}.bar.pending{background:#f0c27a}
+.month-label{position:absolute;bottom:-20px;font-size:9px;color:var(--muted)}
+.legend{display:flex;gap:14px;margin-top:26px;font-size:10px;color:var(--muted)}.dot{width:7px;height:7px;display:inline-block;border-radius:50%;margin-right:5px}
+.finance-bottom{border-top:1px solid var(--line);margin-top:15px;padding-top:12px}
+.table{width:100%;border-collapse:collapse;text-align:left;font-size:10px}.table th{color:var(--muted);font-weight:650;padding:7px 5px;border-bottom:1px solid var(--line)}.table td{padding:9px 5px;border-bottom:1px solid #f0f3f4;vertical-align:middle}.table tr:last-child td{border-bottom:0}
+.person{display:flex;align-items:center;gap:8px;min-width:0}.avatar{width:27px;height:27px;border-radius:50%;display:grid;place-items:center;background:#eaf2f4;color:#426778;font-size:9px;font-weight:800;flex:none}.person strong{display:block;font-size:10px}.person small{display:block;color:var(--muted);font-size:9px}
+.amount{font-weight:750;font-variant-numeric:tabular-nums;white-space:nowrap}
+.academic-grid{grid-template-columns:1fr 1fr 1fr}
+.metric-line{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #f0f3f4;gap:10px}.metric-line:last-child{border:0}.metric-line strong{font-size:13px}.metric-line span{font-size:10px;color:var(--muted)}
+.mini-list{list-style:none;margin:0;padding:0}.mini-list li{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #f0f3f4}.mini-list li:last-child{border:0}.item-main{min-width:0}.item-main strong{display:block;font-size:11px;font-weight:700}.item-main small{display:block;color:var(--muted);font-size:10px;margin-top:2px}
+.datebox{width:37px;flex:none;border:1px solid var(--line);border-radius:8px;text-align:center;padding:4px 2px;color:var(--teal);font-weight:800;font-size:13px;line-height:1.15}.datebox small{display:block;font-size:8px;color:var(--muted);font-weight:700}
+.attendance-row{display:flex;justify-content:space-between;font-size:10px;margin:11px 0 5px}.progress{height:6px;border-radius:9px;background:#edf1f2;overflow:hidden}.progress span{height:100%;display:block;border-radius:9px;background:var(--teal)}
+.attendance-alert{background:#fff8ed;border:1px solid #f6e7ce;border-radius:9px;padding:9px 10px;margin-top:12px;display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:10px;color:#8a6026}
+.attendance-alert strong{font-size:15px}
+.lower-grid{grid-template-columns:1.05fr .95fr 1fr;align-items:stretch}
+.action-list{display:flex;flex-direction:column;gap:0}.action-row{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #f0f3f4}.action-row:last-child{border:0}.action-icon{width:30px;height:30px;border-radius:9px;background:#f5f1e9;color:#a06f2b;display:grid;place-items:center;flex:none}.action-copy{flex:1;min-width:0}.action-copy strong{display:block;font-size:11px}.action-copy small{display:block;color:var(--muted);font-size:9px;margin-top:2px}.action-row .count{font-size:11px;font-weight:800;color:var(--red)}
+.activity{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid #f0f3f4}.activity:last-child{border:0}.activity-mark{width:7px;height:7px;background:#5b91c9;border-radius:50%;margin:5px 2px 0;flex:none;box-shadow:0 0 0 4px #edf4fc}.activity-copy{flex:1}.activity-copy strong{font-size:10px}.activity-copy p{margin:2px 0;color:var(--muted);font-size:9px}.activity-copy time{font-size:9px;color:#99a4ab}
+.notice{padding:10px 0;border-bottom:1px solid #f0f3f4}.notice:last-child{border:0}.notice-top{display:flex;justify-content:space-between;gap:8px;align-items:center}.notice strong{font-size:11px}.notice p{margin:4px 0 0;color:var(--muted);font-size:9px}.notice-meta{font-size:9px;color:var(--muted);margin-top:5px}
+.quick-actions{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.quick{background:#fff;border:1px solid var(--line);border-radius:11px;padding:13px 10px;text-align:left;cursor:pointer;color:var(--ink);transition:transform .15s,border-color .15s}
+.quick:hover{border-color:#a9c9eb;transform:translateY(-2px)}.quick .qicon{width:30px;height:30px;border-radius:9px;background:var(--teal-soft);color:var(--teal);display:grid;place-items:center;margin-bottom:9px;font-size:15px}.quick strong{font-size:10px;display:block}.quick small{font-size:9px;color:var(--muted);display:block;margin-top:2px}
+.footer-note{margin-top:19px;display:flex;justify-content:space-between;gap:10px;color:#8a989f;font-size:9px}
+.toast{position:fixed;right:22px;bottom:22px;background:#173b50;color:#fff;padding:12px 16px;border-radius:10px;box-shadow:0 8px 30px #102c3a33;font-size:12px;opacity:0;transform:translateY(8px);pointer-events:none;transition:.2s}.toast.show{opacity:1;transform:translateY(0)}
+@media(max-width:1150px){.kpis{grid-template-columns:repeat(3,1fr)}.academic-grid{grid-template-columns:1fr 1fr}.lower-grid{grid-template-columns:1fr 1fr}.quick-actions{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:760px){.dashboard{padding:20px 15px 32px}.header{display:block}.header-right{margin-top:14px}.welcome{align-items:flex-start;flex-direction:column}.welcome .meta{gap:14px}.main-grid,.academic-grid,.lower-grid{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.quick-actions{grid-template-columns:repeat(2,1fr)}.finance-summary{gap:12px}.finance-stat strong{font-size:17px}.footer-note{flex-direction:column}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="dashboard" aria-label="Admin dashboard">
+  <header class="header">
+    <div><div class="eyebrow">Institution overview</div><h1>Good afternoon, Dr. Ananya</h1><div class="subtitle">Here’s what’s happening across your institution today.</div></div>
+    <div class="header-right">
+      <div class="select-wrap"><select id="yearSelect" aria-label="Academic year"><option>2026–27</option><option>2025–26</option><option>2024–25</option></select></div>
+      <button class="button ghost" onclick="toast('Dashboard data refreshed for the selected academic year.')">↻ &nbsp;Refresh</button>
+      <button class="button primary" onclick="toast('Report export is a prototype interaction.')">⇩ &nbsp;Export overview</button>
+    </div>
+  </header>
+
+  <section class="welcome" aria-label="Institution context">
+    <div><div class="eyebrow" style="color:#b9d5f3">Principal workspace</div><h2>DRIEMS College of Nursing</h2><p>Affiliated to Utkal University of Health Sciences · INC / ONMRC recognized</p></div>
+    <div class="meta">
+      <div class="meta-item"><div class="meta-label">Academic year</div><div class="meta-value" id="yearLabel">2026–27</div></div>
+      <div class="meta-item"><div class="meta-label">Today</div><div class="meta-value">Thursday, 03 Dec 2026</div></div>
+      <div class="meta-item"><div class="meta-label">Your access</div><div class="meta-value">Principal · Full overview</div></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="kpi-title">
+    <div class="section-head"><div><h2 id="kpi-title">Institution at a glance</h2><p>Current institutional strength and access</p></div><a class="link" href="#" onclick="toast('Opening institution overview');return false">View institution overview →</a></div>
+    <div class="grid kpis">
+      <article class="card kpi"><div class="kpi-top"><span>Active students</span><span class="icon">♙</span></div><div class="kpi-value">1,284</div><div class="kpi-foot"><span class="trend">↑ 6.4%</span> vs. previous year</div><div class="kpi-bar"><span style="width:82%"></span></div></article>
+      <article class="card kpi"><div class="kpi-top"><span>Current enrollments</span><span class="icon">▤</span></div><div class="kpi-value">1,196</div><div class="kpi-foot">Across all active batches</div><div class="kpi-bar"><span style="width:76%"></span></div></article>
+      <article class="card kpi"><div class="kpi-top"><span>Total staff</span><span class="icon">♧</span></div><div class="kpi-value">86</div><div class="kpi-foot">62 teaching · 24 non-teaching</div><div class="kpi-bar"><span style="width:68%"></span></div></article>
+      <article class="card kpi"><div class="kpi-top"><span>Departments</span><span class="icon">⌘</span></div><div class="kpi-value">6</div><div class="kpi-foot">All departments active</div><div class="kpi-bar"><span style="width:100%"></span></div></article>
+      <article class="card kpi"><div class="kpi-top"><span>Programmes</span><span class="icon">▣</span></div><div class="kpi-value">5</div><div class="kpi-foot">GNM, ANM, B.Sc, PB B.Sc, M.Sc</div><div class="kpi-bar"><span style="width:84%"></span></div></article>
+      <article class="card kpi"><div class="kpi-top"><span>Active users</span><span class="icon">◎</span></div><div class="kpi-value">74</div><div class="kpi-foot">12 accounts currently inactive</div><div class="kpi-bar"><span style="width:86%"></span></div></article>
+    </div>
+  </section>
+
+  <div class="section-head"><div><h2>Financial performance</h2><p>Fee collections and outstanding student dues · Academic year to date</p></div><a class="link" href="#" onclick="toast('Opening Fees & Payments');return false">Go to finance →</a></div>
+  <section class="grid main-grid">
+    <article class="card panel">
+      <div class="panel-title"><div><h3>Collection vs. pending dues</h3><p>Installment invoices across active enrollments</p></div><span class="pill green">On track · 78%</span></div>
+      <div class="finance-summary">
+        <div class="finance-stat"><small>Total collected</small><strong class="positive">₹ 2.84 Cr</strong><small>From 1,032 paid / partial invoices</small></div>
+        <div class="finance-stat"><small>Pending dues</small><strong class="pending">₹ 79.6 L</strong><small>Across 312 outstanding invoices</small></div>
+        <div class="finance-stat"><small>Defaulters</small><strong>96</strong><small>Past the due date</small></div>
+      </div>
+      <div class="chart" role="img" aria-label="Monthly collection and pending dues from July to December. Collection is higher than pending each month.">
+        <div class="month"><div class="bar collected" style="height:46%"></div><div class="bar pending" style="height:16%"></div><span class="month-label">Jul</span></div>
+        <div class="month"><div class="bar collected" style="height:59%"></div><div class="bar pending" style="height:19%"></div><span class="month-label">Aug</span></div>
+        <div class="month"><div class="bar collected" style="height:68%"></div><div class="bar pending" style="height:22%"></div><span class="month-label">Sep</span></div>
+        <div class="month"><div class="bar collected" style="height:76%"></div><div class="bar pending" style="height:26%"></div><span class="month-label">Oct</span></div>
+        <div class="month"><div class="bar collected" style="height:87%"></div><div class="bar pending" style="height:32%"></div><span class="month-label">Nov</span></div>
+        <div class="month"><div class="bar collected" style="height:54%"></div><div class="bar pending" style="height:38%"></div><span class="month-label">Dec</span></div>
+      </div>
+      <div class="legend"><span><i class="dot" style="background:#347fc4"></i>Collected</span><span><i class="dot" style="background:#f0c27a"></i>Pending</span><span style="margin-left:auto">₹ values · monthly trend</span></div>
+    </article>
+    <article class="card panel">
+      <div class="panel-title"><div><h3>Recent payments</h3><p>Latest receipts recorded by the accounts team</p></div><a class="link" href="#" onclick="toast('Opening payment register');return false">All payments →</a></div>
+      <table class="table"><thead><tr><th>Student / receipt</th><th>Date</th><th style="text-align:right">Amount</th></tr></thead><tbody>
+        <tr><td><div class="person"><span class="avatar">PS</span><span><strong>Priya Sahoo</strong><small>RC-26-0841 · B.Sc Nursing</small></span></div></td><td>03 Dec</td><td class="amount" style="text-align:right">₹ 18,500</td></tr>
+        <tr><td><div class="person"><span class="avatar">RM</span><span><strong>Rahul Mishra</strong><small>RC-26-0840 · GNM</small></span></div></td><td>03 Dec</td><td class="amount" style="text-align:right">₹ 12,000</td></tr>
+        <tr><td><div class="person"><span class="avatar">AD</span><span><strong>Ananya Das</strong><small>RC-26-0839 · PB B.Sc</small></span></div></td><td>02 Dec</td><td class="amount" style="text-align:right">₹ 25,000</td></tr>
+        <tr><td><div class="person"><span class="avatar">SK</span><span><strong>Swati Khatua</strong><small>RC-26-0838 · B.Sc Nursing</small></span></div></td><td>02 Dec</td><td class="amount" style="text-align:right">₹ 9,500</td></tr>
+      </tbody></table>
+    </article>
+  </section>
+
+  <div class="section-head"><div><h2>Academic pulse</h2><p>Attendance, examinations and result publication</p></div><a class="link" href="#" onclick="toast('Opening Academic & Attendance');return false">Academic overview →</a></div>
+  <section class="grid academic-grid">
+    <article class="card panel">
+      <div class="panel-title"><div><h3>Attendance watch</h3><p>Students below 75% subject attendance</p></div><span class="pill red">Needs attention</span></div>
+      <div style="display:flex;align-items:baseline;gap:8px"><strong style="font-size:28px;letter-spacing:-.04em">42</strong><span style="font-size:10px;color:var(--muted)">students flagged</span></div>
+      <div class="attendance-row"><span>Institution average</span><strong>86.4%</strong></div><div class="progress"><span style="width:86.4%"></span></div>
+      <ul class="mini-list" style="margin-top:10px">
+        <li><div class="item-main"><strong>Megha Pradhan</strong><small>BSN-24-018 · Medical-Surgical</small></div><span class="pill red">62%</span></li>
+        <li><div class="item-main"><strong>Rakesh Nayak</strong><small>GNM-25-041 · Fundamentals</small></div><span class="pill amber">69%</span></li>
+        <li><div class="item-main"><strong>Sonali Behera</strong><small>BSN-24-033 · OBG</small></div><span class="pill amber">72%</span></li>
+      </ul>
+      <div class="attendance-alert"><span><strong>42</strong> students may be at risk of exam ineligibility</span><a class="link" href="#" onclick="toast('Opening attendance shortage report');return false">Review →</a></div>
+    </article>
+    <article class="card panel">
+      <div class="panel-title"><div><h3>Upcoming examinations</h3><p>Next scheduled assessments</p></div><a class="link" href="#" onclick="toast('Opening exam calendar');return false">Calendar →</a></div>
+      <ul class="mini-list">
+        <li><div class="datebox">08<small>DEC</small></div><div class="item-main"><strong>B.Sc · Medical-Surgical Nursing II</strong><small>Semester IV · 9:30 AM · Hall A</small></div><span class="pill blue">Scheduled</span></li>
+        <li><div class="datebox">10<small>DEC</small></div><div class="item-main"><strong>GNM · Community Health</strong><small>Year II · 10:00 AM · Hall B</small></div><span class="pill blue">Scheduled</span></li>
+        <li><div class="datebox">14<small>DEC</small></div><div class="item-main"><strong>PB B.Sc · Nursing Research</strong><small>Semester II · 9:30 AM · Hall A</small></div><span class="pill blue">Scheduled</span></li>
+      </ul>
+    </article>
+    <article class="card panel">
+      <div class="panel-title"><div><h3>Results & marks entry</h3><p>Examination workflow status</p></div><a class="link" href="#" onclick="toast('Opening Exams & Results');return false">Exam centre →</a></div>
+      <div class="metric-line"><div><strong>2 results published</strong><br><span>Internal assessment · 28 Nov</span></div><span class="pill green">Published</span></div>
+      <div class="metric-line"><div><strong>3 mark sheets pending</strong><br><span>Ready for publication review</span></div><span class="pill amber">Review</span></div>
+      <div class="metric-line"><div><strong>18 faculty submissions</strong><br><span>Marks entry incomplete</span></div><span class="pill red">Pending</span></div>
+      <div style="margin-top:12px;background:#f6f9fa;border-radius:9px;padding:10px"><div style="font-size:10px;color:var(--muted)">Marks entry completion</div><div style="display:flex;align-items:baseline;justify-content:space-between;margin:3px 0 7px"><strong style="font-size:17px">82%</strong><span style="font-size:9px;color:var(--muted)">46 of 56 faculty submissions</span></div><div class="progress"><span style="width:82%;background:var(--blue)"></span></div></div>
+    </article>
+  </section>
+
+  <div class="section-head"><div><h2>Needs your attention</h2><p>Items requiring an administrative decision or follow-up</p></div><span class="pill amber">12 open items</span></div>
+  <section class="grid lower-grid">
+    <article class="card panel">
+      <div class="panel-title"><div><h3>Approvals & follow-ups</h3><p>Pending tasks across the institution</p></div><a class="link" href="#" onclick="toast('Opening approval queue');return false">View queue →</a></div>
+      <div class="action-list">
+        <div class="action-row"><span class="action-icon">▧</span><div class="action-copy"><strong>Staff leave requests</strong><small>4 requests · Oldest: 2 days ago</small></div><span class="count">4</span></div>
+        <div class="action-row"><span class="action-icon">₹</span><div class="action-copy"><strong>Fee defaulters follow-up</strong><small>96 students · ₹ 31.2 L overdue</small></div><span class="count">96</span></div>
+        <div class="action-row"><span class="action-icon">✓</span><div class="action-copy"><strong>Clinical logbooks to verify</strong><small>12 student submissions</small></div><span class="count">12</span></div>
+        <div class="action-row"><span class="action-icon">⌂</span><div class="action-copy"><strong>Hospital MoU expiring</strong><small>SCB Medical College · 21 days</small></div><span class="count">1</span></div>
+      </div>
+    </article>
+    <article class="card panel">
+      <div class="panel-title"><div><h3>Recent activity</h3><p>Latest audit-log events</p></div><a class="link" href="#" onclick="toast('Opening full audit log');return false">Full audit log →</a></div>
+      <div class="activity"><span class="activity-mark"></span><div class="activity-copy"><strong>Ritika Mohanty updated a student record</strong><p>Admission · BSN-26-092 · Guardian details</p><time>Today, 2:42 PM</time></div></div>
+      <div class="activity"><span class="activity-mark"></span><div class="activity-copy"><strong>Accounts team recorded a payment</strong><p>Fees · Receipt RC-26-0841 · ₹18,500</p><time>Today, 1:56 PM</time></div></div>
+      <div class="activity"><span class="activity-mark"></span><div class="activity-copy"><strong>Dr. S. Patnaik published an announcement</strong><p>Communication · Clinical posting orientation</p><time>Today, 11:18 AM</time></div></div>
+      <div class="activity"><span class="activity-mark"></span><div class="activity-copy"><strong>Admin created a new course offering</strong><p>Academics · B.Sc Semester IV · 2026–27</p><time>Yesterday, 4:35 PM</time></div></div>
+    </article>
+    <article class="card panel">
+      <div class="panel-title"><div><h3>Announcements</h3><p>Active and pinned notices</p></div><a class="link" href="#" onclick="toast('Opening Communication');return false">All notices →</a></div>
+      <div class="notice"><div class="notice-top"><strong>Clinical posting orientation</strong><span class="pill amber">Important</span></div><p>All B.Sc Nursing Semester IV students must attend the hospital orientation.</p><div class="notice-meta">Pinned · 03 Dec 2026 · Academic office</div></div>
+      <div class="notice"><div class="notice-top"><strong>University examination form deadline</strong><span class="pill red">Urgent</span></div><p>Submit verified examination forms to the office before the final date.</p><div class="notice-meta">Pinned · 02 Dec 2026 · Examination cell</div></div>
+      <div class="notice"><div class="notice-top"><strong>Library inventory schedule</strong><span class="pill gray">Notice</span></div><p>Library services will operate on revised hours during inventory.</p><div class="notice-meta">Published · 30 Nov 2026 · Library</div></div>
+    </article>
+  </section>
+
+  <div class="section-head"><div><h2>Quick actions</h2><p>Frequently used tasks · shown according to your permissions</p></div><span class="eyebrow">6 shortcuts</span></div>
+  <section class="quick-actions" aria-label="Quick actions">
+    <button class="quick" onclick="toast('Opening Add student')"><span class="qicon">＋</span><strong>Add student</strong><small>Admissions</small></button>
+    <button class="quick" onclick="toast('Opening Mark attendance')"><span class="qicon">✓</span><strong>Mark attendance</strong><small>Attendance</small></button>
+    <button class="quick" onclick="toast('Opening Collect fee')"><span class="qicon">₹</span><strong>Collect fee</strong><small>Fees & payments</small></button>
+    <button class="quick" onclick="toast('Opening Create notice')"><span class="qicon">▤</span><strong>Create notice</strong><small>Communication</small></button>
+    <button class="quick" onclick="toast('Opening Add staff')"><span class="qicon">♙</span><strong>Add staff</strong><small>Staff & faculty</small></button>
+    <button class="quick" onclick="toast('Opening Create exam')"><span class="qicon">▣</span><strong>Create exam</strong><small>Exams & results</small></button>
+  </section>
+  <div class="footer-note"><span>Dashboard overview · Sample institutional data for design evaluation</span><span>Last synced: 03 Dec 2026, 2:50 PM · <span style="color:var(--green);font-weight:700">● Data services healthy</span></span></div>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+const yearSelect=document.getElementById('yearSelect');
+yearSelect.addEventListener('change',()=>{document.getElementById('yearLabel').textContent=yearSelect.value;toast('Academic year context changed to '+yearSelect.value+'. Figures shown are illustrative sample data.')});
+let toastTimer;
+function toast(message){const el=document.getElementById('toast');el.textContent=message;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2600)}
+</script>
+</body></html>

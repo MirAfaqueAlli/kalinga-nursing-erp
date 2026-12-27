@@ -1,0 +1,444 @@
+/* The monthly register, on screen and on paper. Sky tokens from SkyPage. */
+
+/* A window of its own over the month: dates, names and the total stay in view. */
+.box {
+  isolation: isolate;
+  max-height: max(360px, calc(100dvh - 110px));
+  overflow: auto;
+  border-radius: inherit;
+}
+.register {
+  width: 100%;
+  /* Collapsed borders don't move along with what stays in view. */
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.register :is(th, td) {
+  min-width: 25px;
+  height: 46px;
+  padding: 0 2px;
+  border: 0 solid var(--line);
+  border-width: 0 1px 1px 0;
+  background: #fff;
+  color: var(--body);
+  font-weight: 500;
+  text-align: center;
+  white-space: nowrap;
+}
+.register thead th {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  background: var(--sky50);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+}
+.register thead small {
+  display: block;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 600;
+}
+.register thead a {
+  display: grid;
+  align-content: center;
+  height: 100%;
+  color: inherit;
+  text-decoration: none;
+}
+.register thead a:hover {
+  background: var(--sky100);
+  color: var(--sky800);
+}
+.register .who {
+  position: sticky;
+  z-index: 1;
+  left: 0;
+  min-width: 150px;
+  max-width: 190px;
+  padding: 0 8px 0 16px;
+  overflow: hidden;
+  text-align: left;
+  text-overflow: ellipsis;
+}
+.register thead .who {
+  z-index: 3;
+}
+.who a {
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+.who a:hover {
+  text-decoration: underline;
+}
+.who small {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+}
+.register button {
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.register button:hover {
+  background: var(--sky100);
+}
+.register :is(button, a):focus-visible {
+  outline: 2px solid var(--sky600);
+  outline-offset: -2px;
+}
+.register :is(th, td).off {
+  background: #eef1f4;
+}
+.register td.open {
+  background: #fffaeb;
+}
+.register th.open {
+  background: #fdecc0;
+  color: #7a4d00;
+}
+.register th.open small {
+  color: inherit;
+}
+.register td.absent {
+  color: var(--red);
+  font-weight: 800;
+}
+.register td.leave {
+  color: var(--sky700);
+  font-weight: 700;
+}
+.register td.some {
+  color: var(--amber);
+  font-weight: 700;
+}
+.register .sum {
+  padding-inline: 5px;
+  color: var(--ink);
+  font-weight: 700;
+}
+/* The percentage stays in view as well. */
+.register .pct {
+  position: sticky;
+  z-index: 1;
+  right: 0;
+  border-left-width: 1px;
+}
+.register thead .pct {
+  z-index: 3;
+}
+.register .total > * {
+  position: sticky;
+  z-index: 2;
+  bottom: 0;
+  height: 38px;
+  border-top-width: 1px;
+  background: var(--sky50);
+  color: var(--ink);
+  font-weight: 700;
+}
+.register .total .who {
+  z-index: 3;
+}
+.legend {
+  margin: 0;
+  padding: 12px 24px 16px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.notice {
+  margin-bottom: 16px;
+}
+.onPaper {
+  display: none;
+}
+
+/* ---- The full year: students against subjects ---- */
+/* Two rows of headings stay in view together. */
+.year thead {
+  position: sticky;
+  z-index: 4;
+  top: 0;
+}
+.year thead th {
+  position: static;
+}
+.year thead :is(.who, .pct) {
+  position: sticky;
+}
+.year .subject {
+  height: 52px;
+  padding: 6px 8px;
+  color: var(--ink);
+  line-height: 1.25;
+  white-space: normal;
+}
+.year .subject span {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+.year .part {
+  height: 28px;
+  min-width: 66px;
+}
+.year .reg {
+  min-width: 110px;
+  padding-inline: 8px;
+}
+.year :is(.subject, .start) {
+  border-left-width: 1px;
+}
+.year tbody a {
+  color: inherit;
+  text-decoration: none;
+}
+.year tbody td a {
+  display: grid;
+  align-content: center;
+  height: 100%;
+  border-radius: 6px;
+}
+.year tbody td a:hover {
+  background: var(--sky100);
+}
+.year .who a {
+  color: var(--ink);
+}
+.year td.low {
+  background: #fdeeee;
+  color: var(--red);
+  font-weight: 800;
+}
+.year td.early {
+  color: var(--faint);
+}
+.year .pct {
+  min-width: 70px;
+}
+
+/* ---- One student's day ---- */
+.dayDialog {
+  width: min(680px, calc(100vw - 32px)) !important;
+}
+.dayDialog > div > ul {
+  margin-inline: -26px;
+}
+.dayDialog > div > ul > li {
+  padding-inline: 26px;
+}
+.dayDialog .dayOf {
+  margin: 0 0 14px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.wait {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 72px;
+  color: var(--muted);
+}
+
+@media (max-width: 640px) {
+  .register .who {
+    min-width: 108px;
+    max-width: 108px;
+    padding: 0 6px 0 12px;
+  }
+  .register .pct {
+    position: static;
+  }
+  .register .total .who {
+    white-space: normal;
+  }
+  .register .who a {
+    display: -webkit-box;
+    overflow: hidden;
+    line-height: 1.25;
+    white-space: normal;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+  .register tbody :is(th, td) {
+    height: 56px;
+  }
+  .register :is(th, td):not(.who) {
+    min-width: 34px;
+  }
+  .year thead .part:not(.who) {
+    min-width: 66px;
+  }
+  .year thead .subject:not(.who) {
+    min-width: 96px;
+  }
+  /* Its numbers move along here, so its heading must too. */
+  .year thead .pct {
+    position: static;
+  }
+  /* On paper and in Excel. */
+  .year .reg {
+    display: none;
+  }
+}
+
+/* ---- Paper: A4 across ---- */
+@media print {
+  .onPaper {
+    display: revert;
+  }
+  .screen {
+    display: none;
+  }
+  .box {
+    max-height: none;
+    overflow: visible;
+  }
+  .register {
+    border-collapse: collapse;
+    font-size: 9px;
+  }
+  .register :is(th, td) {
+    position: static !important;
+    min-width: 0;
+    height: 17px;
+    padding: 1px;
+    border: 1px solid #9fb0bf;
+  }
+  .register thead th {
+    height: 26px;
+    font-size: 9px;
+  }
+  .register thead small {
+    color: inherit;
+    font-size: 7.5px;
+  }
+  .register .who,
+  .register tbody .who {
+    min-width: 0;
+    max-width: none;
+    height: 17px;
+    padding: 1px 5px;
+  }
+  .register .who a {
+    display: inline;
+    white-space: nowrap;
+  }
+  .who small {
+    display: inline;
+    margin-left: 6px;
+    font-size: 8px;
+  }
+  .register .sum {
+    padding-inline: 4px;
+  }
+  .register .total > * {
+    height: 19px;
+  }
+  .register tr {
+    break-inside: avoid;
+  }
+  .year thead {
+    position: static;
+  }
+  .year .subject {
+    height: auto;
+    padding: 3px;
+  }
+  .year .subject span {
+    display: inline;
+  }
+  .year thead :is(.part, .subject):not(.who) {
+    min-width: 0;
+  }
+  .year .part {
+    height: 15px;
+    font-size: 8px;
+  }
+  .year .reg {
+    display: table-cell;
+    min-width: 0;
+    padding-inline: 4px;
+  }
+  .year .pct {
+    min-width: 0;
+  }
+  .year tbody td a {
+    display: inline;
+  }
+  .register thead .caption {
+    height: auto;
+    padding: 0 0 6px;
+    border: 0;
+    background: none;
+    color: #0f172a;
+    font-size: 12px;
+    text-align: left;
+    white-space: normal;
+  }
+  .register tfoot .legend {
+    height: auto;
+    padding: 5px 0 0;
+    border: 0;
+    font-size: 8.5px;
+    text-align: left;
+    white-space: normal;
+  }
+  .letterhead {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    margin-bottom: 8px;
+    padding-bottom: 7px;
+    border-bottom: 1.5px solid #0f172a;
+    color: #0f172a;
+    text-align: center;
+  }
+  .letterhead img {
+    width: 52px;
+    height: 52px;
+    object-fit: contain;
+  }
+  .letterhead strong {
+    display: block;
+    font-size: 17px;
+    font-weight: 800;
+  }
+  .letterhead span {
+    display: block;
+    font-size: 9.5px;
+    line-height: 1.4;
+  }
+  .signs {
+    display: flex !important;
+    justify-content: space-between;
+    margin-top: 44px;
+    padding-inline: 12px;
+    break-inside: avoid;
+    color: #0f172a;
+    font-size: 11px;
+  }
+  .signs > div {
+    min-width: 200px;
+    padding-top: 5px;
+    border-top: 1px solid #0f172a;
+    text-align: center;
+  }
+  .signs span {
+    display: block;
+  }
+}

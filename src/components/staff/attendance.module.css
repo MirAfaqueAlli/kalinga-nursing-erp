@@ -1,0 +1,250 @@
+/* Staff attendance: the daily register, the monthly report and one person's month. Sky tokens from SkyPage. */
+
+.dateBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.dateBar input {
+  width: auto;
+  height: 42px;
+}
+.dateBar h2 {
+  margin: 0 8px 0 0;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+.push {
+  margin-left: auto;
+}
+.dayOff {
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--sky50);
+  color: var(--sky700);
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+/* Register rows */
+.regRow.regRow {
+  grid-template-columns: minmax(0, 1fr) auto 262px;
+  padding-top: 13px;
+  padding-bottom: 13px;
+}
+.regRow[hidden] {
+  display: none;
+}
+.onLeave,
+.warn {
+  display: block;
+  margin-top: 2px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--sky700);
+}
+.warn {
+  color: var(--amber);
+}
+.marks {
+  display: flex;
+  padding: 3px;
+  border-radius: 999px;
+  background: #eef2f6;
+}
+.mark {
+  padding: 7px 13px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+.mark:hover {
+  color: var(--ink);
+}
+.mark:focus-visible {
+  outline: 2px solid var(--sky700);
+  outline-offset: 1px;
+}
+.mark[aria-pressed="true"] {
+  background: #fff;
+  box-shadow: 0 1px 4px rgb(15 60 100 / 0.18);
+}
+.present[aria-pressed="true"] {
+  color: var(--green);
+}
+.half_day[aria-pressed="true"],
+.on_duty[aria-pressed="true"] {
+  color: var(--sky700);
+}
+.leave[aria-pressed="true"] {
+  color: var(--amber);
+}
+.absent[aria-pressed="true"] {
+  color: var(--red);
+}
+.times {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--faint);
+}
+.times input {
+  height: 38px;
+  padding: 0 8px;
+  border-radius: 10px;
+  font-size: 13.5px;
+}
+.noTimes {
+  visibility: hidden;
+}
+.error {
+  margin-top: 14px;
+}
+/* The page area is a scroll container that never scrolls, which would stop the bar from sticking. */
+main:has(.bar) {
+  overflow: visible;
+}
+.bar {
+  position: sticky;
+  bottom: 14px;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 20px;
+  margin-top: 14px;
+  padding: 12px 14px 12px 24px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 14px 34px -18px rgb(15 60 100 / 0.45);
+}
+.bar ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13.5px;
+  color: var(--muted);
+}
+.bar strong {
+  color: var(--ink);
+}
+.bar > div {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+.bar button:disabled {
+  cursor: default;
+}
+
+/* Monthly report */
+.report {
+  overflow: hidden;
+}
+.report td a {
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: none;
+}
+.report td a:hover {
+  color: var(--sky700);
+}
+.report td small {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+}
+.report td .warn {
+  color: var(--amber);
+}
+
+/* One person's month */
+.figures {
+  margin-bottom: 18px;
+}
+.dayMark {
+  align-self: flex-start;
+}
+.dayNote {
+  padding: 0 4px;
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.ahead > * {
+  opacity: 0.45;
+}
+
+@media (max-width: 1100px) {
+  .regRow.regRow {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .times {
+    grid-column: 1 / -1;
+    padding-left: 54px;
+  }
+  .times input {
+    width: 120px;
+  }
+  .noTimes {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .regRow.regRow {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .marks {
+    justify-content: space-between;
+  }
+  .mark {
+    flex: 1 1 auto;
+    padding: 9px 4px;
+    font-size: 12.5px;
+  }
+  .times {
+    padding-left: 0;
+  }
+  .times input {
+    flex: 1;
+    width: auto;
+  }
+  .push {
+    margin-left: 0;
+  }
+  .bar {
+    bottom: 8px;
+    padding: 12px 14px;
+  }
+  .bar > div {
+    width: 100%;
+  }
+  .bar > div button {
+    flex: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mark {
+    transition: none;
+  }
+}

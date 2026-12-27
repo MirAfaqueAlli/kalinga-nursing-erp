@@ -1,0 +1,217 @@
+/* What was taught: in the day's classes, in a month's classes and on the page of a class. Sky tokens from SkyPage. */
+.taught {
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.taught small {
+  display: block;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.missing {
+  color: var(--amber);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.fields {
+  display: grid;
+  gap: 14px;
+}
+/* On the page of a class, above the students. */
+.box {
+  margin-bottom: 16px;
+  padding: 18px 24px 20px;
+}
+.box h2 {
+  margin: 0 0 12px;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 700;
+}
+.boxFields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px 16px;
+}
+.boxFields > div {
+  min-width: 0;
+}
+/* Topics of the lesson plan to tick. */
+.planned {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+}
+.planned > .boxFields {
+  width: 100%;
+}
+.planned ul {
+  display: grid;
+  gap: 11px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.planned .allTopics {
+  max-height: 340px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--sky50);
+  overflow-y: auto;
+}
+.planned li small {
+  display: block;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+/* In the classes of a day: under the teacher, with its link. */
+.inDay {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 12px;
+  margin-top: 4px;
+}
+.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--sky700);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+/* ---- The classes of a month ---- */
+.list {
+  overflow: hidden;
+}
+.dayHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  padding: 11px 24px;
+  border-top: 1px solid var(--line);
+  background: var(--sky50);
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 700;
+}
+.dayHead a {
+  color: inherit;
+  text-decoration: none;
+}
+.dayHead a:hover {
+  text-decoration: underline;
+}
+.dayHead small {
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.row {
+  grid-template-columns: 96px minmax(0, 1fr) minmax(0, 1fr) 118px 116px !important;
+  gap: 6px 16px !important;
+}
+.time {
+  color: var(--sky700);
+  font-size: 13.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.who {
+  min-width: 0;
+}
+.who > span {
+  display: block;
+  white-space: normal !important;
+}
+.state {
+  color: var(--body);
+  font-size: 13.5px;
+  font-variant-numeric: tabular-nums;
+}
+.act {
+  display: flex;
+  justify-content: flex-end;
+}
+.few {
+  color: var(--amber) !important;
+}
+.band {
+  margin-bottom: 16px;
+  overflow: hidden;
+  border-radius: 20px;
+}
+
+@media (max-width: 860px) {
+  .row {
+    grid-template-columns: 96px minmax(0, 1fr) auto !important;
+  }
+  .row > .who {
+    grid-column: 2 / -1;
+  }
+  .row > .what {
+    grid-column: 2 / -1;
+  }
+  .row > .state {
+    grid-column: 2;
+    align-self: center;
+  }
+}
+@media (max-width: 640px) {
+  .box,
+  .dayHead {
+    padding-inline: 18px;
+  }
+  .row {
+    grid-template-columns: minmax(0, 1fr) auto !important;
+  }
+  .row > .time,
+  .row > .who,
+  .row > .what {
+    grid-column: 1 / -1;
+  }
+  .row > .state {
+    grid-column: 1;
+  }
+}
+@media print {
+  .list {
+    overflow: visible;
+    border-radius: 0 !important;
+  }
+  .dayHead {
+    padding: 5px 10px;
+    font-size: 11px;
+    break-after: avoid;
+  }
+  .row {
+    grid-template-columns: 76px minmax(0, 1fr) minmax(0, 1fr) 96px !important;
+    min-height: 0 !important;
+    padding: 5px 10px !important;
+    break-inside: avoid;
+  }
+  .row > .time,
+  .row > .who,
+  .row > .what,
+  .row > .state {
+    grid-column: auto;
+  }
+  .row :is(span, small, strong) {
+    font-size: 10.5px !important;
+    line-height: 1.35;
+  }
+  .act {
+    display: none !important;
+  }
+}

@@ -1,0 +1,330 @@
+/* Grievances: the conversation, photos and the windows. Sky tokens from SkyPage. */
+
+.sub {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+.muted {
+  color: var(--muted);
+  font-size: 13px;
+}
+.late {
+  color: var(--red);
+  font-weight: 700;
+}
+.waits {
+  color: var(--amber);
+  font-weight: 600;
+}
+.none {
+  margin: 0;
+  padding: 0 24px 22px;
+  color: var(--muted);
+}
+.private {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 4px;
+  color: var(--amber);
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Overview */
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  align-items: start;
+  gap: 20px;
+}
+.rows {
+  margin: 0;
+  padding: 0 0 8px;
+  list-style: none;
+}
+.rows a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 13px 24px;
+  border-top: 1px solid var(--line);
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+.rows a:hover {
+  background: var(--sky50);
+}
+.rows a > span:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.rows a > span:last-child {
+  flex: none;
+}
+.meter {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.meter b {
+  min-width: 22px;
+  text-align: right;
+}
+.track {
+  display: block;
+  width: 110px;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--sky100);
+}
+.track i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--sky600);
+}
+.pages {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 24px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* One grievance */
+.stack {
+  display: grid;
+  gap: 20px;
+}
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 16px 24px;
+  margin: 0;
+  padding: 20px 24px;
+}
+.facts dt {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.facts dd {
+  margin: 2px 0 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.said {
+  padding: 20px 24px;
+  border-top: 1px solid var(--line);
+}
+.text {
+  margin: 0;
+  color: var(--body);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+.files img {
+  display: block;
+  width: 116px;
+  height: 116px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  object-fit: cover;
+}
+.pdf {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  color: var(--sky700);
+  font-weight: 600;
+  text-decoration: none;
+}
+.thread {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0 24px 22px;
+  list-style: none;
+}
+.thread li {
+  max-width: 720px;
+  padding: 13px 16px;
+  border: 1px solid var(--sky100);
+  border-radius: 16px;
+  background: var(--sky50);
+}
+.thread .writer {
+  border-color: var(--line);
+  background: #fff;
+}
+.thread .internal {
+  border-color: #f1e2c4;
+  background: #fffaf0;
+}
+.by {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.by b {
+  color: var(--ink);
+  font-weight: 700;
+}
+.by span:last-child {
+  margin-left: auto;
+}
+.what {
+  margin: 6px 0 0;
+  font-weight: 700;
+}
+.what + .text,
+.by + .text {
+  margin-top: 6px;
+}
+.reply {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: 18px 24px 22px;
+  border-top: 1px solid var(--line);
+}
+.reply textarea {
+  min-height: 92px;
+}
+.reply > label {
+  margin-bottom: -6px;
+}
+.send {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+}
+
+/* The windows */
+.wide {
+  width: min(640px, calc(100vw - 24px));
+  max-width: none;
+}
+.fields {
+  display: grid;
+  /* A file box is wide by itself; a phone is not. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  margin-top: 16px;
+}
+.fields textarea {
+  min-height: 104px;
+}
+.fields p {
+  margin: 0;
+}
+.two {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.hint,
+.fields .hint {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.fields > .hint {
+  margin: -8px 0 0;
+}
+.hint:empty {
+  display: none;
+}
+.optional {
+  margin-left: 6px;
+  color: var(--faint);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* The printed register */
+.long {
+  min-width: 60px;
+}
+.register {
+  width: 100%;
+  margin-top: 14px;
+  border-collapse: collapse;
+  font-size: 10.5px;
+}
+.register :is(th, td) {
+  padding: 5px 8px 5px 0;
+  border-top: 1px solid #c4cfd8;
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+.register th {
+  color: #44535f;
+  font-weight: 700;
+}
+.register tr {
+  break-inside: avoid;
+}
+.register :is(th, td):not(.long) {
+  white-space: nowrap;
+}
+
+/* A discipline letter on paper */
+.paperFacts {
+  margin-top: 3px;
+}
+.paperFacts > div {
+  display: contents;
+}
+.paperText {
+  margin: 18px 0 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 760px) {
+  .columns,
+  .two {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding-inline: 18px;
+  }
+  .said,
+  .reply,
+  .rows a {
+    padding-inline: 18px;
+  }
+  .thread {
+    padding-inline: 12px;
+  }
+  .rows .track {
+    width: 60px;
+  }
+}

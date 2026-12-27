@@ -1,0 +1,209 @@
+/* Core → Academic Years: year cards, the facts strip, the readiness list and the window bits. */
+
+.cards {
+  display: grid;
+  gap: 16px;
+}
+.cards > section {
+  overflow: hidden;
+}
+.current {
+  border-color: var(--sky200) !important;
+  box-shadow:
+    0 0 0 3px var(--sky50),
+    0 10px 30px -18px rgb(22 115 184 / 0.35) !important;
+}
+.off {
+  opacity: 0.7;
+}
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  padding: 18px 24px;
+}
+.title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.dates {
+  display: block;
+  margin-top: 3px;
+  font-size: 13.5px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* The five facts */
+.facts {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 1px;
+  border-top: 1px solid var(--line);
+  background: var(--line);
+}
+.fact {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 24px;
+  background: #fff;
+  color: inherit;
+  text-decoration: none;
+  transition: background 0.16s ease;
+}
+a.fact:hover {
+  background: var(--sky50);
+}
+.fact span {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+.fact strong {
+  font-size: 16px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.warn strong {
+  color: var(--amber);
+}
+.warn small {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--sky700);
+}
+
+/* Get it ready */
+.ready {
+  margin: 14px 0 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--green);
+}
+.readyBox {
+  padding: 16px 24px 20px;
+  border-top: 1px solid var(--line);
+}
+.readyBox h3 {
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+.readyList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.readyItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 9px 0;
+  font-size: 14px;
+}
+.readyItem + .readyItem {
+  border-top: 1px dashed var(--line);
+}
+.readyItem svg {
+  flex: none;
+  margin-top: 2px;
+}
+.readyItem div {
+  flex: 1;
+  min-width: 0;
+}
+.readyItem b {
+  font-weight: 600;
+}
+.readyItem small {
+  display: block;
+  margin-top: 1px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.readyItem a {
+  flex: none;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--sky700);
+  text-decoration: none;
+}
+.readyItem a:hover {
+  text-decoration: underline;
+}
+.done b {
+  font-weight: 500;
+  color: var(--muted);
+}
+.copy {
+  margin-top: 12px;
+}
+
+/* Windows */
+.points,
+.steps {
+  margin: 0;
+  padding-left: 20px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+.points li + li,
+.steps li + li {
+  margin-top: 6px;
+}
+.steps {
+  margin-top: 14px;
+  list-style: decimal;
+}
+.points,
+.warnBox ul {
+  list-style: disc;
+}
+.steps strong {
+  color: var(--ink);
+}
+.warnBox {
+  margin-top: 14px;
+}
+.warnBox strong {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.warnBox ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+
+@media (max-width: 860px) {
+  .facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .fact:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+  .head,
+  .fact,
+  .readyBox {
+    padding-inline: 16px;
+  }
+}

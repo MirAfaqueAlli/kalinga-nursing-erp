@@ -1,0 +1,140 @@
+/* Batches & Sections (sky design). Sky tokens from SkyPage. */
+.row {
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.3fr) auto;
+}
+.mid {
+  flex-wrap: wrap;
+  gap: 6px 16px !important;
+}
+.fig {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.fig svg {
+  color: var(--faint);
+}
+.fig a {
+  color: var(--sky700);
+  font-weight: 600;
+}
+.fig a:hover {
+  text-decoration: underline;
+}
+.actions {
+  gap: 8px;
+}
+@media (min-width: 900px) {
+  /* Same width with one button or two, so the middle column stays in line. */
+  .actions {
+    min-width: 190px;
+  }
+}
+.gapTop {
+  margin-top: 14px;
+}
+.sections {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sections > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--sky50);
+}
+.secOff {
+  opacity: 0.6;
+}
+.secForm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+}
+.secName {
+  width: 150px !important;
+}
+.secCap {
+  width: 84px !important;
+}
+.cap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.secText {
+  font-size: 14px;
+  color: var(--body);
+}
+.addSection {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border: 1px dashed var(--line);
+  border-radius: 14px;
+}
+.hint {
+  margin-top: 8px !important;
+  font-size: 12.5px !important;
+  color: var(--faint) !important;
+}
+.subHead {
+  margin: 0 0 10px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.roster {
+  display: grid;
+  max-height: 320px;
+  overflow: auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.roster li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 2px;
+}
+.roster li + li {
+  border-top: 1px solid var(--line);
+}
+.rosterName {
+  min-width: 0;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.rosterName strong {
+  display: block;
+  font-size: 14px;
+  color: var(--ink);
+}
+.rosterPick {
+  width: 150px !important;
+  flex: none;
+}
+@media (max-width: 760px) {
+  .row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .row > .actions {
+    grid-column: 1;
+    grid-row: 3;
+    justify-content: flex-start;
+    padding-left: 58px;
+  }
+}

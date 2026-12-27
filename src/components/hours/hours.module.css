@@ -1,0 +1,688 @@
+/* Hours pages. Sky tokens from SkyPage. */
+
+/* ---- Bars by part ---- */
+.bars {
+  display: grid;
+  gap: 16px;
+}
+.bar > p {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 6px;
+  color: var(--ink);
+  font-size: 14px;
+}
+.bar strong {
+  font-weight: 700;
+}
+.bar span {
+  color: var(--muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.bar b {
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 700;
+}
+.track {
+  position: relative;
+  height: 12px;
+  border-radius: 6px;
+  background: var(--sky100);
+}
+.fills {
+  display: flex;
+  gap: 2px;
+  height: 100%;
+  overflow: hidden;
+  border-radius: inherit;
+}
+.fill {
+  flex: 0 0 auto;
+  width: var(--at);
+  min-width: 4px;
+  border-radius: 6px;
+  background: var(--sky600);
+}
+.fill[data-missed] {
+  background: var(--red);
+}
+.bar em {
+  color: var(--red);
+  font-style: normal;
+  font-weight: 600;
+}
+.colours {
+  display: flex;
+  gap: 18px;
+  margin: 14px 0 0;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.colours > span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.colours > span::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  border-radius: 4px;
+  background: var(--sky600);
+}
+.colours > [data-missed]::before {
+  background: var(--red);
+}
+.colours + .markKey {
+  margin-top: 8px;
+}
+.mark {
+  position: absolute;
+  inset-block: -4px;
+  left: var(--at);
+  width: 2px;
+  background: var(--ink);
+}
+/* "Today" stands between the first bar and its name, clear of the numbers. */
+.bar[data-today] > p {
+  margin-bottom: 24px;
+}
+.bar .today {
+  position: absolute;
+  bottom: calc(100% + 5px);
+  left: clamp(18px, var(--at), 100% - 18px);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  transform: translateX(-50%);
+}
+.markKey {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 14px 0 0;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.markKey::before {
+  content: "";
+  width: 2px;
+  height: 14px;
+  background: var(--ink);
+}
+
+/* ---- Overview: a card per batch ---- */
+.find {
+  max-width: 420px;
+  margin-bottom: 4px;
+}
+.batches {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  gap: 16px;
+  margin-top: 20px;
+}
+.batch {
+  display: flex;
+  flex-direction: column;
+  padding: 22px 24px;
+}
+.batch > header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.batch h2 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 17px;
+  font-weight: 800;
+}
+.batch h2 a {
+  color: inherit;
+  text-decoration: none;
+}
+.batch h2 a:hover {
+  color: var(--sky700);
+}
+.batch header small {
+  display: block;
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.facts {
+  display: grid;
+  gap: 8px;
+  margin: 18px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  color: var(--ink);
+  font-size: 14px;
+}
+.facts > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.facts dt {
+  color: var(--muted);
+}
+.facts dd {
+  margin: 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.facts a {
+  color: var(--sky700);
+  text-decoration: none;
+}
+.facts a:hover {
+  text-decoration: underline;
+}
+.facts .wait,
+.facts .wait a {
+  color: var(--amber);
+}
+.none {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+.without {
+  margin: 16px 4px 0;
+  color: var(--muted);
+  font-size: 13.5px;
+}
+
+/* ---- One student ---- */
+.byPart {
+  margin-top: 16px;
+  padding: 22px 24px;
+}
+.card {
+  margin-top: 16px;
+  overflow: hidden;
+}
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  color: var(--body);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.table :is(th, td) {
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+  font-weight: 500;
+}
+.table thead th {
+  border-top: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.table :is(.subject, .part) {
+  text-align: left;
+}
+.table .subject {
+  width: 34%;
+  padding-left: 24px;
+  color: var(--ink);
+  font-weight: 700;
+  vertical-align: top;
+}
+.table .subject a,
+.table td a {
+  color: var(--sky700);
+  text-decoration: none;
+}
+.table .subject a:hover,
+.table td a:hover {
+  text-decoration: underline;
+}
+.table .missedButton {
+  margin: -6px -8px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--red);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.table .missedButton:hover {
+  background: var(--red-soft);
+}
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.table dialog {
+  color: var(--ink);
+  text-align: left;
+}
+.seeThem {
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.missedList b {
+  color: var(--red);
+}
+.missedList li {
+  font-weight: 600;
+}
+.missedFoot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 18px;
+}
+.table :is(.part, .subject, .above) small {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+.table :is(.subject, .above) small.wait {
+  color: var(--amber);
+  font-weight: 600;
+}
+.table .above {
+  display: none;
+}
+.table tfoot :is(th, td) {
+  border-bottom: 0;
+  background: var(--sky50);
+  color: var(--ink);
+  font-weight: 700;
+}
+.note {
+  margin: 0;
+  padding: 12px 24px 16px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.card .note {
+  border-top: 1px solid var(--line);
+}
+
+/* ---- Old hours ---- */
+.old {
+  width: 100%;
+  border-collapse: collapse;
+  color: var(--ink);
+  font-size: 14px;
+}
+.old :is(th, td) {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  font-weight: 500;
+  vertical-align: top;
+}
+.old :is(th, td):first-child {
+  width: 340px;
+  padding-left: 24px;
+}
+.old thead th {
+  border-top: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+}
+.old thead small,
+.old tbody small {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+.old tbody th {
+  font-weight: 600;
+}
+.old input {
+  width: 96px;
+  height: 38px;
+  font-variant-numeric: tabular-nums;
+}
+.old [data-changed] {
+  border-color: var(--sky600);
+  background: var(--sky50);
+}
+.old .everyone > * {
+  background: var(--sky50);
+  vertical-align: middle;
+}
+.old .everyone button {
+  margin-left: 6px;
+}
+.old .replace {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--sky700);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.oldBar {
+  display: grid;
+  gap: 14px;
+  padding: 18px 24px;
+}
+.oldBar ul {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ink);
+  font-size: 13.5px;
+}
+.oldBar li small {
+  margin-left: 8px;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.notYet {
+  color: var(--muted);
+}
+.someYet {
+  color: var(--amber);
+  font-weight: 700;
+}
+.allThere {
+  color: var(--ink);
+  font-weight: 700;
+}
+.below {
+  margin-top: 16px;
+}
+.problems {
+  padding: 20px 24px;
+  color: var(--ink);
+  font-size: 14px;
+}
+.problems h2 {
+  margin: 0;
+  color: var(--red);
+  font-size: 17px;
+  font-weight: 800;
+}
+.problems p {
+  margin: 4px 0 12px;
+  color: var(--muted);
+}
+.problems ul {
+  display: grid;
+  gap: 6px;
+  max-height: 340px;
+  margin: 0;
+  padding-left: 18px;
+  overflow-y: auto;
+  list-style: disc;
+}
+/* What was read from the file: a column per part, wider than the page when there are many. */
+.check {
+  width: 100%;
+  border-collapse: collapse;
+  color: var(--ink);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.check :is(th, td) {
+  min-width: 104px;
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+  font-weight: 600;
+  vertical-align: top;
+}
+.check thead th {
+  border-top: 1px solid var(--line);
+  background: var(--paper);
+  font-size: 12.5px;
+  vertical-align: bottom;
+}
+.check small {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+.check td small {
+  color: var(--amber);
+}
+.check :is(th, td):first-child {
+  position: sticky;
+  z-index: 1;
+  left: 0;
+  min-width: 190px;
+  padding-left: 24px;
+  background: #fff;
+  text-align: left;
+}
+.check thead th:first-child {
+  background: var(--paper);
+}
+.save {
+  position: sticky;
+  z-index: 2;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  padding: 14px 24px 18px;
+  border-top: 1px solid var(--line);
+  background: #fff;
+}
+.save label {
+  flex: 1 1 260px;
+}
+.save p {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.extra {
+  display: block;
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 500;
+}
+
+/* ---- A batch's subjects ---- */
+.first {
+  margin-top: 0;
+}
+.markKey.inBar {
+  margin: 0;
+}
+.bySubject :is(th, td) small {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+.bySubject :is(th, td) small.wait {
+  white-space: nowrap;
+  color: var(--amber);
+  font-weight: 600;
+}
+.table .share {
+  width: 24%;
+  padding-left: 28px;
+  padding-right: 24px;
+  text-align: left;
+}
+.share > div {
+  display: grid;
+  grid-template-columns: minmax(40px, 1fr) 40px;
+  align-items: center;
+  gap: 12px;
+}
+.share b {
+  color: var(--ink);
+  font-weight: 700;
+  text-align: right;
+}
+
+/* The sheet of a batch: parts with their hours in the heading. */
+.partHead small {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+@media screen and (max-width: 640px) {
+  .batch,
+  .byPart {
+    padding: 18px;
+  }
+  .table :is(th, td) {
+    padding: 9px 6px;
+    font-size: 13px;
+  }
+  .table .part {
+    padding-left: 24px;
+  }
+  .table :is(th, td):last-child {
+    padding-right: 16px;
+  }
+  /* The subject on a line of its own. */
+  .table .subject,
+  .table .held {
+    display: none;
+  }
+  .table .above {
+    display: table-row;
+  }
+  .table .above th {
+    padding: 14px 24px 4px;
+    border-bottom: 0;
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 700;
+    text-align: left;
+  }
+  .table .above a {
+    color: var(--sky700);
+    text-decoration: none;
+  }
+  .table .share {
+    width: 52px;
+    padding-left: 6px;
+    padding-right: 16px;
+    text-align: right;
+  }
+  .share > div {
+    display: block;
+  }
+  .share > div > div {
+    display: none;
+  }
+  .old :is(th, td) {
+    padding: 8px 6px;
+  }
+  .old :is(th, td):first-child {
+    width: auto;
+    padding-left: 16px;
+  }
+  .old input {
+    width: 72px;
+  }
+  .old .everyone button {
+    display: block;
+    margin: 6px 0 0;
+  }
+  .save {
+    padding-inline: 16px;
+  }
+}
+
+@media print {
+  .fill,
+  .track,
+  .mark {
+    print-color-adjust: exact;
+  }
+  .byPart {
+    display: none;
+  }
+  .paperTitle {
+    margin-bottom: 8px;
+    font-size: 12px;
+  }
+  .table .missedButton {
+    margin: 0;
+    padding: 0;
+    text-decoration: none;
+  }
+  .extra,
+  .table :is(.part, .subject) small,
+  .bySubject :is(th, td) small {
+    display: inline;
+    margin-left: 5px;
+    font-size: 9px;
+  }
+  .table .share {
+    width: auto;
+    text-align: right;
+  }
+  .share > div {
+    display: block;
+  }
+  .share > div > div {
+    display: none;
+  }
+  .card {
+    margin-top: 10px;
+    overflow: visible;
+    border: 0;
+    box-shadow: none;
+  }
+  .table {
+    font-size: 11px;
+  }
+  .table :is(th, td) {
+    padding: 4px 8px;
+    border: 1px solid #9fb0bf !important;
+  }
+  .table tr {
+    break-inside: avoid;
+  }
+  .table .subject {
+    padding-left: 8px;
+  }
+  .table a {
+    color: inherit !important;
+  }
+}

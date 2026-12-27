@@ -1,0 +1,392 @@
+/* Feedback: progress bars, stars and the question list. Sky tokens from SkyPage. */
+
+.meter {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.meter b {
+  min-width: 38px;
+  font-weight: 700;
+}
+.wide b {
+  min-width: 72px;
+}
+.track {
+  display: block;
+  width: 120px;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--sky100);
+}
+.track i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--sky600);
+}
+.sub {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.muted {
+  color: var(--muted);
+}
+
+/* Overview */
+.columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 20px;
+}
+.columns > section:first-child:last-child {
+  grid-column: 1 / -1;
+}
+.rows {
+  margin: 0;
+  padding: 0 0 8px;
+  list-style: none;
+}
+.rows a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 13px 24px;
+  border-top: 1px solid var(--line);
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+.rows a:hover {
+  background: var(--sky50);
+}
+.rows a > span:first-child {
+  min-width: 0;
+}
+.rows small {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+.rows .soon {
+  color: var(--amber);
+}
+.none {
+  margin: 0;
+  padding: 0 24px 22px;
+  color: var(--muted);
+}
+
+/* Questions */
+.questions {
+  margin: 0;
+  padding: 0 0 6px;
+  list-style: none;
+}
+.questions li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 13px 24px;
+  border-top: 1px solid var(--line);
+}
+.no {
+  flex: none;
+  width: 24px;
+  color: var(--faint);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.question {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.question small {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+.tools {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+}
+.arrow {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--body);
+  cursor: pointer;
+}
+.arrow:hover:not(:disabled) {
+  border-color: var(--sky400);
+  color: var(--sky700);
+}
+.arrow:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+/* The windows */
+.fields {
+  display: grid;
+  gap: 16px;
+  margin-top: 16px;
+}
+.fields textarea {
+  min-height: 84px;
+}
+.two {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.hint {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.facts {
+  display: grid;
+  gap: 6px;
+  margin: 14px 0 0;
+  padding-left: 18px;
+}
+.preview {
+  max-height: 60vh;
+  margin-top: 14px;
+  overflow-y: auto;
+}
+
+/* Answering */
+.answer {
+  display: grid;
+  gap: 22px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.answer fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.answer legend,
+.answer .ask {
+  display: block;
+  margin-bottom: 10px;
+  padding: 0;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+}
+.optional {
+  margin-left: 6px;
+  color: var(--faint);
+  font-size: 13px;
+  font-weight: 500;
+}
+.stars {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  max-width: 560px;
+}
+.stars label {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 9px 4px;
+  text-align: center;
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.stars label:hover {
+  border-color: var(--sky400);
+}
+.stars label:has(input:checked) {
+  border-color: var(--sky600);
+  background: var(--sky50);
+  color: var(--sky800);
+}
+.stars label:has(input:focus-visible) {
+  outline: 3px solid var(--sky200);
+}
+.stars input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.stars b {
+  color: var(--ink);
+  font-size: 15px;
+}
+.send {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 24px;
+}
+.pad {
+  padding: 22px 24px;
+}
+.pad h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+}
+.pad h2 + p {
+  margin: 2px 0 20px;
+}
+.note {
+  margin: 0 0 20px;
+  white-space: pre-wrap;
+}
+.gap {
+  margin-bottom: 18px;
+}
+
+/* Results */
+.detail {
+  display: grid;
+  gap: 22px;
+  padding: 4px 24px 24px;
+}
+.detail h3 {
+  margin: 0 0 8px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.spread {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  align-items: center;
+  gap: 24px;
+}
+.average {
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+.average small {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+.spread dl {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 420px) 32px;
+  align-items: center;
+  gap: 5px 12px;
+  margin: 0;
+  color: var(--body);
+  font-size: 13px;
+}
+.spread dt,
+.spread dd {
+  margin: 0;
+}
+.spread dd:nth-of-type(even) {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.spread .track {
+  width: 100%;
+}
+.comments {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.comments li {
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--paper);
+  color: var(--body);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.comments small {
+  display: block;
+  color: var(--muted);
+}
+.chosen td {
+  background: var(--sky50) !important;
+}
+.stack {
+  display: grid;
+  gap: 20px;
+}
+.paperComments {
+  margin: 0;
+  padding-left: 18px;
+}
+
+@media (max-width: 760px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rows a,
+  .questions li {
+    padding-inline: 18px;
+  }
+  .questions li {
+    flex-wrap: wrap;
+  }
+  .tools {
+    width: 100%;
+    padding-left: 38px;
+  }
+  .two {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rows .track {
+    width: 60px;
+  }
+  .stars {
+    gap: 6px;
+  }
+  .stars label {
+    padding: 9px 2px;
+    font-size: 10.5px;
+  }
+  .spread {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .spread dl {
+    grid-template-columns: 84px minmax(0, 1fr) 24px;
+  }
+}

@@ -1,0 +1,158 @@
+/* Core → Outbox: email status line, search, message rows and the View window. Sky tokens from SkyPage. */
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 14px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.status::before {
+  content: "";
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #2e9a6a;
+  box-shadow: 0 0 0 4px rgb(46 154 106 / 0.15);
+}
+.status b {
+  color: var(--ink);
+}
+.statusBad::before {
+  background: var(--amber);
+  box-shadow: 0 0 0 4px rgb(168 101 15 / 0.15);
+}
+.statusBad b {
+  color: var(--amber);
+}
+
+.search {
+  position: relative;
+  max-width: 420px;
+  margin: 0 0 14px;
+}
+.search svg {
+  position: absolute;
+  top: 50%;
+  left: 14px;
+  color: var(--faint);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.search input {
+  padding-left: 38px !important;
+}
+
+.icon {
+  font-size: 0 !important;
+}
+.iconOff {
+  background: #f1f4f7 !important;
+  color: var(--faint) !important;
+}
+.iconBad {
+  background: var(--red-soft) !important;
+  color: var(--red) !important;
+}
+.why {
+  display: block;
+  margin-top: 3px;
+  overflow: hidden;
+  font-size: 12.5px;
+  color: var(--red);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.whyWait {
+  color: var(--amber);
+}
+.mid {
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px 12px !important;
+}
+.when {
+  white-space: nowrap;
+}
+
+/* View window */
+.wide {
+  width: min(680px, calc(100vw - 32px)) !important;
+}
+.meta {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+.subject {
+  margin: 14px 0 0;
+  font-size: 15px;
+  font-weight: 700;
+}
+.reason {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--red-soft);
+  color: var(--red);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+.body {
+  max-height: 50vh;
+  margin: 12px 0 0;
+  padding: 14px 16px;
+  overflow: auto;
+  border-radius: 14px;
+  background: var(--sky50);
+  font: inherit;
+  font-size: 13.5px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.windowActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 18px;
+}
+.hint {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* Pager */
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 24px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--muted);
+}
+.pager div {
+  display: flex;
+  gap: 8px;
+}
+
+@media (max-width: 760px) {
+  .search {
+    max-width: none;
+  }
+  .mid {
+    justify-content: flex-start;
+  }
+  .pager {
+    padding-inline: 16px;
+  }
+}
+.to {
+  overflow-wrap: anywhere;
+}

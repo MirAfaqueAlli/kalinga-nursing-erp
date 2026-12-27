@@ -1,0 +1,50 @@
+/* Paper sheets: true A4 size on paper; the first copy on the screen. */
+.how {
+  margin-bottom: 20px;
+  padding: 16px 24px;
+}
+.how ol {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--body);
+  font-size: 14px;
+  line-height: 1.7;
+  list-style: decimal;
+}
+.shared {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+.sheet {
+  display: block;
+  width: 210mm;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto 20px;
+  border: 1px solid #dbe5ee;
+  background: #fff;
+}
+.sheet[data-more] {
+  display: none;
+}
+
+@media print {
+  .top {
+    display: none;
+  }
+  .sheet,
+  .sheet[data-more] {
+    display: block;
+    width: 210mm;
+    max-width: none;
+    height: 296.9mm;
+    margin: 0;
+    border: 0;
+    break-after: page;
+    break-inside: avoid;
+  }
+  .sheet:last-child {
+    break-after: auto;
+  }
+}

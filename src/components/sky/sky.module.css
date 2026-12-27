@@ -1,0 +1,1210 @@
+/* The app's page design, taken from the dashboard and the public website:
+   big rounded cards, pill buttons, a blue stats band, Plus Jakarta Sans, nursing light blue.
+   Wrap a page in <SkyPage> and use these classes (or the components in kit.tsx).
+   Change the --sky* colours to re-brand. */
+
+.page {
+  --sky900: #0b3b66;
+  --sky800: #0f5c99;
+  --sky700: #1673b8;
+  --sky600: #2389d6;
+  --sky500: #3ea0e6;
+  --sky400: #72bdf0;
+  --sky200: #bfe0f8;
+  --sky100: #d9edfb;
+  --sky50: #eef7fe;
+
+  --ink: #0f2233;
+  --body: #34495c;
+  --muted: #5f7082;
+  --faint: #8a99a8;
+  --line: #e3ebf2;
+  --paper: #f4f8fc;
+  --amber: #a8650f;
+  --amber-soft: #fff4e2;
+  --red: #c0483f;
+  --red-soft: #fdeeed;
+  --green: #22855f;
+  --green-soft: #e7f6ef;
+  --shadow: 0 12px 32px -24px rgb(15 60 100 / 0.45);
+  --radius: 22px;
+
+  /* Same width as the dashboard: the whole content area, capped on very wide screens. */
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 4px 0 48px;
+  color: var(--ink);
+  font-family: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  font-size: 14.5px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+.page *,
+.page *::before,
+.page *::after {
+  box-sizing: border-box;
+}
+/* :where() keeps this reset weaker than the button / input classes below. */
+.page :where(button, input, select, textarea) {
+  font: inherit;
+}
+.page a:focus-visible,
+.page button:focus-visible,
+.page input:focus-visible,
+.page select:focus-visible,
+.page textarea:focus-visible {
+  outline: 3px solid var(--sky400);
+  outline-offset: 2px;
+}
+.stack > * + * {
+  margin-top: 18px;
+}
+
+/* -------------------------------------------------------------- Page header */
+.hero {
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 22px;
+  border-radius: 28px;
+  border: 1px solid #e1edf8;
+  background: linear-gradient(118deg, #e6f3fe 0%, #f3f8fd 52%, #eef2fb 100%);
+  box-shadow: 0 30px 60px -48px rgb(15 60 100 / 0.5);
+}
+.heroGlow {
+  position: absolute;
+  top: -200px;
+  right: -80px;
+  width: 520px;
+  height: 520px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(62 160 230 / 0.2), transparent);
+  pointer-events: none;
+}
+.heroMain {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  padding: 28px 36px 30px;
+}
+.back {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--sky700);
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease;
+}
+.back:hover {
+  border-color: var(--sky400);
+  background: var(--sky50);
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 16px 4px 4px;
+  border-radius: 999px;
+  border: 1px solid rgb(255 255 255 / 0.95);
+  background: rgb(255 255 255 / 0.75);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--body);
+}
+.badgePill {
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--sky700);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+}
+.heroTitle {
+  margin: 14px 0 6px;
+  font-size: clamp(26px, 2.5vw, 36px);
+  line-height: 1.1;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+}
+.heroText {
+  max-width: 620px;
+  margin: 0;
+  font-size: 15px;
+  color: var(--muted);
+}
+.heroActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* "Plain" header: compact title row, no card. */
+.ph {
+  margin-bottom: 22px;
+}
+.phMain {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 24px;
+  flex-wrap: wrap;
+}
+.phLead {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+.phCopy {
+  min-width: 0;
+  max-width: 720px;
+}
+.phEyebrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--sky700);
+}
+.phMeta {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  white-space: nowrap;
+  color: var(--muted);
+}
+.phMeta::before {
+  content: "";
+  flex: none;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #c3cfdb;
+}
+.phTitle {
+  margin: 0;
+  font-size: 26px;
+  line-height: 1.2;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
+.phText {
+  margin: 6px 0 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+.ph .heroActions .button {
+  height: 40px;
+  padding: 0 18px;
+  font-size: 13.5px;
+}
+
+/* Underlined tabs with counts. */
+.tabs {
+  display: flex;
+  gap: 4px;
+  margin-top: 20px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--line);
+  scrollbar-width: none;
+}
+.tab {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px 12px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+.tab:hover {
+  color: var(--ink);
+}
+/* The active tab's underline is a real element so it can slide between tabs (a view transition). */
+.tabIndicator {
+  position: absolute;
+  right: 10px;
+  bottom: -1px;
+  left: 10px;
+  height: 2px;
+  border-radius: 2px 2px 0 0;
+  background: var(--sky700);
+}
+.tabActive,
+.tabActive:hover {
+  color: var(--sky700);
+}
+.tabCount {
+  min-width: 22px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #eef2f6;
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.tabActive .tabCount {
+  background: var(--sky50);
+  color: var(--sky700);
+}
+
+/* The blue band under the header: figures, optionally used as tabs. */
+.band {
+  position: relative;
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 6px;
+  padding: 12px;
+  background: linear-gradient(
+    100deg,
+    var(--sky700) 0%,
+    var(--sky600) 50%,
+    #5ab3ec 100%
+  );
+}
+.bandItem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 8px;
+  border-radius: 16px;
+  color: #fff;
+  text-align: center;
+  text-decoration: none;
+  transition: background 0.2s ease;
+}
+a.bandItem:hover {
+  background: rgb(255 255 255 / 0.12);
+}
+.bandItem strong {
+  font-size: clamp(22px, 2vw, 30px);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+.bandItem span {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 0.85);
+}
+.bandActive {
+  background: #fff;
+  color: var(--sky800);
+  box-shadow: 0 10px 24px -16px rgb(8 40 70 / 0.6);
+}
+a.bandActive:hover {
+  background: #fff;
+}
+.bandActive span {
+  color: var(--sky700);
+}
+
+/* ------------------------------------------------------------------ Buttons */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 20px;
+  border: 1.5px solid transparent;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.12s ease;
+}
+.button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+.primary {
+  background: var(--sky700);
+  color: #fff;
+}
+.primary:hover {
+  background: var(--sky800);
+}
+.ghost {
+  border-color: var(--line);
+  background: #fff;
+  color: var(--ink);
+}
+.ghost:hover {
+  border-color: var(--sky600);
+  color: var(--sky700);
+}
+.danger {
+  border-color: #f3d2cf;
+  background: #fff;
+  color: var(--red);
+}
+.danger:hover {
+  border-color: var(--red);
+  background: var(--red-soft);
+}
+.dangerSolid {
+  background: var(--red);
+  color: #fff;
+}
+.dangerSolid:hover {
+  background: #a53a32;
+}
+.small {
+  height: 34px;
+  padding: 0 14px;
+  font-size: 12.5px;
+}
+.link {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--sky700);
+  text-decoration: none;
+}
+.link:hover {
+  color: var(--sky900);
+  text-decoration: underline;
+}
+
+/* ---------------------------------------------------------- Filter chips */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1.5px solid var(--line);
+  background: #fff;
+  color: var(--body);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+.chip:hover {
+  border-color: var(--sky400);
+  color: var(--sky700);
+}
+.chipActive,
+.chipActive:hover {
+  border-color: var(--sky700);
+  background: var(--sky700);
+  color: #fff;
+}
+.chipCount {
+  min-width: 22px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--sky50);
+  color: var(--sky700);
+  font-size: 11.5px;
+  text-align: center;
+}
+.chipActive .chipCount {
+  background: rgb(255 255 255 / 0.22);
+  color: #fff;
+}
+
+/* -------------------------------------------------------------------- Cards */
+.card {
+  min-width: 0;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: #fff;
+  box-shadow: var(--shadow);
+}
+.cardPad {
+  padding: 24px 26px;
+}
+.cardHead {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+.cardHead h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+.cardHead p {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+.step {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 12px;
+  background: var(--sky50);
+  color: var(--sky700);
+  font-size: 14px;
+  font-weight: 800;
+}
+
+/* -------------------------------------------------------------------- Pills */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 11px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.pillSky {
+  background: var(--sky50);
+  color: var(--sky700);
+}
+.pillGrey {
+  background: #eef2f6;
+  color: var(--muted);
+}
+.pillGreen {
+  background: var(--green-soft);
+  color: var(--green);
+}
+.pillAmber {
+  background: var(--amber-soft);
+  color: var(--amber);
+}
+.pillRed {
+  background: var(--red-soft);
+  color: var(--red);
+}
+.pillDot::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* ------------------------------------------------------------------ Banners */
+.banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 18px;
+  border-radius: 16px;
+  font-size: 14px;
+  font-weight: 500;
+}
+.page > .banner {
+  margin-bottom: 16px;
+}
+.bannerOk {
+  border: 1px solid #cdebdd;
+  background: var(--green-soft);
+  color: #1b6b4c;
+}
+.bannerError {
+  border: 1px solid #f3d2cf;
+  background: var(--red-soft);
+  color: #9b3a32;
+}
+
+/* -------------------------------------------------------------- Empty state */
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 54px 24px;
+  text-align: center;
+}
+.emptyIcon {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  margin-bottom: 16px;
+  border-radius: 20px;
+  background: var(--sky50);
+  color: var(--sky700);
+}
+.empty h3 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+}
+.empty p {
+  max-width: 420px;
+  margin: 6px 0 0;
+  font-size: 13.5px;
+  color: var(--muted);
+}
+.emptyAction {
+  margin-top: 18px;
+}
+
+/* -------------------------------------------------------------------- Table */
+.tableWrap {
+  overflow-x: auto;
+}
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.table th {
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-align: left;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.table th:first-child {
+  border-top-left-radius: var(--radius);
+}
+.table th:last-child {
+  border-top-right-radius: var(--radius);
+}
+.table td {
+  padding: 16px 18px;
+  border-bottom: 1px solid #edf2f7;
+  vertical-align: top;
+}
+.table tr:last-child td {
+  border-bottom: 0;
+}
+.table tbody tr:hover td {
+  background: #fafcfe;
+}
+.num,
+.table th.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* -------------------------------------------------------------------- Forms */
+.fieldGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+}
+.span2 {
+  grid-column: span 2;
+}
+.span3 {
+  grid-column: span 3;
+}
+.spanAll {
+  grid-column: 1 / -1;
+}
+.label {
+  display: block;
+  margin-bottom: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--body);
+}
+.optional {
+  font-weight: 500;
+  color: var(--faint);
+}
+.hint {
+  margin: 6px 0 0;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.input,
+.select,
+.textarea {
+  width: 100%;
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 14.5px;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+.input,
+.select {
+  height: 48px;
+  padding: 0 16px;
+}
+.select {
+  appearance: none;
+  padding-right: 42px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%235f7082' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-position: right 16px center;
+  background-repeat: no-repeat;
+  cursor: pointer;
+}
+.textarea {
+  min-height: 190px;
+  padding: 14px 16px;
+  line-height: 1.6;
+  resize: vertical;
+}
+.input:focus,
+.select:focus,
+.textarea:focus {
+  border-color: var(--sky500);
+  box-shadow: 0 0 0 4px rgb(62 160 230 / 0.15);
+  outline: none;
+}
+.file {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border: 1.5px dashed var(--sky200);
+  border-radius: 16px;
+  background: var(--sky50);
+}
+.file input {
+  flex: 1;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.file input::file-selector-button {
+  margin-right: 12px;
+  padding: 8px 16px;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.file input::file-selector-button:hover {
+  border-color: var(--sky600);
+  color: var(--sky700);
+}
+
+/* A checkbox drawn as a small switch-like box, with its label. */
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--body);
+  cursor: pointer;
+}
+.check input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--sky700);
+  cursor: pointer;
+}
+
+/* Radio or checkbox shown as a selectable card. */
+.options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+}
+.option {
+  display: flex;
+  gap: 12px;
+  padding: 16px 18px;
+  border: 1.5px solid var(--line);
+  border-radius: 18px;
+  background: #fff;
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease;
+}
+.option:hover {
+  border-color: var(--sky400);
+}
+.option:has(input:checked) {
+  border-color: var(--sky600);
+  background: var(--sky50);
+  box-shadow: 0 0 0 3px rgb(62 160 230 / 0.12);
+}
+.option input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  accent-color: var(--sky700);
+}
+.optionTitle {
+  display: block;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.optionText {
+  display: block;
+  margin-top: 2px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+/* Checkbox shown as a toggle chip (for picking several of a list). */
+.toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.toggle {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 16px 0 12px;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--body);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease,
+    color 0.2s ease;
+}
+.toggle input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.toggleMark {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid #c5d3e0;
+  border-radius: 6px;
+  background: #fff;
+  color: transparent;
+}
+.toggle:hover {
+  border-color: var(--sky400);
+}
+.toggle:has(input:checked) {
+  border-color: var(--sky600);
+  background: var(--sky50);
+  color: var(--sky800);
+}
+.toggle:has(input:checked) .toggleMark {
+  border-color: var(--sky700);
+  background: var(--sky700);
+  color: #fff;
+}
+.toggle:has(input:focus-visible) {
+  outline: 3px solid var(--sky400);
+  outline-offset: 2px;
+}
+.groupLabel {
+  margin: 0 0 10px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.formFooter {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+/* ------------------------------------------------------------ Confirm dialog */
+.dialog {
+  width: min(440px, calc(100vw - 32px));
+  /* Tailwind's reset zeroes margins; a modal dialog needs auto to sit centred. */
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 24px;
+  background: #fff;
+  color: var(--ink);
+  text-align: start;
+  font-family: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  box-shadow: 0 40px 80px -30px rgb(8 40 70 / 0.5);
+}
+.dialog::backdrop {
+  background: rgb(11 30 48 / 0.45);
+  backdrop-filter: blur(2px);
+}
+/* Opens with a soft fade and grow, closes with a fade. Browsers without @starting-style just show it. */
+.dialog,
+.dialog::backdrop {
+  transition:
+    opacity 0.16s ease,
+    transform 0.16s ease,
+    overlay 0.16s ease allow-discrete,
+    display 0.16s ease allow-discrete;
+}
+.dialog:not([open]),
+.dialog:not([open])::backdrop {
+  opacity: 0;
+}
+.dialog:not([open]) {
+  transform: scale(0.97);
+}
+@starting-style {
+  .dialog[open],
+  .dialog[open]::backdrop {
+    opacity: 0;
+  }
+  .dialog[open] {
+    transform: scale(0.96);
+  }
+}
+.dialogBody {
+  padding: 26px 26px 22px;
+}
+.dialogBody h3 {
+  margin: 0 0 6px;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.dialogBody p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+.dialogActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+/* ------------------------------------------------------------------- Motion
+   Light and cheap on purpose: only opacity and transform, short durations, no scroll
+   listeners, and nothing looping except the loading bar and spinner while something loads. Everything is switched off for "reduce motion" (bottom of file).
+   Fill mode is `backwards`, never `both`: a transform left on an element after the
+   animation would change how fixed-position children are placed. */
+@keyframes skyFade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes skyRise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes skyReveal {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+/* A new page fades in (the menu and top bar don't move). */
+.page {
+  animation: skyFade 0.2s ease-out backwards;
+}
+
+/* Lists and table rows rise in one after another. Only the first eight are staggered,
+   so a long list never waits. Put `key` on the list to replay it when a tab changes. */
+.rise > *,
+.table tbody tr {
+  animation: skyRise 0.26s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+.rise > :nth-child(2),
+.table tbody tr:nth-child(2) {
+  animation-delay: 30ms;
+}
+.rise > :nth-child(3),
+.table tbody tr:nth-child(3) {
+  animation-delay: 60ms;
+}
+.rise > :nth-child(4),
+.table tbody tr:nth-child(4) {
+  animation-delay: 90ms;
+}
+.rise > :nth-child(5),
+.table tbody tr:nth-child(5) {
+  animation-delay: 120ms;
+}
+.rise > :nth-child(6),
+.table tbody tr:nth-child(6) {
+  animation-delay: 150ms;
+}
+.rise > :nth-child(7),
+.table tbody tr:nth-child(7) {
+  animation-delay: 180ms;
+}
+.rise > :nth-child(n + 8),
+.table tbody tr:nth-child(n + 8) {
+  animation-delay: 210ms;
+}
+
+/* Something that appears when an option is picked slides open instead of popping in.
+   (A CSS animation replays each time an element goes from hidden to shown.) */
+.reveal {
+  animation: skyReveal 0.22s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+
+/* Small spinner for buttons that are saving. */
+.spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: skySpin 0.7s linear infinite;
+}
+@keyframes skySpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Thin bar at the very top while a page loads. */
+.loadingBar {
+  position: fixed;
+  z-index: 60;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 3px;
+  overflow: hidden;
+  background: rgb(35 137 214 / 0.15);
+}
+.loadingBar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, var(--sky600), transparent);
+  animation: skyLoad 1s ease-in-out infinite;
+}
+@keyframes skyLoad {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
+.skeleton {
+  border-radius: 14px;
+  background: linear-gradient(90deg, #edf2f7 0%, #f5f8fb 50%, #edf2f7 100%);
+  background-size: 200% 100%;
+  animation: skyShimmer 1.2s ease-in-out infinite;
+}
+@keyframes skyShimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+/* ---------------------------------------------------------------- Phones */
+@media (max-width: 760px) {
+  .heroMain {
+    padding: 24px 22px;
+  }
+  .band {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .bandItem span {
+    font-size: 10.5px;
+    letter-spacing: 0.08em;
+  }
+  /* Tables become stacked cards; give cells a data-label to show their column name. */
+  .table thead {
+    display: none;
+  }
+  .table,
+  .table tbody,
+  .table tr,
+  .table td {
+    display: block;
+    width: 100%;
+  }
+  .table tr {
+    padding: 16px 18px;
+    border-bottom: 1px solid #edf2f7;
+  }
+  .table tr:last-child {
+    border-bottom: 0;
+  }
+  .table td {
+    padding: 5px 0;
+    border: 0;
+  }
+  .table td.num[data-label] {
+    text-align: left;
+  }
+  .table td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 2px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--faint);
+  }
+  .table tbody tr:hover td {
+    background: none;
+  }
+  .cardPad {
+    padding: 20px;
+  }
+  .phMeta {
+    white-space: normal;
+  }
+  .fieldGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .span2,
+  .span3 {
+    grid-column: auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page,
+  .page *,
+  .page *::before,
+  .page *::after,
+  .page *::backdrop,
+  .loadingBar::before {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* Something shown only on paper would start its rise at the moment of printing and come out blank. */
+@media print {
+  .back {
+    display: none;
+  }
+  .page,
+  .page * {
+    animation: none !important;
+  }
+  .page {
+    padding: 0;
+  }
+}
+
+/* -------------------------------------------------------- "…" for things seldom done */
+.more {
+  position: relative;
+}
+.moreButton {
+  width: 44px;
+  padding-inline: 0 !important;
+  justify-content: center;
+}
+.moreList {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 6px);
+  right: 0;
+  min-width: 190px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 18px 40px -18px rgb(8 40 70 / 0.35);
+}
+.moreList button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.moreList button:hover {
+  background: var(--sky50);
+}
+
+/* A file to choose: the button inside the box, on its middle line. */
+.input[type="file"] {
+  padding: 8px 12px;
+  line-height: 30px;
+}
+.input[type="file"]::file-selector-button {
+  height: 30px;
+  margin-right: 12px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--sky50);
+  color: var(--sky700);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
