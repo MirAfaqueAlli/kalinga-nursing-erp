@@ -8,6 +8,7 @@ import { requireAuth } from "@/lib/auth";
 import { hasAnyPermission } from "@/lib/auth/can";
 import { isExamDocument, openExamDocument, type ExamDocument, type ExamDocumentName } from "@/lib/exam-documents";
 import { loadLetterhead } from "@/lib/letterhead";
+import type { PaperDoc } from "@/lib/paper-rules";
 
 export const dynamic = "force-dynamic";
 
@@ -20,6 +21,9 @@ const ABOUT: Record<ExamDocumentName, { title: string; from: string; none: strin
   tickets: { title: "Hall tickets", from: "/hall-tickets", none: "No hall ticket is given yet" },
   marksheets: { title: "Marksheets", from: "/results", none: "No marksheets are made yet" },
 };
+
+/** Each kind remembers its own paper; the rest share one. */
+const PAPER: Partial<Record<ExamDocumentName, PaperDoc>> = { results: "exam-results", tickets: "hall-ticket", marksheets: "marksheet" };
 
 const size = (d: ExamDocument): number => {
   switch (d.doc) {
@@ -61,7 +65,7 @@ export default async function ExamPrintPage({ params, searchParams }: { params: 
     );
   }
   return (
-    <PrintView back={back} title={about.title} text={`${data.header.name}, ${data.header.batchName}`} wide={data.doc === "results"}>
+    <PrintView back={back} title={about.title} text={`${data.header.name}, ${data.header.batchName}`} wide={data.doc === "results"} doc={PAPER[data.doc] ?? "exam"}>
       <ExamSheets data={data} head={head} />
     </PrintView>
   );

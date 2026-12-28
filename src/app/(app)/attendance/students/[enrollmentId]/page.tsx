@@ -92,7 +92,7 @@ export default async function StudentAttendancePage({
                   <User size={16} aria-hidden /> Student record
                 </Link>
               ) : null}
-              <PrintButton />
+              <PrintButton doc="attendance" />
             </>
           }
         />

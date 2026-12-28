@@ -110,7 +110,7 @@ export default async function BatchHoursPage({
           ) : null}
           {students.length > 0 && parts.length > 0 ? (
             <>
-              <PrintButton />
+              <PrintButton doc="hours" />
               <a href={`${BATCH_HOURS_PATH}/export?${query}`} className={`${sky.button} ${sky.ghost} ${sky.small}`} download>
                 <Download size={15} aria-hidden /> Download Excel
               </a>

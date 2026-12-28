@@ -214,6 +214,10 @@
   padding: 0 18px;
   font-size: 13.5px;
 }
+.ph .heroActions select {
+  height: 40px;
+  font-size: 13.5px;
+}
 
 /* Underlined tabs with counts. */
 .tabs {

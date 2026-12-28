@@ -28,7 +28,7 @@ export default async function MarksheetPrintPage({ params }: { params: Promise<{
   if (v.withheld && !isStaff) notFound();
 
   return (
-    <PrintView back={isStaff ? `/exams/${v.header.examId}/results` : `/exams/my/${v.header.examId}`} title="Marksheet" text={`${v.student.name}, ${v.header.name}`}>
+    <PrintView back={isStaff ? `/exams/${v.header.examId}/results` : `/exams/my/${v.header.examId}`} doc="marksheet" title="Marksheet" text={`${v.student.name}, ${v.header.name}`}>
       {v.withheld ? (
         <div className={d.screen}>
           <SkyBanner tone="error" message={`This result is on hold${v.withheld.reason ? `: ${v.withheld.reason}` : ""}. Don't hand the marksheet over until it is released.`} />

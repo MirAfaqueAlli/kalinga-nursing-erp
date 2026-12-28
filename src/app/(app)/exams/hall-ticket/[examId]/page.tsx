@@ -45,7 +45,7 @@ export default async function HallTicketPrintPage({
   if (!v || (isStaff && !(await mayOpenExam(session, v.header)))) notFound();
 
   return (
-    <PrintView back={isStaff ? `/exams/${examId}/hall-tickets` : "/exams/my"} title="Hall ticket" text={`${v.student.name}, ${v.header.name}`}>
+    <PrintView back={isStaff ? `/exams/${examId}/hall-tickets` : "/exams/my"} doc="hall-ticket" title="Hall ticket" text={`${v.student.name}, ${v.header.name}`}>
       <HallTicketSheet v={v} head={await loadLetterhead()} />
     </PrintView>
   );

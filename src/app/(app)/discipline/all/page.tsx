@@ -43,7 +43,7 @@ export default async function AllCasesPage({ searchParams }: { searchParams: Pro
             <>
               {found.length > 0 ? (
                 <>
-                  <PrintButton />
+                  <PrintButton doc="report" />
                   <a href={`${CASES_PATH}/export${query ? `?${query}` : ""}`} className={`${sky.button} ${sky.ghost} ${sky.small}`}>
                     <Download size={15} aria-hidden /> Excel
                   </a>

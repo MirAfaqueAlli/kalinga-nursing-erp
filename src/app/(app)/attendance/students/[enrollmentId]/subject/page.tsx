@@ -54,7 +54,7 @@ export default async function StudentSubjectPage({
           badge={place.name}
           badgeText={who}
           title={subject.courseTitle}
-          actions={<PrintButton />}
+          actions={<PrintButton doc="attendance" />}
         />
         {sp.notice ? (
           <div className={g.notice}>

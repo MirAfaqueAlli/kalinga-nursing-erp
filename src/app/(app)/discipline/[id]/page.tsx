@@ -78,7 +78,7 @@ export default async function CasePage({ params, searchParams }: { params: Promi
           back={{ href: CASES_PATH }}
           actions={
             <>
-              {letterOf(x.status) ? <PrintButton label="Print letter" /> : null}
+              {letterOf(x.status) ? <PrintButton doc="letter" label="Print letter" /> : null}
               {may("take_back") ? <TakeBackButton id={key} /> : null}
               {may("change") ? <ChangeButton id={key} kinds={kinds} kind={String(x.categoryId ?? "")} title={x.title} happenedOn={x.happenedOn ?? ""} today={today} /> : null}
               {may("dismiss") ? <DismissButton id={key} asked={x.askedOn !== null} /> : null}

@@ -1,8 +1,9 @@
 "use client";
 
-import { Download, Printer } from "lucide-react";
+import { Download } from "lucide-react";
 
 import { SkyHero, SkyPage, sky } from "@/components/sky/kit";
+import { PrintButton } from "@/components/students/print-button";
 
 /** The docbook's screen header (hidden when printing): back, PDF download and Print. */
 export function DocbookPrintControls({
@@ -34,13 +35,7 @@ export function DocbookPrintControls({
               >
                 <Download size={15} aria-hidden /> Summary PDF
               </a>
-              <button
-                type="button"
-                onClick={() => window.print()}
-                className={`${sky.button} ${sky.primary}`}
-              >
-                <Printer size={15} aria-hidden /> Print (A4)
-              </button>
+              <PrintButton doc="docbook" primary />
             </>
           }
         />

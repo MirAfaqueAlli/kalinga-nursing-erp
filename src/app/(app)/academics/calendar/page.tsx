@@ -337,7 +337,7 @@ export default async function AcademicCalendarPage({
               ]}
               clearHref={type ? yearHref : null}
             />
-            {live.length > 0 ? <PrintButton /> : null}
+            {live.length > 0 ? <PrintButton doc="calendar" /> : null}
           </div>
           <p className={c.printTitle}>
             {inst?.name ? `${inst.name} · ` : ""}Academic Calendar {year.label}

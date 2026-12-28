@@ -132,7 +132,7 @@ export default async function AttendanceRecordsPage({
               <h2>
                 {students.length} {students.length === 1 ? "student" : "students"}
               </h2>
-              <PrintButton />
+              <PrintButton doc="attendance" />
             </div>
             <div className={sky.tableWrap}>
               <table className={`${sky.table} ${c.batchTable} ${g.yearTable}`}>

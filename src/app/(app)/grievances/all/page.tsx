@@ -2,13 +2,13 @@ import { Download, MessageSquareWarning } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
-import { PrintPaper } from "@/components/fees/refund-steps";
 import { ReportPaper } from "@/components/fees/report-paper";
 import r from "@/components/fees/receipt.module.css";
 import { NotReady, PaperLetter, PrivateMark, StatusPill } from "@/components/grievances/grievance-parts";
 import g from "@/components/grievances/grievances.module.css";
 import { SkyBanner, SkyEmpty, SkyHero, SkyPage, sky } from "@/components/sky/kit";
 import { LeaveFilter } from "@/components/students/leave-filter";
+import { PrintButton } from "@/components/students/print-button";
 import { requireAuth } from "@/lib/auth";
 import { hasAnyPermission } from "@/lib/auth/can";
 import { getCollege } from "@/lib/day-close";
@@ -75,7 +75,7 @@ export default async function AllGrievancesPage({ searchParams }: { searchParams
               ) : null}
               {desk && found.count > 0 ? (
                 <>
-                  <PrintPaper />
+                  <PrintButton doc="report" primary />
                   <a href={`${LIST_PATH}/export${query ? `?${query}` : ""}`} className={`${sky.button} ${sky.ghost}`}>
                     <Download size={16} aria-hidden /> Excel
                   </a>

@@ -2,8 +2,8 @@ import { GraduationCap } from "lucide-react";
 import Link from "next/link";
 
 import c from "@/components/curriculum/curriculum.module.css";
-import { PrintButton } from "@/components/curriculum/print-controls";
 import { SkyBanner, SkyEmpty, SkyHero, SkyPage } from "@/components/sky/kit";
+import { PrintButton } from "@/components/students/print-button";
 import { requirePermission } from "@/lib/auth";
 import { getCurriculum, listProgrammesForCurriculum } from "@/lib/curriculum";
 
@@ -136,7 +136,7 @@ export default async function CurriculumPrintPage({
                     ))}
                   </nav>
                 ) : null}
-                <PrintButton />
+                <PrintButton doc="curriculum" label="Print / Save PDF" primary />
               </>
             }
             tabsLabel="Years"

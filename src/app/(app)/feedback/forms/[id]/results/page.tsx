@@ -6,9 +6,9 @@ import a from "@/components/admissions/admissions.module.css";
 import { FormHead, Meter, percent, QuestionResults, Stars, targetWord, tooFew, whenText } from "@/components/feedback/feedback-parts";
 import f from "@/components/feedback/feedback.module.css";
 import r from "@/components/fees/receipt.module.css";
-import { PrintPaper } from "@/components/fees/refund-steps";
 import { PaperTable, ReportPaper } from "@/components/fees/report-paper";
 import { SkyBand, SkyBanner, SkyEmpty, SkyPage, sky } from "@/components/sky/kit";
+import { PrintButton } from "@/components/students/print-button";
 import st from "@/components/students/students.module.css";
 import { requirePermission } from "@/lib/auth";
 import { getCollege } from "@/lib/day-close";
@@ -52,7 +52,7 @@ export default async function FormResultsPage({ params, searchParams }: { params
                     <FileSpreadsheet size={16} aria-hidden />
                     Excel
                   </a>
-                  <PrintPaper />
+                  <PrintButton doc="report" primary />
                 </>
               ) : null
             }

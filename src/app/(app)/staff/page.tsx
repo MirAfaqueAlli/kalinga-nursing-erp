@@ -221,7 +221,7 @@ export default async function StaffHomePage() {
               <h2 className={st.noPrint}>Staff strength</h2>
               <small>Active staff · as on {formatIndiaDate(today)}</small>
             </div>
-            <PrintButton />
+            <PrintButton doc="staff" />
           </div>
           <div className={st.scroll}>
             <table className={st.table}>

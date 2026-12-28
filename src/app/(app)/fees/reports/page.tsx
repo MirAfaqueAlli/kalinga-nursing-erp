@@ -5,10 +5,10 @@ import { Fragment } from "react";
 import a from "@/components/admissions/admissions.module.css";
 import f from "@/components/fees/fees.module.css";
 import r from "@/components/fees/receipt.module.css";
-import { PrintPaper } from "@/components/fees/refund-steps";
 import { PaperTable, ReportPaper } from "@/components/fees/report-paper";
 import { SkyBand, SkyBanner, SkyEmpty, SkyHero, SkyPage, sky } from "@/components/sky/kit";
 import { LeaveFilter } from "@/components/students/leave-filter";
+import { PrintButton } from "@/components/students/print-button";
 import st from "@/components/students/students.module.css";
 import { requireAnyPermission } from "@/lib/auth";
 import { hasAnyPermission } from "@/lib/auth/can";
@@ -77,7 +77,7 @@ export default async function MoneyReportPage({ searchParams }: { searchParams: 
                     <FileSpreadsheet size={16} aria-hidden />
                     Excel
                   </a>
-                  <PrintPaper />
+                  <PrintButton doc="report" primary />
                 </>
               ) : null
             }

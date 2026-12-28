@@ -46,7 +46,7 @@ export default async function StudentHoursPage({
                   <BookText size={16} aria-hidden /> Docbook
                 </Link>
               ) : null}
-              <PrintButton />
+              <PrintButton doc="hours" />
             </>
           }
         />

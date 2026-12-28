@@ -89,7 +89,7 @@ export default async function LessonPlanPage({
                 <Check size={15} aria-hidden /> Taught already
               </Link>
             ) : null}
-            <PrintButton />
+            <PrintButton doc="lesson-plans" />
           </>
         ) : null
       }

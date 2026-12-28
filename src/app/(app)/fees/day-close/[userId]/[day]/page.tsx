@@ -5,8 +5,8 @@ import { CashDayPaper } from "@/components/fees/cash-day-paper";
 import { CountCash, OpenAgain } from "@/components/fees/cash-steps";
 import f from "@/components/fees/fees.module.css";
 import r from "@/components/fees/receipt.module.css";
-import { PrintPaper } from "@/components/fees/refund-steps";
 import { SkyBanner, SkyHero, SkyPage, sky } from "@/components/sky/kit";
+import { PrintButton } from "@/components/students/print-button";
 import st from "@/components/students/students.module.css";
 import { requireAnyPermission } from "@/lib/auth";
 import { dayHref, DAYS_PATH, DAYS_VIEW, getCashDay, getCollege, hasDayBook } from "@/lib/day-close";
@@ -55,7 +55,7 @@ export default async function CashDayPage({
             actions={
               <>
                 {x.isLastClosed && actor.helps && !own && ready ? <OpenAgain userId={userId} day={day} name={x.name} /> : null}
-                {paper ? <PrintPaper /> : null}
+                {paper ? <PrintButton doc="day-close" primary /> : null}
               </>
             }
           />

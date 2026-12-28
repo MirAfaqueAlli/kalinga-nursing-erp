@@ -485,7 +485,7 @@ export default async function TimetablePage({
                     />
                   </SkyDialogButton>
                 ) : null}
-                {mine.length > 0 ? <PrintButton /> : null}
+                {mine.length > 0 ? <PrintButton doc="timetable" /> : null}
               </div>
             </div>
             {leftN > 0 && !byTeacher ? (

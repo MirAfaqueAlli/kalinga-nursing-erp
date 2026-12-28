@@ -122,7 +122,7 @@ export default async function FullYearPage({
           <span className={t.push} />
           {students.length > 0 && columns.length > 0 ? (
             <>
-              <PrintButton />
+              <PrintButton doc="attendance" />
               <a href={`${YEAR_PATH}/export?${query}`} className={`${sky.button} ${sky.ghost} ${sky.small}`} download>
                 <Download size={15} aria-hidden /> Download Excel
               </a>

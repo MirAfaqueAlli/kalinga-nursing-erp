@@ -79,7 +79,7 @@ export default async function TopicPage({
           badgeText={x.batchName}
           title={t.topic}
           text={`${unitLabel(unit)}: ${unit.title}`}
-          actions={<PrintButton />}
+          actions={<PrintButton doc="topic" />}
         />
         <div className={p.messages}>
           <SkyBanner tone="ok" message={sp.notice} />

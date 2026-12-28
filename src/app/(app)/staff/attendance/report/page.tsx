@@ -81,7 +81,7 @@ export default async function StaffAttendanceReportPage({
           <span className={s.push} />
           {people.length > 0 ? (
             <>
-              <PrintButton />
+              <PrintButton doc="staff" />
               <a href={`/staff/attendance/export?month=${month}`} className={nav}>
                 <Download size={15} aria-hidden /> Download
               </a>

@@ -258,7 +258,7 @@ export default async function StudentsHomePage() {
                 Current students{ay ? ` · ${ay.label}` : ""} · as on {formatIndiaDate(todayKolkataIso())}
               </small>
             </div>
-            <PrintButton />
+            <PrintButton doc="students" />
           </div>
           <div className={st.scroll}>
             <table className={st.table}>

@@ -49,7 +49,7 @@ export default async function SubstituteDayPage({ searchParams }: { searchParams
           actions={
             <>
               <DayField key={date} action={`${COVER_PATH}/day`} value={date} />
-              {rows.length > 0 ? <PrintButton /> : null}
+              {rows.length > 0 ? <PrintButton doc="timetable" /> : null}
             </>
           }
         />

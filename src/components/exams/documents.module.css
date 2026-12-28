@@ -1,4 +1,4 @@
-/* Exam papers: black on white, the same on the screen and on A4. */
+/* Exam papers: black on white, the same on the screen and on paper. */
 .stack {
   display: grid;
   gap: 24px;
@@ -6,7 +6,7 @@
 }
 .sheet {
   width: 100%;
-  max-width: 210mm;
+  max-width: var(--paper-w, 210mm);
   padding: 12mm;
   border: 1px solid #dbe5ee;
   border-radius: 6px;
@@ -16,7 +16,7 @@
   line-height: 1.45;
 }
 .wide {
-  max-width: 297mm;
+  max-width: var(--paper-w, 297mm);
 }
 .head {
   display: flex;

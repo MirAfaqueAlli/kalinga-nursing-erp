@@ -56,7 +56,7 @@ export default async function SubjectHoursPage({ searchParams }: { searchParams:
           <span className={t.push} />
           {shown.length > 0 && students.length > 0 ? (
             <>
-              <PrintButton />
+              <PrintButton doc="hours" />
               <a
                 href={`${BATCH_HOURS_PATH}/export?${new URLSearchParams({ ...query, view: "subjects" })}`}
                 className={`${sky.button} ${sky.ghost} ${sky.small}`}

@@ -33,7 +33,7 @@ export default async function MyCasePage({ params, searchParams }: { params: Pro
           back={{ href: MY_DISCIPLINE_PATH }}
           actions={
             <>
-              {letterOf(x.status) ? <PrintButton label="Print letter" /> : null}
+              {letterOf(x.status) ? <PrintButton doc="letter" label="Print letter" /> : null}
               {x.status === "asked" ? <ExplainButton id={x.caseId} /> : null}
               {x.status === "decided" ? <ReadButton id={x.caseId} /> : null}
             </>

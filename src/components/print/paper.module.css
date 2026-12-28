@@ -1,0 +1,30 @@
+/* The paper beside a Print button. */
+.choice {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.choice .select {
+  width: auto;
+  max-width: 230px;
+  height: 34px;
+  padding: 0 34px 0 14px;
+  border-radius: 999px;
+  background-position: right 12px center;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.sides {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 12px;
+}
+.error {
+  margin: 12px 0 0;
+}
+@media print {
+  .choice {
+    display: none;
+  }
+}

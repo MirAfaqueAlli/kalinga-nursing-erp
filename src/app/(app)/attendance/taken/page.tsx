@@ -259,7 +259,7 @@ export default async function ClassesTakenPage({
             </>
           ) : null}
           <span className={t.push} />
-          {list.length > 0 ? <PrintButton /> : null}
+          {list.length > 0 ? <PrintButton doc="attendance" /> : null}
         </div>
         {chosen.length > 0 ? (
           <div className={w.band}>

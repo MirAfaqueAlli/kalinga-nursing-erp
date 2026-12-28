@@ -6,6 +6,7 @@ import type { DocbookForm } from "@/lib/docbook-form";
 import type { HourBlock, MarkTable } from "@/lib/docbook-form-rules";
 
 import f from "./form.module.css";
+import { DocbookSheets } from "./sheets";
 
 const Tick = () => (
   <svg viewBox="0 0 12 10" className={f.tick} role="img" aria-label="Yes">
@@ -457,17 +458,17 @@ export function DocbookSheet({ d, college }: { d: DocbookForm; college: { name: 
   );
 }
 
-/** The page around the sheets: a bar on the screen, only the sheets on A4, one page each. */
+/** The page around the sheets: a bar on the screen, only the sheets on paper, one page each. */
 export function DocbookPrintView({ back, badgeText, title, text, children }: { back: string; badgeText?: string; title: string; text?: string; children: ReactNode }) {
   return (
     <div>
       <style>{`@media print { @page { size: A4 portrait; margin: 7mm; } }`}</style>
       <div className={f.screen}>
         <SkyPage>
-          <SkyHero back={{ href: back }} badge="Docbook" badgeText={badgeText} title={title} text={text} actions={<PrintButton label="Print or save as PDF" />} />
+          <SkyHero back={{ href: back }} badge="Docbook" badgeText={badgeText} title={title} text={text} actions={<PrintButton doc="docbook" label="Print or save as PDF" />} />
         </SkyPage>
       </div>
-      <div className={f.stack}>{children}</div>
+      <DocbookSheets>{children}</DocbookSheets>
     </div>
   );
 }

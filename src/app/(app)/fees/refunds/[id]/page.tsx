@@ -5,8 +5,9 @@ import type { ReactNode } from "react";
 import f from "@/components/fees/fees.module.css";
 import r from "@/components/fees/receipt.module.css";
 import { RefundPaper } from "@/components/fees/refund-paper";
-import { ApproveRefund, PayRefund, PrintPaper, RefuseRefund, TakeBackRefund } from "@/components/fees/refund-steps";
+import { ApproveRefund, PayRefund, RefuseRefund, TakeBackRefund } from "@/components/fees/refund-steps";
 import { SkyBanner, SkyHero, SkyPage, sky } from "@/components/sky/kit";
+import { PrintButton } from "@/components/students/print-button";
 import st from "@/components/students/students.module.css";
 import { requireAnyPermission } from "@/lib/auth";
 import { hasAnyPermission, hasPermission } from "@/lib/auth/can";
@@ -119,7 +120,7 @@ export default async function RefundPage({
                 {may.refuse ? <RefuseRefund requestId={requestId} line={line} /> : null}
                 {may.approve ? <ApproveRefund requestId={requestId} line={line} effect={effect || null} /> : null}
                 {may.pay ? <PayRefund requestId={requestId} line={line} modes={await listPayModesFor(session)} /> : null}
-                {paper ? <PrintPaper /> : null}
+                {paper ? <PrintButton primary /> : null}
               </>
             }
           />

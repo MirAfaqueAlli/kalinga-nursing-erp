@@ -109,7 +109,7 @@ export default async function MonthlyRegisterPage({
           <span className={t.push} />
           {something ? (
             <>
-              <PrintButton />
+              <PrintButton doc="attendance" />
               <a href={`${REGISTER_PATH}/export?${query(month)}`} className={nav} download>
                 <Download size={15} aria-hidden /> Download Excel
               </a>

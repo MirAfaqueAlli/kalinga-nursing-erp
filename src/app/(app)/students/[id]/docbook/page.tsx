@@ -78,7 +78,7 @@ export default async function StudentDocbookPage({
   );
 
   return (
-    <div className="mx-auto max-w-4xl print:max-w-none">
+    <div className="mx-auto print:max-w-none" style={{ maxWidth: "var(--paper-w, 56rem)" }}>
       {/* A4 portrait print rule without disturbing landscape /curriculum/print */}
       <style>{`
         @page docbook-portrait {

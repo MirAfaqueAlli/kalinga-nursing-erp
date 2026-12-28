@@ -2,8 +2,6 @@
 
 import { useState } from "react";
 
-import { Printer } from "lucide-react";
-
 import { approveRefundAction, payRefundAction, refuseRefundAction, withdrawRefundAction } from "@/app/(app)/fees/refunds/actions";
 import { SkyDialogButton } from "@/components/sky/dialog-button";
 import { KeepForm } from "@/components/sky/keep-form";
@@ -14,13 +12,6 @@ import f from "./fees.module.css";
 
 const ghost = `${s.button} ${s.ghost}`;
 const primary = `${s.button} ${s.primary}`;
-
-export const PrintPaper = () => (
-  <button type="button" onClick={() => window.print()} className={primary}>
-    <Printer size={16} aria-hidden />
-    Print
-  </button>
-);
 
 /** `line`: whose money and how much, `effect`: what else approving does. */
 export function ApproveRefund({ requestId, line, effect }: { requestId: number; line: string; effect: string | null }) {

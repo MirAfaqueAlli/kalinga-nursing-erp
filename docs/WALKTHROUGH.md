@@ -39,6 +39,8 @@ The remaining pages still have the **old style**. Each page we go through is mov
 | Module | State |
 | :-- | :-- |
 | Dashboard, Notices, Core, Curriculum, Admissions, Students, Staff | Done |
+| Paper size beside Print (A4, Legal, A3, own size) on the docbook and other print pages | Built 28/12/2026 (user: "yes build it like this"), no migration, waits for a look by the user and for the measured size of the college's docbook |
+| Core: Academic Years, steps of a new year | Built 28/12/2026 (user: "yes build it like this"), no migration, waits for a look by the user |
 | Academics: Timetable, Edit timetable (a list per day) | Done, the user agreed (24/12/2026) |
 | Academics: Substitute Teachers (was Class Cover), one absent teacher's page, Day list | Done, the user agreed (24/12/2026) |
 | Academics: Overview | Done, the user agreed (24/12/2026) |

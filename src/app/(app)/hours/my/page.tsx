@@ -29,7 +29,7 @@ export default async function MyHoursPage({ searchParams }: { searchParams: Prom
                 <Link href={`/students/${own.student.studentId}/docbook`} className={`${sky.button} ${sky.ghost}`}>
                   <BookText size={16} aria-hidden /> Docbook
                 </Link>
-                <PrintButton />
+                <PrintButton doc="hours" />
               </>
             ) : null
           }

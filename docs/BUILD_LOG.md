@@ -227,3 +227,30 @@ No page changes. Everything removed stays in the git history (last in commit `7f
 - The photo of the sign-in page is `public/campus.jpg`, a JPEG instead of a PNG of 2.3 MB.
 - The home page asked the database during the build, so building failed where none is reachable. `loadLandingData` now waits for a visitor (`connection()`); the build needs no database.
 - Checks: 1268 unit tests, tsc, eslint; on a fresh copy of only the project files, the steps of the README with a new MySQL (90 database files, first admin login, start) and the build without a database.
+
+## 2026-12-28 — Academic Years: the steps of a new year
+
+The user's idea ("in the same page, add the steps that are needed after creating it"), built as told. No migration.
+
+- **Card of a year** (`/core/academic-years`): numbered steps with "3 of 8 done": fees, leave rules (copied with one click), holidays, batch for new admissions, move students up, subjects and teachers, timetable, make it the current year. Each says what is missing by course and year, and one button opens the right page on that year. Shown for the current year and those to come, not for a year that is over; the first year has no "move students up".
+- **Ticks come from the facts** (`lib/year-steps-rules.ts`, tested; `lib/year-steps.ts`), so a step opens again when something goes missing. Once all are done the list closes into "2027-28 is ready".
+- **Stricter than before:** fees for every year of study with a batch or students, and the 1st year of courses that admit; leave rules for the designations of working staff and every year studied; teachers and timetable by the same rules as the Academics overview, also counting subjects the Curriculum still has to hand over.
+- **"Not needed"** for leave rules, holidays, new batch, teachers and timetable, not for fees and moving students up (Claude's choice). Kept in the setting `academic_year.not_needed.<year>`, hidden on the Settings page. A new batch put aside also takes away the 1st-year fee of that course.
+- "Make current" only warns, with the open steps; it moved into the last step (past years keep it at the top).
+- Checks: 1277 unit tests, tsc, eslint, build. On a private copy as admin: year added, leave rules copied, every button, every step completed one after the other (records put in directly, not typed on each page), year made current, a fee taken away again, a forged "not needed" for fees refused; Principal sees and changes it, teacher gets 403; phone width.
+
+## 2026-12-28 — Paper size on the print pages
+
+The user's idea (the college's docbook is bigger than A4), built as told. No migration.
+
+- **Choice beside Print:** A4, Legal, A3 or an own size in mm or inches (each side 90 to 1200 mm). Remembered per kind of document on that computer (`localStorage`, `erp.paper.<kind>`), not per login. Wide documents turn A4, Legal and A3 across; an own size is used exactly as typed.
+- **GNM docbook** (`components/docbook/sheets.tsx`): text, tables and photo grow until the fullest docbook just fits, then the rows get taller; one page per student, seen on the screen first. A4 stays as it was. A whole batch gets one size.
+- **Everything else** keeps its text size, so more fits on a page. Marksheets, hall tickets and exam papers show the width on the screen; reports, letters, registers and timetables change only in the browser's print window.
+- **No choice, on purpose:** attendance paper sheets (the scan needs A4), receipts and refund slips (A5 or roll), certificates.
+- **For a new print page:** `<PrintButton doc="…">` with a kind from `lib/paper-rules.ts` (tested). The page keeps its own `@page` rule with A4 and margins; `PaperChoice` only overrides the size. `PrintPaper` and the Curriculum's own print button are gone.
+- Checks: 1286 unit tests, tsc, eslint, build. On a private copy: a GNM batch of three printed to PDF on seven sizes (right size, three pages, nothing outside the margins); 11 other kinds on four sizes; choosing, wrong sizes, cancel, reload; phone width. Not opened: a marksheet, a discipline letter, the grievance, feedback and day close papers, a lesson topic (no such records; same button). Not tried: a real printer, Safari, Firefox.
+- Open: the user measures the college's docbook page; then add it as "College docbook", first choice for the docbook.
+
+## 2026-12-28 — The public home page is hidden
+
+The user's decision. `/` (`src/app/page.tsx`) goes to the dashboard when logged in, else to the login; a first password still has to be changed first. The home page is kept in `components/landing/landing-page.tsx`, reachable from no address.

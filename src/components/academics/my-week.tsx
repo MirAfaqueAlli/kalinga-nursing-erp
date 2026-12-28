@@ -180,7 +180,7 @@ export function MyWeek({
             This week
           </Link>
         ) : null}
-        <span>{nothing ? null : <PrintButton />}</span>
+        <span>{nothing ? null : <PrintButton doc="timetable" />}</span>
       </div>
 
       <section className={`${sky.card} ${sky.rise} ${c.sheet} ${w.sheet}`}>

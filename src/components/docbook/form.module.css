@@ -1,4 +1,5 @@
-/* The college's cumulative record: black on white, the same on the screen and on one A4 page. */
+/* The college's cumulative record: black on white, the same on the screen and on one page of paper.
+   --scale and --tall come from sheets.tsx when the paper isn't A4, --paper-w and --paper-h from the paper chosen. */
 .stack {
   display: grid;
   gap: 24px;
@@ -11,15 +12,24 @@
   flex-direction: column;
   gap: 1mm;
   box-sizing: border-box;
-  width: 210mm;
-  min-height: 297mm;
-  padding: 7mm;
+  zoom: var(--scale, 1);
+  width: calc(var(--paper-w, 210mm) / var(--scale, 1));
+  min-height: calc(var(--paper-h, 297mm) / var(--scale, 1));
+  padding: calc(7mm / var(--scale, 1));
   border: 1px solid #dbe5ee;
   border-radius: 6px;
   background: #fff;
   color: #10181f;
   font-size: 7.4pt;
   line-height: 1.06;
+  text-size-adjust: 100%;
+}
+/* Only the part inside the margins, so a table that sticks out is noticed. */
+.stack[data-measuring] .sheet {
+  width: calc((var(--paper-w, 210mm) - 14mm) / var(--scale, 1));
+  min-height: 0;
+  padding: 0;
+  border: 0;
 }
 
 .head {
@@ -84,7 +94,7 @@
 .line b {
   flex: 1;
   min-width: 0;
-  min-height: 3.6mm;
+  min-height: calc(3.6mm * var(--tall, 1));
   border-bottom: 0.2mm dotted #5b6870;
   font-weight: 700;
   overflow-wrap: anywhere;
@@ -119,7 +129,7 @@
   border-collapse: collapse;
 }
 .sheet :is(th, td) {
-  height: 3.1mm;
+  height: calc(3.1mm * var(--tall, 1));
   padding: 0 0.8mm;
   border: var(--rule);
   font-weight: 500;
@@ -184,7 +194,7 @@
   flex-direction: column;
 }
 .right td {
-  height: 4.4mm;
+  height: calc(4.4mm * var(--tall, 1));
 }
 .board {
   margin-top: 2.4mm;
@@ -234,7 +244,7 @@
   .sheet {
     width: 100%;
     /* A little less than the page, so nothing slips onto a second one. */
-    min-height: 281mm;
+    min-height: calc((var(--paper-h, 297mm) - 16mm) / var(--scale, 1));
     padding: 0;
     border: 0;
     border-radius: 0;
