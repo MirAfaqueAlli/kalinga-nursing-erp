@@ -18,6 +18,7 @@ import {
   pageSlice,
   parseScanIds,
   prefillFromScan,
+  sheetQuestion,
   sheetTables,
   solveHomography,
   usedElsewhere,
@@ -154,6 +155,25 @@ describe("usedElsewhere / parseScanIds", () => {
   });
 });
 
+describe("sheetQuestion", () => {
+  it("asks about boxes that can't be read, students not on the sheet and pages not there yet", () => {
+    for (const flag of ["unclear", "not_on_sheet", "page_missing"] as const) assert.equal(sheetQuestion(flag, null), flag);
+    for (const flag of ["absent", "present", "away", null] as const) assert.equal(sheetQuestion(flag, null), null);
+  });
+  it("a mark by hand settles it, also against what the sheet said", () => {
+    assert.equal(sheetQuestion("page_missing", { mark: "present", saw: "page_missing" }), null);
+    assert.equal(sheetQuestion("unclear", { mark: "absent", saw: "unclear" }), null);
+    assert.equal(sheetQuestion("absent", { mark: "present", saw: "absent" }), null);
+  });
+  it("asks again when a later photo says something else", () => {
+    assert.equal(sheetQuestion("absent", { mark: "present", saw: "page_missing" }), "differs");
+    assert.equal(sheetQuestion("absent", { mark: "present", saw: null }), "differs");
+    assert.equal(sheetQuestion("present", { mark: "absent", saw: "page_missing" }), "differs");
+    assert.equal(sheetQuestion("absent", { mark: "absent", saw: "page_missing" }), null);
+    assert.equal(sheetQuestion("away", { mark: "present", saw: null }), null);
+  });
+});
+
 describe("buildSheetPrefill", () => {
   const sheetRoster = Array.from({ length: 60 }, (_, i) => ({ enrollmentId: 100 + i, regNo: `R${i}`, name: `N${i}` }));
   // 101 left the class, 103 is on leave, 999 joined after printing.
@@ -180,6 +200,12 @@ describe("buildSheetPrefill", () => {
     assert.equal(flag(101), undefined);
     assert.deepEqual(r.missingPages, [1]);
     assert.equal(r.crossed, 2);
+  });
+
+  it("does not wait for a page because of a student on leave", () => {
+    const onLeave = students.map((x) => (x.enrollmentId === 155 ? { ...x, awayCode: "leave", currentCode: "leave" } : x));
+    const r = buildSheetPrefill({ sheetRoster, pageCount: 2, scans: [{ page: 0, boxes: page0 }], students: onLeave });
+    assert.deepEqual(r.entries.get(155), { statusCode: "leave", flag: "away" });
   });
 
   it("lets a later photo of a page replace an earlier one", () => {

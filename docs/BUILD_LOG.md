@@ -254,3 +254,12 @@ The user's idea (the college's docbook is bigger than A4), built as told. No mig
 ## 2026-12-28 — The public home page is hidden
 
 The user's decision. `/` (`src/app/page.tsx`) goes to the dashboard when logged in, else to the login; a first password still has to be changed first. The home page is kept in `components/landing/landing-page.tsx`, reachable from no address.
+
+## 2026-12-28 — Paper sheet with two pages: nothing guessed, nothing lost
+
+The user asked whether scanning works when the sheet has two pages, then agreed to both fixes. No database change.
+
+- **A page is missing**: a class not saved before can't be saved while a page is not photographed, unless each of its students is marked by hand (before, they went in as Present after "Yes, save"). "Show these students" lists them. Students on approved leave or hospital duty are not waited for. A class saved before keeps its marks and only asks.
+- **The next photo keeps the teacher's work**: marks by hand, remarks and the topic stay when another page is added (before, the form started again: the scan ids were in its `key`). If the new page says something else than the hand mark, the hand mark stays and the row shows "The sheet says Absent" to check.
+- Code: `sheetQuestion` in `lib/attendance-sheet-rules.ts` (tested), `byHand` in `take-attendance-client.tsx`.
+- Checks: 1309 tests, tsc, eslint, build. On a private copy with 60 students and made-up photos: page after page, both at once, page 2 by hand, a saved class photographed again, 390 wide; the saved marks were compared with the crosses. Not tried: a real printed sheet with a phone.

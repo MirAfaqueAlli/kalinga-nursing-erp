@@ -231,6 +231,23 @@ export type PrefillFlag = "absent" | "present" | "away" | "unclear" | "not_on_sh
 /** What the teacher must look at before saving. */
 export const TO_CHECK: ReadonlySet<PrefillFlag> = new Set(["unclear", "not_on_sheet", "page_missing"]);
 
+/** What the sheet clearly says of a student; null when it says nothing that counts. */
+const saidBySheet = (flag: PrefillFlag | null) => (flag === "absent" || flag === "present" ? flag : null);
+
+/**
+ * Why the teacher must look at a student, or null. A mark given by hand stays when more
+ * photos come; only when the sheet then says something new and different is it asked again.
+ */
+export function sheetQuestion(
+  flag: PrefillFlag | null,
+  /** The mark given by hand, and what the sheet said at that moment. */
+  hand: { mark: string; saw: PrefillFlag | null } | null,
+): PrefillFlag | "differs" | null {
+  if (!hand) return flag !== null && TO_CHECK.has(flag) ? flag : null;
+  const says = saidBySheet(flag);
+  return says !== null && says !== saidBySheet(hand.saw) && says !== hand.mark ? "differs" : null;
+}
+
 /**
  * What the register should start with for one student, from the sheet: a cross = absent,
  * an empty box = present. When the box can't be read, the mark stays as it was and the
@@ -273,6 +290,7 @@ export type PrefillEntry = { statusCode: string; flag: PrefillFlag };
  * Pre-fills the register from the photographed pages of one sheet. Later photos of a page
  * replace earlier ones. Students who joined after printing are "not_on_sheet"; students
  * whose page has not been photographed yet are "page_missing" (both keep their mark).
+ * Approved leave and hospital duty don't need the sheet, so they never wait for a page.
  */
 export function buildSheetPrefill(params: {
   sheetRoster: readonly SheetRosterEntry[];
@@ -301,7 +319,10 @@ export function buildSheetPrefill(params: {
       st.enrollmentId,
       box
         ? prefillFromScan(st, box.mark)
-        : { statusCode: st.currentCode, flag: position.has(st.enrollmentId) ? "page_missing" : "not_on_sheet" },
+        : {
+            statusCode: st.currentCode,
+            flag: !position.has(st.enrollmentId) ? "not_on_sheet" : st.awayCode ? "away" : "page_missing",
+          },
     );
   }
   return {

@@ -243,7 +243,8 @@ export default async function TakeAttendancePage({
       ) : null}
 
       <TakeAttendanceClient
-        key={sheetReview ? `sheet-${sheetReview.scanIds.join("-")}` : `saved-${context.version ?? "new"}`}
+        // Not the photos: marks by hand and the topic stay when the next page is added.
+        key={context.version ?? "new"}
         sheetReview={sheetReview}
         backPath={fromMyClasses ? MY_CLASSES_PATH : null}
         context={context}

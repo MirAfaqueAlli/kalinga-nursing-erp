@@ -16,7 +16,7 @@ import { useLeaveWarning } from "@/components/sky/use-leave-warning";
 import st from "@/components/students/students.module.css";
 import type { TakeRosterStudentDTO, TakeSessionContextDTO } from "@/lib/attendance";
 import { countText, type Mark } from "@/lib/attendance-day-rules";
-import { TO_CHECK, type PrefillFlag } from "@/lib/attendance-sheet-rules";
+import { sheetQuestion, type PrefillFlag } from "@/lib/attendance-sheet-rules";
 import type { SheetReviewDTO } from "@/lib/attendance-sheets";
 import { asInput, EMPTY_TOPIC, sameTopic, taughtText, type Taught, type UnitChoice } from "@/lib/class-topic-rules";
 import { formatIndiaDate } from "@/lib/leave-rules";
@@ -82,13 +82,19 @@ export function TakeAttendanceClient({
   const isExtra = context.slotId === null;
   const isNew = context.sessionId === null;
 
-  const [marks, setMarks] = useState<Record<number, Entry>>(() =>
-    Object.fromEntries(
-      roster.map((x) => [
-        x.enrollmentId,
-        { code: sheetReview?.entries[x.enrollmentId]?.statusCode ?? x.statusCode, remark: x.remark ?? "" },
-      ]),
-    ),
+  /**
+   * What the teacher marked by hand, and what the paper sheet said then. Kept apart from the
+   * sheet, so a photo of the next page never takes it away.
+   */
+  const [byHand, setByHand] = useState<ReadonlyMap<number, Entry & { saw: PrefillFlag | null }>>(new Map());
+  const marks: Record<number, Entry> = Object.fromEntries(
+    roster.map((x) => [
+      x.enrollmentId,
+      byHand.get(x.enrollmentId) ?? {
+        code: sheetReview?.entries[x.enrollmentId]?.statusCode ?? x.statusCode,
+        remark: x.remark ?? "",
+      },
+    ]),
   );
   const [times, setTimes] = useState({
     type: context.sessionTypeCode,
@@ -106,8 +112,6 @@ export function TakeAttendanceClient({
   const [onlyToCheck, setOnlyToCheck] = useState(false);
   const [pickedId, setPickedId] = useState<number | null>(null);
   const [moreFor, setMoreFor] = useState<Student | null>(null);
-  /** Rows from the paper sheet the teacher has decided on. */
-  const [checked, setChecked] = useState<ReadonlySet<number>>(new Set());
   const [confirming, setConfirming] = useState(false);
   const [asking, setAsking] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -145,25 +149,30 @@ export function TakeAttendanceClient({
   });
 
   const flagOf = (id: number) => sheetReview?.entries[id]?.flag ?? null;
-  const flagged = (id: number) => {
-    const flag = flagOf(id);
-    return flag !== null && TO_CHECK.has(flag);
+  /** Why the teacher must still look at a student; null when there is no question. */
+  const questionOf = (id: number) => {
+    const hand = byHand.get(id);
+    return sheetQuestion(flagOf(id), hand ? { mark: markOf(hand.code), saw: hand.saw } : null);
   };
-  const needsCheck = (id: number) => flagged(id) && !checked.has(id);
+  const needsCheck = (id: number) => questionOf(id) !== null;
+  const flagged = (id: number) => needsCheck(id) || sheetQuestion(flagOf(id), null) !== null;
   const anyFlagged = sheetReview !== null && roster.some((x) => flagged(x.enrollmentId));
   const toCheck = sheetReview ? roster.filter((x) => needsCheck(x.enrollmentId)).length : 0;
+  /** A class not saved before can't be saved with guesses for a page nobody has read. */
+  const noPage = isNew ? roster.filter((x) => questionOf(x.enrollmentId) === "page_missing").length : 0;
+  const missingText = sheetReview ? `Page ${sheetReview.missingPages.map((p) => p + 1).join(", ")} of ${sheetReview.pageCount}` : "";
   /** A sheet without one cross is more likely a wrong or unfinished one than a full class. */
   const noCross = sheetReview !== null && sheetReview.crossed === 0 && n("absent") === 0;
   const wanted = find.trim().toLowerCase();
   const shown = roster.filter(
     (x) =>
-      (!onlyToCheck || flagged(x.enrollmentId)) &&
+      // With nothing flagged any more, the tick is gone and everybody shows again.
+      (!onlyToCheck || !anyFlagged || flagged(x.enrollmentId)) &&
       (!wanted || [x.fullName, x.admissionNo, x.rollNo ?? ""].some((v) => v.toLowerCase().includes(wanted))),
   );
 
   const set = (id: number, entry: Partial<Entry>) => {
-    setMarks((m) => ({ ...m, [id]: { ...m[id], ...entry } }));
-    setChecked((c) => new Set(c).add(id));
+    setByHand((m) => new Map(m).set(id, { ...marks[id], ...entry, saw: flagOf(id) }));
   };
   const askOrSave = () => (needsReason ? setAsking(true) : save(null));
   /** The marks stay as they are, so nothing about them is asked. */
@@ -242,7 +251,8 @@ export function TakeAttendanceClient({
     const entry = marks[x.enrollmentId];
     const pair = buttons(x);
     const flag = flagOf(x.enrollmentId);
-    const flagText = flag ? FLAG_TEXT[flag] : undefined;
+    const differs = questionOf(x.enrollmentId) === "differs";
+    const flagText = differs ? `The sheet says ${flag === "absent" ? "Absent" : "Present"}` : flag ? FLAG_TEXT[flag] : undefined;
     const own = byCode.get(entry.code);
     return (
       <li
@@ -315,14 +325,14 @@ export function TakeAttendanceClient({
             <p>
               {toCheck > 0
                 ? `${students(toCheck)} to check, shown in yellow. Tap Present or Absent for each.`
-                : anyFlagged
+                : anyFlagged || byHand.size > 0
                   ? "All checked."
                   : "Every box was clear."}
             </p>
             {sheetReview.crossed === 0 ? <p>No cross was found. Is this the right sheet?</p> : null}
             {sheetReview.missingPages.length > 0 ? (
               <p>
-                Page {sheetReview.missingPages.map((p) => p + 1).join(", ")} of {sheetReview.pageCount} is still missing.
+                {missingText} is still missing.
               </p>
             ) : null}
             <SheetScanUploader
@@ -505,7 +515,30 @@ export function TakeAttendanceClient({
         </SkyDialog>
       ) : null}
 
-      {confirming ? (
+      {confirming && noPage > 0 ? (
+        <SkyDialog title="A page is missing" onClose={() => setConfirming(false)}>
+          <p>
+            {missingText} is not photographed yet, so {students(noPage)} {noPage === 1 ? "has" : "have"} no mark. Photograph it, or
+            tap Present or Absent for each.
+          </p>
+          <div className={s.dialogActions}>
+            <button type="button" className={`${s.button} ${s.ghost}`} onClick={closeDialog}>
+              Go back
+            </button>
+            <button
+              type="button"
+              className={`${s.button} ${s.primary}`}
+              onClick={() => {
+                setConfirming(false);
+                setFind("");
+                setOnlyToCheck(true);
+              }}
+            >
+              Show these students
+            </button>
+          </div>
+        </SkyDialog>
+      ) : confirming ? (
         <SkyDialog title="Check before saving" onClose={() => setConfirming(false)}>
           {noCross ? <p>No cross was found on the sheet. Was everybody present?</p> : null}
           {toCheck > 0 ? (
