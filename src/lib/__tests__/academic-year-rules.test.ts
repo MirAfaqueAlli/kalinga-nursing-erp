@@ -9,11 +9,8 @@ import {
   sortYears,
   suggestLabel,
   suggestNextYear,
-  switchWarnings,
-  type YearFacts,
   yearDetailsProblem,
   yearPhase,
-  yearReadiness,
   type YearSpan,
 } from "../academic-year-rules";
 
@@ -61,64 +58,6 @@ describe("year order", () => {
     assert.equal(yearPhase(y2026, y2026), "current");
     assert.equal(yearPhase(y2027, y2026), "upcoming");
     assert.equal(yearPhase(y2025, y2026), "past");
-  });
-});
-
-const emptyFacts: YearFacts = {
-  ayId: 2,
-  students: 0,
-  classOfferings: 0,
-  staffLeaveRules: 0,
-  studentLeaveRules: 0,
-  holidays: 0,
-  programmesWithoutFees: ["GNM"],
-  programmesWithoutNewBatch: ["GNM"],
-  batchesToPromote: [{ batchId: 35, name: "BSC Nursing 2026-2030", students: 40 }],
-  previousYear: { ayId: 1, label: "2026-27" },
-};
-
-const readyFacts: YearFacts = {
-  ...emptyFacts,
-  students: 40,
-  classOfferings: 12,
-  staffLeaveRules: 20,
-  studentLeaveRules: 29,
-  holidays: 15,
-  programmesWithoutFees: [],
-  programmesWithoutNewBatch: [],
-  batchesToPromote: [],
-};
-
-describe("yearReadiness", () => {
-  it("lists what a new year still needs", () => {
-    const items = yearReadiness(y2027, emptyFacts);
-    assert.ok(items.every((i) => i.status !== "done"));
-    const promo = items.find((i) => i.id === "promotions")!;
-    assert.match(promo.detail, /BSC Nursing 2026-2030 \(40\)/);
-    assert.equal(promo.href, "/students/promotions?batchId=35&fromAyId=1");
-    assert.equal(items.find((i) => i.id === "intake")!.status, "warn");
-  });
-  it("is all done when the year is set up", () => {
-    assert.ok(yearReadiness(y2027, readyFacts).every((i) => i.status === "done"));
-  });
-});
-
-describe("switchWarnings", () => {
-  it("warns about everything missing", () => {
-    const w = switchWarnings({ target: y2027, current: y2026, today: "2027-06-01", facts: emptyFacts });
-    assert.match(w[0], /has not started yet \(it starts on 04\/08\/2027\)/);
-    assert.ok(w.some((x) => /40 students in BSC Nursing 2026-2030 are still in 2026-27/.test(x)));
-    assert.ok(w.some((x) => /Leave rules/.test(x)));
-    assert.ok(w.some((x) => /GNM/.test(x)));
-    assert.ok(w.some((x) => /timetable and attendance/.test(x)));
-  });
-  it("is quiet when ready and in season", () => {
-    assert.deepEqual(switchWarnings({ target: y2027, current: y2026, today: "2027-08-10", facts: readyFacts }), []);
-  });
-  it("warns when going back to an earlier year", () => {
-    const w = switchWarnings({ target: { ...y2025 }, current: y2026, today: "2026-12-22", facts: readyFacts });
-    assert.match(w[0], /earlier than 2026-27/);
-    assert.ok(w.some((x) => /already ended/.test(x)));
   });
 });
 

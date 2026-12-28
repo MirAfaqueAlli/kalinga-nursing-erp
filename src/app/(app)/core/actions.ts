@@ -71,7 +71,10 @@ import {
   suggestLabel,
   yearDetailsProblem,
 } from "@/lib/academic-year-rules";
+import { listYears } from "@/lib/academic-years";
 import { ensureStaffLeaveBalancesForAcademicYear } from "@/lib/leave";
+import { saveNotNeeded } from "@/lib/year-steps";
+import { canSkip } from "@/lib/year-steps-rules";
 import {
   getPrincipalName,
   normalisePrincipalName,
@@ -591,7 +594,7 @@ export async function createAcademicYear(formData: FormData): Promise<void> {
   revalidatePath("/core");
   ok(
     ayTarget(id),
-    `${label} created. Work through its “Get ready” list before making it current.`,
+    `${label} added. Its steps are below.`,
   );
 }
 
@@ -723,6 +726,24 @@ export async function setCurrentAcademicYear(
   revalidatePath(AY_PAGE);
   revalidatePath("/", "layout");
   ok(ayTarget(ayId), `${next.label} is now the current year.${balanceNote}`);
+}
+
+/** Puts a step of getting a year ready aside as not needed, or takes it back. */
+export async function setYearStep(formData: FormData): Promise<void> {
+  const session = await requirePermission("core.academic-year.edit");
+  const ayId = Number(formData.get("ayId"));
+  const step = String(formData.get("step") ?? "");
+  const year = (await listYears()).find((y) => y.ayId === ayId);
+  if (!year) err(AY_PAGE, "Academic year not found.");
+  if (!canSkip(step)) err(ayTarget(ayId), "This step is always needed.");
+  await saveNotNeeded({
+    ayId,
+    step,
+    notNeeded: formData.get("notNeeded") === "1",
+    userId: session.userId,
+  });
+  revalidatePath(AY_PAGE);
+  redirect(ayTarget(ayId));
 }
 
 /**

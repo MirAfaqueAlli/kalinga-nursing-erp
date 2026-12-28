@@ -19,6 +19,7 @@ import { hasPermission } from "@/lib/auth/can";
 import { getMaster } from "@/lib/masters";
 import { listSettings } from "@/lib/settings";
 import { isTimetableSetting } from "@/lib/timetable";
+import { isYearStepSetting } from "@/lib/year-steps";
 import {
   SETTING_GROUPS,
   SETTINGS,
@@ -73,7 +74,7 @@ export default async function SettingsPage({
     ...Object.fromEntries(rows.filter((r) => known.has(r.key)).map((r) => [r.key, r.value as unknown])),
   };
   const others = rows
-    .filter((r) => !known.has(r.key) && !COVERED_ELSEWHERE.has(r.key) && !isTimetableSetting(r.key))
+    .filter((r) => !known.has(r.key) && !COVERED_ELSEWHERE.has(r.key) && !isTimetableSetting(r.key) && !isYearStepSetting(r.key))
     .map((r) => ({ key: r.key, value: r.value as unknown }));
   const initialGroup: SettingGroup = SETTING_GROUPS.some((g) => g.id === group)
     ? (group as SettingGroup)

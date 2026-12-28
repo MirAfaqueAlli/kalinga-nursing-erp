@@ -6,6 +6,8 @@
 }
 .cards > section {
   overflow: hidden;
+  /* Below the top bar, with the message above the first card still in sight. */
+  scroll-margin-top: 150px;
 }
 .current {
   border-color: var(--sky200) !important;
@@ -79,15 +81,6 @@ a.fact:hover {
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
-.warn strong {
-  color: var(--amber);
-}
-.warn small {
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--sky700);
-}
-
 /* Get it ready */
 .ready {
   margin: 14px 0 0;
@@ -95,66 +88,132 @@ a.fact:hover {
   font-weight: 600;
   color: var(--green);
 }
-.readyBox {
-  padding: 16px 24px 20px;
+.stepsBox {
   border-top: 1px solid var(--line);
 }
-.readyBox h3 {
-  margin: 0 0 8px;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--faint);
-}
-.readyList {
-  margin: 0;
-  padding: 0;
+.stepsBox summary {
+  display: flex;
+  align-items: center;
+  gap: 8px 14px;
+  padding: 16px 24px;
+  font-size: 15px;
+  cursor: pointer;
   list-style: none;
 }
-.readyItem {
+.stepsBox summary::-webkit-details-marker {
+  display: none;
+}
+.stepsBox summary:hover {
+  background: var(--sky50);
+}
+.allDone {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 700;
+  color: var(--green);
+}
+.progress {
   display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  padding: 9px 0;
-  font-size: 14px;
-}
-.readyItem + .readyItem {
-  border-top: 1px dashed var(--line);
-}
-.readyItem svg {
-  flex: none;
-  margin-top: 2px;
-}
-.readyItem div {
-  flex: 1;
-  min-width: 0;
-}
-.readyItem b {
-  font-weight: 600;
-}
-.readyItem small {
-  display: block;
-  margin-top: 1px;
-  font-size: 12.5px;
-  color: var(--muted);
-}
-.readyItem a {
-  flex: none;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
   font-size: 13px;
   font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.progress progress {
+  width: 120px;
+  height: 7px;
+  border: 0;
+  border-radius: 99px;
+  overflow: hidden;
+  appearance: none;
+  background: var(--sky100);
+}
+.progress progress::-webkit-progress-bar {
+  background: var(--sky100);
+}
+.progress progress::-webkit-progress-value {
+  border-radius: 99px;
+  background: var(--sky600);
+}
+.progress progress::-moz-progress-bar {
+  background: var(--sky600);
+}
+.chevron {
+  flex: none;
+  color: var(--faint);
+  transition: transform 0.16s ease;
+}
+.stepsBox[open] .chevron {
+  transform: rotate(180deg);
+}
+.stepList {
+  margin: 0;
+  padding: 0 24px 10px;
+  list-style: none;
+}
+.stepList > li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+.no {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--sky50);
+  font-size: 13px;
+  font-weight: 700;
   color: var(--sky700);
-  text-decoration: none;
 }
-.readyItem a:hover {
-  text-decoration: underline;
+.noDone {
+  background: var(--green);
+  color: #fff;
 }
-.done b {
+.stepText {
+  flex: 1;
+  min-width: 0;
+  font-size: 14.5px;
+}
+.stepText > b {
+  font-weight: 650;
+}
+.stepText > small {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.stepDone .stepText > b {
   font-weight: 500;
   color: var(--muted);
 }
-.copy {
-  margin-top: 12px;
+.stepWork {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.aside {
+  padding: 6px 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+}
+.aside:hover {
+  color: var(--sky700);
+  text-decoration: underline;
 }
 
 /* Windows */
@@ -203,7 +262,29 @@ a.fact:hover {
   }
   .head,
   .fact,
-  .readyBox {
+  .stepsBox summary,
+  .stepList {
     padding-inline: 16px;
+  }
+}
+
+@media (max-width: 640px) {
+  .progress progress {
+    display: none;
+  }
+  .stepList > li {
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+  .stepText {
+    flex-basis: calc(100% - 42px);
+    align-self: center;
+  }
+  .stepWork {
+    flex-direction: row-reverse;
+    padding-left: 42px;
+  }
+  .stepWork:empty {
+    display: none;
   }
 }

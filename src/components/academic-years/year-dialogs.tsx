@@ -176,19 +176,21 @@ export function MakeCurrentButton({
   label,
   currentLabel,
   warnings,
+  className,
   action,
 }: {
   ayId: number;
   label: string;
   currentLabel: string | null;
   warnings: string[];
+  className: string;
   action: Action;
 }) {
   return (
     <SkyDialogButton
       label="Make current"
       icon={<ArrowRightLeft size={14} aria-hidden />}
-      className={`${s.button} ${s.ghost} ${s.small}`}
+      className={className}
       title={`Make ${label} the current year?`}
     >
       <form action={action} className={r.dialogForm}>
@@ -242,9 +244,9 @@ export function HowItWorksButton() {
           nothing for anyone.
         </li>
         <li>
-          <strong>Get it ready:</strong> fees, leave rules, holidays,
-          a batch for new admissions, then classes and the timetable. Its card
-          lists what is missing.
+          <strong>Follow the steps on its card.</strong> Each gets its tick by
+          itself. Set the fees before students move up, so they get the right
+          bill.
         </li>
         <li>
           <strong>Finish results</strong> for the year that is ending.

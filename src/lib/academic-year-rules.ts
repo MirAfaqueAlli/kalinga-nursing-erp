@@ -1,7 +1,6 @@
 /**
- * Academic years: label checks, "get next year ready" list, the warnings shown
- * before switching the current year, and which leave rules to copy into a new
- * year. Pure (no database), so it can be unit tested.
+ * Academic years: dates and labels, and which leave rules to copy into a new year.
+ * What a year still needs is in year-steps-rules.ts. Pure, so it can be unit tested.
  */
 
 export type YearSpan = {
@@ -99,167 +98,17 @@ export function yearPhase(y: YearSpan, current: YearSpan | null): YearPhase {
   return y.startDate > current.startDate ? "upcoming" : "past";
 }
 
-// ---------------------------------------------------------------------------
-// What a year needs
-// ---------------------------------------------------------------------------
-
+/** The numbers on a year's card. */
 export type YearFacts = {
-  ayId: number;
   /** Active enrollments in this year. */
   students: number;
   classOfferings: number;
+  /** Years of study with a fee. */
+  fees: number;
   staffLeaveRules: number;
   studentLeaveRules: number;
   holidays: number;
-  /** Active programmes with no fees in this year. */
-  programmesWithoutFees: string[];
-  /** Active programmes with no batch starting in this year's first calendar year. */
-  programmesWithoutNewBatch: string[];
-  /** Batches still with students in the year before, i.e. not promoted yet. */
-  batchesToPromote: Array<{ batchId: number; name: string; students: number }>;
-  /** The year before this one (where students are promoted from), if any. */
-  previousYear: { ayId: number; label: string } | null;
 };
-
-export type ReadyStatus = "done" | "todo" | "warn";
-
-export type ReadyItem = {
-  id: string;
-  title: string;
-  status: ReadyStatus;
-  detail: string;
-  href: string;
-  linkLabel: string;
-};
-
-function plural(n: number, one: string, many = `${one}s`): string {
-  return `${n} ${n === 1 ? one : many}`;
-}
-
-function names(list: string[], max = 4): string {
-  return list.length <= max ? list.join(", ") : `${list.slice(0, max).join(", ")} and ${list.length - max} more`;
-}
-
-/** The "get this year ready" list for a year that is not current yet. */
-export function yearReadiness(year: YearSpan, f: YearFacts): ReadyItem[] {
-  const items: ReadyItem[] = [];
-  const from = f.previousYear;
-
-  items.push({
-    id: "fees",
-    title: "Fees",
-    status: f.programmesWithoutFees.length === 0 ? "done" : "todo",
-    detail:
-      f.programmesWithoutFees.length === 0
-        ? "Every programme has fees for this year."
-        : `Missing for ${names(f.programmesWithoutFees)}. Copy last year's fees and change the amounts.`,
-    href: "/fees/setup",
-    linkLabel: "Open Fee Setup",
-  });
-
-  const leaveMissing = [
-    f.staffLeaveRules === 0 ? "staff" : null,
-    f.studentLeaveRules === 0 ? "student" : null,
-  ].filter((v): v is string => Boolean(v));
-  items.push({
-    id: "leave-rules",
-    title: "Leave rules",
-    status: leaveMissing.length === 0 ? "done" : "todo",
-    detail:
-      leaveMissing.length === 0
-        ? `${plural(f.staffLeaveRules, "staff rule")} and ${plural(f.studentLeaveRules, "student rule")}.`
-        : `No ${leaveMissing.join(" or ")} leave rules yet. Without them, people get 0 leave days. Use “Copy leave rules” below.`,
-    href: "/staff/leave-rules",
-    linkLabel: "Open Leave Rules",
-  });
-
-  items.push({
-    id: "holidays",
-    title: "Holidays",
-    status: f.holidays > 0 ? "done" : "todo",
-    detail: f.holidays > 0 ? `${plural(f.holidays, "holiday")} entered.` : "No holidays entered for this year.",
-    href: "/academics/calendar",
-    linkLabel: "Open Academic Calendar",
-  });
-
-  items.push({
-    id: "intake",
-    title: "Batch for new admissions",
-    status: f.programmesWithoutNewBatch.length === 0 ? "done" : "warn",
-    detail:
-      f.programmesWithoutNewBatch.length === 0
-        ? `Every programme has a batch starting in ${year.startDate?.slice(0, 4) ?? "this year"}.`
-        : `No batch starting in ${year.startDate?.slice(0, 4) ?? "this year"} for ${names(f.programmesWithoutNewBatch)}. Needed only if that programme admits students this year.`,
-    href: "/admissions/batches",
-    linkLabel: "Open Batches",
-  });
-
-  items.push({
-    id: "promotions",
-    title: from ? `Students moved on from ${from.label}` : "Students moved on",
-    status: !from ? "done" : f.batchesToPromote.length === 0 ? "done" : "todo",
-    detail: !from
-      ? "There is no earlier year to promote from."
-      : f.batchesToPromote.length === 0
-        ? `Every batch in ${from.label} has been promoted, detained or completed.`
-        : `Still in ${from.label}: ${names(f.batchesToPromote.map((b) => `${b.name} (${b.students})`))}. Promote them once results are final.`,
-    href: from && f.batchesToPromote[0]
-      ? `/students/promotions?batchId=${f.batchesToPromote[0].batchId}&fromAyId=${from.ayId}`
-      : "/students/promotions",
-    linkLabel: "Open Promotions",
-  });
-
-  items.push({
-    id: "classes",
-    title: "Subjects and timetable",
-    status: f.classOfferings > 0 ? "done" : "todo",
-    detail:
-      f.classOfferings > 0
-        ? `${plural(f.classOfferings, "subject")} from the Curriculum. Check teachers and the timetable.`
-        : "Subjects come from the Curriculum once you open the page. Choose teachers, then build the timetable.",
-    href: "/academics/offerings",
-    linkLabel: "Open Subjects & Teachers",
-  });
-
-  return items;
-}
-
-/**
- * Warnings shown before making `target` the current year. Nothing here blocks
- * the switch; it is the admin's call.
- */
-export function switchWarnings(params: {
-  target: YearSpan;
-  current: YearSpan | null;
-  today: string;
-  facts: YearFacts;
-}): string[] {
-  const { target, current, today, facts } = params;
-  const out: string[] = [];
-
-  if (current?.startDate && target.startDate && target.startDate < current.startDate) {
-    out.push(`${target.label} is earlier than ${current.label}. Switching back is usually only done to correct a mistake.`);
-  }
-  if (target.startDate && today < target.startDate) {
-    out.push(`${target.label} has not started yet (it starts on ${formatDdMmYyyy(target.startDate)}).`);
-  } else if (target.endDate && today > target.endDate) {
-    out.push(`${target.label} has already ended (on ${formatDdMmYyyy(target.endDate)}).`);
-  }
-  if (facts.previousYear && facts.batchesToPromote.length > 0) {
-    const n = facts.batchesToPromote.reduce((s, b) => s + b.students, 0);
-    out.push(
-      `${plural(n, "student")} in ${names(facts.batchesToPromote.map((b) => b.name))} ${n === 1 ? "is" : "are"} still in ${facts.previousYear.label}. Until they are promoted they won't appear in ${target.label}'s classes, attendance or fees.`,
-    );
-  }
-  if (facts.students === 0) out.push(`No students are enrolled in ${target.label} yet.`);
-  if (facts.staffLeaveRules === 0 || facts.studentLeaveRules === 0) {
-    out.push("Leave rules for this year are missing, so leave balances would be 0.");
-  }
-  if (facts.programmesWithoutFees.length > 0) out.push(`No fees yet for ${names(facts.programmesWithoutFees)}.`);
-  if (facts.classOfferings === 0) out.push("No classes are set up for this year, so timetable and attendance pages will be empty.");
-  if (facts.holidays === 0) out.push("No holidays are entered for this year.");
-  return out;
-}
 
 export function formatDdMmYyyy(iso: string | null | undefined): string {
   if (!iso || !ISO.test(iso)) return "—";
