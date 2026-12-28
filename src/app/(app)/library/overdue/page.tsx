@@ -213,7 +213,7 @@ function Paper({ rows, about, today, head }: { rows: BookOut[]; about: string; t
         <caption className={b.caption}>{["Library books out", about, formatIndiaDate(today)].filter(Boolean).join(" · ")}</caption>
         <thead>
           <tr>
-            {["Sl. No.", "Name", "Admission No. / Code", "Batch", "Book", "Accession No.", "Given on", "Due on"].map((x) => (
+            {["Sl. No.", "Name", "Roll No. / Code", "Batch", "Book", "Accession No.", "Given on", "Due on"].map((x) => (
               <th key={x} scope="col">
                 {x}
               </th>

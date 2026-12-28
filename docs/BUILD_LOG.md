@@ -333,7 +333,7 @@ The user: the Admission No. may stay, but only for admission and what belongs to
 - **Old Hours sheet** finds students by roll no.; a sheet downloaded before still works by its admission no.
 - Migration 93: the same change in the saved wording of certificates, fee reminders and the low attendance warning; only the ERP's own lines, safe to run twice. Until it is run those texts keep the Admission No.
 - Checks: 1309 tests, tsc, eslint, build. On a private copy with 93: 58 pages as admin, student, teacher, Exam Cell and Accountant, eight Excel files, three certificates; saved for real: a student reported from the list and from the record, an unknown name refused, a paper letter by roll no., an applicant admitted. Not tried: a real printer.
-- Not covered: the Library pages, which another chat was building at the time, still use the admission no. in places.
+- **Library** (done after its rebuild): Issue & Return, the borrower's card, Books Out and its print show the Roll No. The desk still finds a student by the admission no. too; Books Out searches by name, roll no., title or accession no. Checks: 1316 tests, tsc, eslint, build; on a private copy with three books lent, all Library pages as librarian and `/library/my` as a student.
 
 ## 2026-12-28 — Library: the Principal takes an amount off the fees
 
