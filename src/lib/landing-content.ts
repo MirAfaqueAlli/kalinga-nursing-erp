@@ -1,5 +1,5 @@
 /**
- * Words and switches for the public landing page (/).
+ * Words and switches for the public landing page (hidden for now, see `components/landing/landing-page.tsx`).
  *
  * Facts (name, address, phone, email, logo, programmes, departments, the
  * current session, admission documents) come from the database, so they

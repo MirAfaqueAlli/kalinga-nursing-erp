@@ -4,7 +4,7 @@ import { ArrowRight, Clock, Mail, Menu, Phone, X } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
-import styles from "@/app/(site)/landing.module.css";
+import styles from "./landing.module.css";
 
 export type NavLink = { id: string; label: string };
 

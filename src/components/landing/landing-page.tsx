@@ -24,11 +24,13 @@ import Link from "next/link";
 
 import { SiteHeader, type NavLink } from "@/components/landing/site-header";
 import { getSessionUser } from "@/lib/auth";
+import { jakarta } from "@/lib/fonts";
 import { joinNames, loadLandingData, type LandingData } from "@/lib/landing";
 
 import styles from "./landing.module.css";
 
-export async function generateMetadata(): Promise<Metadata> {
+/** For the page that shows it again. */
+export async function landingMetadata(): Promise<Metadata> {
   const d = await loadLandingData();
   return {
     title: d.address ? `${d.name} · ${d.address}` : d.name,
@@ -48,7 +50,11 @@ function deptIcon(name: string): LucideIcon {
 
 const telHref = (phone: string) => `tel:${phone.replace(/[^\d+]/g, "")}`;
 
-export default async function LandingPage() {
+/**
+ * The public home page of the college. Hidden: `/` goes to the dashboard or the login (`src/app/page.tsx`).
+ * To show it again, render it there and export `landingMetadata` as `generateMetadata`.
+ */
+export async function LandingPage() {
   const [d, user] = await Promise.all([loadLandingData(), getSessionUser().catch(() => null)]);
   const c = d.content;
   const programmeNames = d.programmes.map((p) => p.name);
@@ -69,7 +75,7 @@ export default async function LandingPage() {
   );
 
   return (
-    <div id="top" className={styles.page}>
+    <div id="top" className={`${styles.page} ${jakarta.variable}`}>
       <SiteHeader
         name={d.name}
         subline={d.address}

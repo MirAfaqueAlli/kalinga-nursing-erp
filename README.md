@@ -53,7 +53,7 @@ While it runs, the ERP also does its daily work by itself: late fines, fee remin
 
 | Folder | What is in it |
 |---|---|
-| `src/app` | Pages and addresses. `(app)` is behind the login, `(auth)` is signing in, `(site)` is the public home page, `api` is for files, exports and downloads |
+| `src/app` | Pages and addresses. `(app)` is behind the login, `(auth)` is signing in, `page.tsx` sends `/` to the dashboard or the login, `api` is for files, exports and downloads |
 | `src/components` | Parts of pages, one folder for each section. `sky` is the shared design |
 | `src/lib` | The logic. Files ending in `-rules.ts` hold rules only, without the database, and are tested in `src/lib/__tests__` |
 | `src/db` | Database connection and tables (`schema.ts`) |
