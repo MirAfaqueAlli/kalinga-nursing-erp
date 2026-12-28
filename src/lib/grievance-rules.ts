@@ -234,12 +234,6 @@ export function newGrievanceError(i: { subject: string; description: string; byL
   return null;
 }
 
-/** "Asha Das (KNC/26/014)" → "KNC/26/014", for the box that finds a student. */
-export function admissionNoOf(typed: string): string {
-  const m = /\(([^()]+)\)\s*$/.exec(typed.trim());
-  return (m ? m[1] : typed).trim();
-}
-
 // ---- The register ----------------------------------------------------------------
 
 export type RegisterRow = {

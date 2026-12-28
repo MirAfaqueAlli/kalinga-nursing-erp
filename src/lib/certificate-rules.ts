@@ -90,9 +90,28 @@ export function personWords(p: CertificatePerson) {
 
 const PLACEHOLDER = /\{\{\s*([a-zA-Z0-9_.-]+)\s*\}\}/g;
 
+const REGISTRATION = /\{\{\s*(?:registration_no|council_enrollment_no)\s*\}\}/g;
+
+/**
+ * A student has one number, the Roll No. Wording saved while there was a Registration No. too
+ * gets the Roll No. in its place, or loses the line when the Roll No. already stands there.
+ */
+export function oneNumber(wording: string): string {
+  const hasRoll = /\{\{\s*roll_no\s*\}\}/.test(wording);
+  return wording
+    .split(/\r?\n/)
+    .flatMap((line) => {
+      if (line.search(REGISTRATION) < 0) return [line];
+      const isOnlyNumber = /^[^{}]*:\s*\{\{[^{}]*\}\}\s*$/.test(line);
+      if (hasRoll && isOnlyNumber) return [];
+      return [line.replace(/reg(?:istration|istered|d|n)?\.?\s*(?:no\b\.?|number)/gi, "Roll No.").replace(REGISTRATION, "{{roll_no}}")];
+    })
+    .join("\n");
+}
+
 /**
  * Fills the wording. After the first line, a line is left out when a detail it
- * needs is missing (e.g. no Registration No. yet), instead of printing a dash.
+ * needs is missing (e.g. no Roll No. yet), instead of printing a dash.
  */
 export function fillCertificate(template: string, vars: Record<string, string>): string {
   let first = true;

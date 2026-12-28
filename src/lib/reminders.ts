@@ -39,6 +39,7 @@ import {
   type ReminderRecipientType,
   type ReminderTarget,
 } from "@/lib/reminder-rules";
+import { rollNoShown } from "@/lib/roll-no";
 import { getSetting } from "@/lib/settings";
 import { sendUpdateOnce } from "@/lib/user-updates";
 
@@ -432,7 +433,7 @@ export async function listSentReminders(p: { studentId?: number; q?: string; how
   const where = and(
     p.studentId ? eq(enrollment.studentId, p.studentId) : undefined,
     p.how ? eq(reminderLog.triggerType, p.how) : undefined,
-    q ? or(like(student.name, q), like(student.admissionNo, q), like(enrollment.rollNo, q)) : undefined,
+    q ? or(like(student.name, q), like(student.admissionNo, q), like(rollNoShown, q)) : undefined,
   );
   const [rows, [all]] = await Promise.all([
     db
@@ -441,7 +442,7 @@ export async function listSentReminders(p: { studentId?: number; q?: string; how
         studentId: student.studentId,
         studentName: student.name,
         admissionNo: student.admissionNo,
-        rollNo: enrollment.rollNo,
+        rollNo: rollNoShown,
         to: reminderLog.recipientName,
         address: reminderLog.recipient,
         channel: reminderLog.channel,

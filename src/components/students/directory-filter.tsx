@@ -61,7 +61,7 @@ export function DirectoryFilter({
           type="search"
           name="q"
           defaultValue={q}
-          placeholder="Name, admission no., roll no. or phone"
+          placeholder="Name, roll no. or phone"
           aria-label="Search students"
           className={s.input}
         />

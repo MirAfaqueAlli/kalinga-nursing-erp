@@ -58,7 +58,7 @@ export default async function DuesStudentPage({
       <SkyHero
         badge="Dues"
         title={person.name}
-        text={row ? `${row.programmeName}, ${yearLabel(row.yearNo)} · ${row.numberText}` : person.admissionNo}
+        text={row ? `${row.programmeName}, ${yearLabel(row.yearNo)} · ${row.numberText}` : person.studentNo}
         back={{ href: DUES_PATH }}
         actions={
           row ? (

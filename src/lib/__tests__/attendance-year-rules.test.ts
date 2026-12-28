@@ -78,15 +78,15 @@ describe("yearSheet", () => {
       columns,
       students: [
         {
-          name: "Asha Das", rollNo: "007", admissionNo: "ADM-1", regNo: null,
+          name: "Asha Das", rollNo: "007",
           cells: columns.map((c) => yearCell(own, c, min, 5)), overall: 70, lowSubjects: 1,
         },
       ],
     });
     const rows = readXlsx(writeXlsx(sheet));
     assert.equal(rows[2][0], "Counted up to 24/12/2026.");
-    assert.deepEqual(rows[3], ["Roll no.", "Admission no.", "Registration no.", "Student", "Anatomy & Physiology, theory %", "Anatomy & Physiology, practical %", "Overall %", "Subjects below 80%"]);
-    assert.deepEqual(rows[4], ["007", "ADM-1", "", "Asha Das", "70", "", "70", "1"]);
-    assert.deepEqual(sheet.freeze, { rows: 4, columns: 4 });
+    assert.deepEqual(rows[3], ["Roll no.", "Student", "Anatomy & Physiology, theory %", "Anatomy & Physiology, practical %", "Overall %", "Subjects below 80%"]);
+    assert.deepEqual(rows[4], ["007", "Asha Das", "70", "", "70", "1"]);
+    assert.deepEqual(sheet.freeze, { rows: 4, columns: 2 });
   });
 });

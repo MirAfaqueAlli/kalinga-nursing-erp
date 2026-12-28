@@ -56,7 +56,7 @@ describe("Excel files", () => {
     const board = timetableSheet({ ...about, papers: [{ ...paper, maxMarks: 100, passMarks: 50, examDate: "2027-03-10", startTime: "10:00", durationMin: 60, internalPart: { max: 25 } }] });
     assert.deepEqual(board.rows[3].slice(5), [75, null]);
     const m = marksSheet({ ...about, paper, rows: [{ ...who, marks: null, absent: true, remarks: null }] });
-    assert.deepEqual(m.rows[4], ["2026-001", "A1", "Asha", "AB", null]);
+    assert.deepEqual(m.rows[4], ["2026-001", "Asha", "AB", null]);
   });
   it("writes the results", () => {
     const s = resultsSheet({
@@ -69,12 +69,12 @@ describe("Excel files", () => {
         row({ status: "not_permitted" }),
       ],
     });
-    assert.equal(s.rows[2][3], "Fundamentals (25)");
-    assert.deepEqual(s.rows[3].slice(3), [20, 20, 25, 80, "A", "Pass"]);
-    assert.deepEqual(s.rows[4].slice(3), [null, 0, null, null, null, "1 mark missing"]);
-    assert.deepEqual(s.rows[5].slice(3), [null, null, null, null, null, "Not permitted"]);
+    assert.equal(s.rows[2][2], "Fundamentals (25)");
+    assert.deepEqual(s.rows[3].slice(2), [20, 20, 25, 80, "A", "Pass"]);
+    assert.deepEqual(s.rows[4].slice(2), [null, 0, null, null, null, "1 mark missing"]);
+    assert.deepEqual(s.rows[5].slice(2), [null, null, null, null, null, "Not permitted"]);
     const rolls = resultsSheet({ ...about, papers: [paper], several: false, rows: [row({ examRoll: "15GS1" }), row({})] });
-    assert.deepEqual(rolls.rows.slice(2).map((x) => x[3]), ["Exam roll no.", "15GS1", null]);
+    assert.deepEqual(rolls.rows.slice(2).map((x) => x[2]), ["Exam roll no.", "15GS1", null]);
     assert.equal(resultWord({ status: "fail", failedPapers: 2, pendingPapers: 0, withheldAt: "x" }), "2 not passed, on hold");
   });
 });

@@ -9,7 +9,6 @@ export type YearRow = {
   enrollmentId: number;
   name: string;
   number: string;
-  regNo: string | null;
   href: string;
   cells: Array<YearCell & { href: string }>;
   overall: number | null;
@@ -20,7 +19,7 @@ export type YearRow = {
 export function YearTable({ caption, legend, columns, rows }: { caption: string; legend: string; columns: YearColumn[]; rows: YearRow[] }) {
   const subjects = columns.filter((c, i) => c.offeringId !== columns[i - 1]?.offeringId);
   const starts = new Set(subjects.map((c) => columns.indexOf(c)));
-  const width = columns.length + 3;
+  const width = columns.length + 2;
   return (
     <div className={g.box}>
       <table className={`${g.register} ${g.year}`}>
@@ -33,9 +32,6 @@ export function YearTable({ caption, legend, columns, rows }: { caption: string;
           <tr>
             <th scope="col" rowSpan={2} className={g.who}>
               Student
-            </th>
-            <th scope="col" rowSpan={2} className={g.reg}>
-              Registration no.
             </th>
             {subjects.map((c) => (
               <th
@@ -72,7 +68,6 @@ export function YearTable({ caption, legend, columns, rows }: { caption: string;
                 </Link>
                 <small>{x.number}</small>
               </th>
-              <td className={g.reg}>{x.regNo}</td>
               {x.cells.map((cell, i) => {
                 const c = columns[i];
                 const tone = cell.tone ? g[cell.tone] : "";

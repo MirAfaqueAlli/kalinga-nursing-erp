@@ -78,6 +78,8 @@ import type { ClinicalPlaceholderRow } from "@/lib/hours-rules";
 import { todayKolkataIso } from "@/lib/leave-rules";
 import { getMaster } from "@/lib/masters";
 import { utcNowSql } from "@/lib/notice-rules";
+import { studentNo } from "@/lib/roll-no";
+import { rollNoShown } from "@/lib/roll-no";
 import { getSetting } from "@/lib/settings";
 
 /** A rule broken by a clinical write; the message is safe to show. */
@@ -1066,14 +1068,14 @@ async function loadClassEnrollments(
       studentId: student.studentId,
       name: student.name,
       admissionNo: student.admissionNo,
-      rollNo: enrollment.rollNo,
+      rollNo: rollNoShown,
       sectionName: section.name,
     })
     .from(enrollment)
     .innerJoin(student, eq(student.studentId, enrollment.studentId))
     .leftJoin(section, eq(section.sectionId, enrollment.sectionId))
     .where(and(...conds))
-    .orderBy(asc(enrollment.rollNo), asc(student.name));
+    .orderBy(asc(rollNoShown), asc(student.name));
 }
 
 async function postEnrollments(
@@ -1386,7 +1388,7 @@ export async function getRotationRoster(rotationId: number): Promise<RosterRowDT
         studentId: student.studentId,
         name: student.name,
         admissionNo: student.admissionNo,
-        rollNo: enrollment.rollNo,
+        rollNo: rollNoShown,
         status: clinicalPosting.status,
         hoursRequired: clinicalPosting.hoursRequired,
         startDate: clinicalPosting.startDate,
@@ -1398,7 +1400,7 @@ export async function getRotationRoster(rotationId: number): Promise<RosterRowDT
       .where(eq(clinicalPosting.rotationId, rotationId))
       .orderBy(
         sql`CASE WHEN ${clinicalPosting.status} IN ('active', 'completed') THEN 0 ELSE 1 END`,
-        asc(enrollment.rollNo),
+        asc(rollNoShown),
         asc(student.name),
       ),
     getPresentCodes(),
@@ -1974,7 +1976,7 @@ export async function getDutySheet(rotationId: number, dateIso: string): Promise
       postingId: clinicalPosting.postingId,
       name: student.name,
       admissionNo: student.admissionNo,
-      rollNo: enrollment.rollNo,
+      rollNo: rollNoShown,
       status: clinicalAttendance.status,
       hours: clinicalAttendance.hours,
       remarks: clinicalAttendance.remarks,
@@ -1990,7 +1992,7 @@ export async function getDutySheet(rotationId: number, dateIso: string): Promise
       ),
     )
     .where(onDutyOn(rotationId, dateIso))
-    .orderBy(asc(enrollment.rollNo), asc(student.name));
+    .orderBy(asc(rollNoShown), asc(student.name));
   return rows.map((r) => ({ ...r, hours: r.hours == null ? null : Number(r.hours) }));
 }
 
@@ -2182,7 +2184,7 @@ export type StudentPostingDTO = {
 export type StudentLogbookDTO = {
   studentId: number;
   studentName: string;
-  admissionNo: string;
+  studentNo: string;
   programmeId: number | null;
   postings: StudentPostingDTO[];
   currentPosting: StudentPostingDTO | null;
@@ -2196,7 +2198,7 @@ export type StudentLogbookDTO = {
 /** The student's postings, duty hours, log entries and progress against required counts. */
 export async function getStudentLogbook(studentId: number): Promise<StudentLogbookDTO | null> {
   const st = await db
-    .select({ studentId: student.studentId, name: student.name, admissionNo: student.admissionNo })
+    .select({ studentId: student.studentId, name: student.name, studentNo })
     .from(student)
     .where(eq(student.studentId, studentId))
     .limit(1);
@@ -2300,7 +2302,7 @@ export async function getStudentLogbook(studentId: number): Promise<StudentLogbo
   return {
     studentId: st[0].studentId,
     studentName: st[0].name,
-    admissionNo: st[0].admissionNo,
+    studentNo: st[0].studentNo,
     programmeId,
     postings,
     currentPosting: active.find((p) => p.phase === "ongoing") ?? null,
@@ -2432,7 +2434,7 @@ export async function withdrawLogEntry(params: {
 export type ReviewQueueItemDTO = LogEntryDTO & {
   studentId: number;
   studentName: string;
-  admissionNo: string;
+  studentNo: string;
   rotationId: number | null;
   supervisorStaffId: number | null;
 };
@@ -2468,7 +2470,7 @@ export async function listReviewQueue(params: {
       createdAt: procedureLog.createdAt,
       studentId: student.studentId,
       studentName: student.name,
-      admissionNo: student.admissionNo,
+      studentNo,
       rotationId: clinicalPosting.rotationId,
       supervisorStaffId: supervisorExpr,
     })
@@ -2619,6 +2621,7 @@ export async function listStudentsWithPostings(filters?: { batchId?: number | nu
       studentId: student.studentId,
       name: student.name,
       admissionNo: student.admissionNo,
+      studentNo,
       batchName: batch.name,
     })
     .from(clinicalPosting)

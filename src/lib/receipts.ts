@@ -44,6 +44,7 @@ import {
   type VoidKind,
 } from "@/lib/receipt-rules";
 import { paymentModeLabel } from "@/lib/refund-rules";
+import { rollNoShown } from "@/lib/roll-no";
 import { listPrincipalUserIds } from "@/lib/staff-leave";
 import { sendUpdate } from "@/lib/user-updates";
 
@@ -63,7 +64,7 @@ function conditions(f: ReceiptFilter): SQL | undefined {
   const like = `%${f.q.replace(/[\\%_]/g, "\\$&")}%`;
   return and(
     f.q
-      ? or(...[student.name, student.admissionNo, enrollment.rollNo, receipt.receiptNo, payment.transactionRef].map((c) => sql`${c} LIKE ${like}`))
+      ? or(...[student.name, student.admissionNo, rollNoShown, receipt.receiptNo, payment.transactionRef].map((c) => sql`${c} LIKE ${like}`))
       : undefined,
     f.from ? gte(payment.paidOn, `${f.from} 00:00:00`) : undefined,
     f.to ? lt(payment.paidOn, `${addDaysIsoUtc(f.to, 1)} 00:00:00`) : undefined,
@@ -116,7 +117,7 @@ export async function listReceipts(f: ReceiptFilter, page?: { size: number; skip
       enrollmentId: enrollment.enrollmentId,
       name: student.name,
       admissionNo: student.admissionNo,
-      rollNo: enrollment.rollNo,
+      rollNo: rollNoShown,
       programmeName: programme.name,
       yearNo: enrollment.yearNo,
       amount: payment.amount,

@@ -300,7 +300,7 @@ export default async function StudentDetailPage({
       <SkyHero
         back={{ href: "/students/directory" }}
         badge="Students"
-        badgeText={profile.admissionNo}
+        badgeText={cur?.rollNo ?? profile.admissionNo}
         title={profile.name}
         actions={
           <>
@@ -364,7 +364,6 @@ export default async function StudentDetailPage({
                     />
                     <Text label="Phone" name="phone" value={profile.phone} />
                     <Text label="Email" name="email" type="email" value={profile.email} />
-                    <Text label="Registration no." name="councilEnrollmentNo" value={profile.councilEnrollmentNo} />
                     {apaar.ready ? (
                       <Text
                         label="APAAR ID (optional)"
@@ -471,11 +470,11 @@ export default async function StudentDetailPage({
               <Fact label="Email" value={profile.email} wide />
               <Fact label="Category" value={profile.category} />
               <Fact label="Religion" value={profile.religionLabel} />
+              <Fact label="Admission no." value={profile.admissionNo} />
               <Fact
                 label="Admitted on"
                 value={profile.admissionDate ? formatIndiaDate(profile.admissionDate) : null}
               />
-              <Fact label="Reg. No." value={profile.councilEnrollmentNo} />
               {apaar.ready ? <Fact label="APAAR ID" value={formatApaarId(apaar.apaarId)} /> : null}
               <div>
                 <dt>Portal login</dt>
@@ -855,7 +854,6 @@ export default async function StudentDetailPage({
                 canEdit={canEdit}
                 d={{
                   studentId,
-                  registrationNo: profile.councilEnrollmentNo ?? "",
                   registeredOn: docbook.registeredOn ?? "",
                   completedOn: docbook.completedOn ?? "",
                   monetaryHelp: docbook.monetaryHelp,

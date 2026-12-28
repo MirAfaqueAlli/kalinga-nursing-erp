@@ -63,6 +63,7 @@ import { assertCounterDayOpenTx } from "@/lib/day-close";
 import { CREDIT_TRANSFER_MODE, creditBalancePaise, paymentModeLabel } from "@/lib/refund-rules";
 import { rupees } from "@/lib/fees-overview-rules";
 import { isVoidKind, type VoidKind } from "@/lib/receipt-rules";
+import { rollNoShown } from "@/lib/roll-no";
 import { getSetting } from "@/lib/settings";
 
 // ---- Public Service Types ---------------------------------------------------
@@ -1848,7 +1849,7 @@ export async function getReceiptPrintData(
       discountAmount: invoice.discountAmount,
       fineAmount: invoice.fineAmount,
       enrollmentId: enrollment.enrollmentId,
-      rollNo: enrollment.rollNo,
+      rollNo: rollNoShown,
       yearNo: enrollment.yearNo,
       isHosteller: enrollment.isHosteller,
       ayLabel: academicYear.label,
@@ -2508,8 +2509,10 @@ export async function createInvoiceLine(
 }
 
 /**
- * Takes a disciplinary fine off the bill, also when it was paid: the money then pays
- * what is still open on this bill, the oldest first. Returns what is left over (paise).
+ * Takes a disciplinary fine or a library amount off the bill, also when it was paid: the
+ * money then pays what is still open on this bill, the oldest first. Returns what is left
+ * over (paise). `paidPaise` is known only for a charge with an instalment of its own; one
+ * that went into another instalment gives what is left over.
  */
 export async function takeFineOffTx(params: { lineId: number; reason: string; actorUserId: number }, tx: Tx): Promise<{ enrollmentId: number; paidPaise: number; overPaise: number }> {
   const [line] = await tx
@@ -2522,10 +2525,15 @@ export async function takeFineOffTx(params: { lineId: number; reason: string; ac
   await tx.execute(sql`SELECT invoice_id FROM invoice WHERE invoice_id = ${line.invoiceId} FOR UPDATE`);
   if (line.isActive !== 1) return { enrollmentId: line.enrollmentId, paidPaise: 0, overPaise: 0 };
 
+  const own = [...(await listChargesTx(line.invoiceId, tx))].find(([, c]) => c.lineId === line.lineId);
+  const tooMuch = async () => {
+    const bill = await syncInvoiceFinancialsTx(line.invoiceId, tx);
+    return Math.max(0, bill.totalPaidPaise - bill.netPayablePaise);
+  };
+  const before = own ? 0 : await tooMuch();
   await tx.update(invoiceLine).set({ isActive: 0 }).where(eq(invoiceLine.lineId, line.lineId));
   let paidPaise = 0;
   let overPaise = 0;
-  const own = [...(await listChargesTx(line.invoiceId, tx))].find(([, c]) => c.lineId === line.lineId);
   if (own) {
     await tx
       .update(invoiceLine)
@@ -2549,6 +2557,7 @@ export async function takeFineOffTx(params: { lineId: number; reason: string; ac
     await tx.update(feeInstallment).set({ paidAmount: rest, amount: rest }).where(eq(feeInstallment.installmentId, own[0]));
   }
   await rebalanceExistingEnrollmentScheduleTx(line.enrollmentId, tx);
+  if (!own) paidPaise = overPaise = Math.max(0, (await tooMuch()) - before);
   await recordAudit(
     { userId: params.actorUserId, action: "fees.invoice_line.remove", entityName: "invoice_line", entityId: line.lineId, oldValue: { description: line.description, amount: line.amount }, newValue: { reason: params.reason, wasPaid: paidPaise / 100 } },
     tx,
@@ -2634,7 +2643,7 @@ export async function getStudentFeeAccount(
       enrollmentId: enrollment.enrollmentId,
       studentId: student.studentId,
       admissionNo: student.admissionNo,
-      rollNo: enrollment.rollNo,
+      rollNo: rollNoShown,
       studentName: student.name,
       studentEmail: student.email,
       studentPhone: student.phone,

@@ -11,7 +11,6 @@ const person = (studentId: number, name: string, cells: OldStudent["cells"] = {}
   name,
   rollNo: `R-${studentId}`,
   admissionNo: `00${studentId}`,
-  regNo: null,
   cells,
 });
 const subjects: OldSubject[] = [
@@ -20,6 +19,7 @@ const subjects: OldSubject[] = [
 ];
 const students = [person(1, "Asha Rao", { [cellKey(10, 1)]: cell(35) }), person(2, "Bina Das")];
 const p = { subjects, students, year: "1st Year" };
+// As downloaded before the Roll No. was the one number.
 const HEAD = ["Admission no.", "Roll no.", "Name", "Anatomy: Theory (60 h)", "Anatomy: Practical (20 h)", "English: Theory (40 h)"];
 const read = (rows: string[][]) => readOldHoursSheet(rows, p);
 const problems = (rows: string[][]) => {
@@ -55,9 +55,9 @@ describe("old hours", () => {
 describe("the old hours sheet", () => {
   it("comes back as it was written, with nothing new", () => {
     const rows = readXlsx(writeXlsx(oldHoursSheet({ title: "Old hours", subjects, students })));
-    assert.equal(rows[2][4], "13/11/2026");
-    assert.deepEqual(rows[3], HEAD);
-    assert.equal(rows[4][0], "001");
+    assert.equal(rows[2][3], "13/11/2026");
+    assert.deepEqual(rows[3], ["Roll no.", ...HEAD.slice(2)]);
+    assert.equal(rows[4][0], "R-1");
     assert.deepEqual(read(rows), { ok: true, entries: [], problems: [], same: 1 });
   });
   it("reads only what differs; an empty box changes nothing, a 0 takes hours away", () => {
@@ -74,6 +74,11 @@ describe("the old hours sheet", () => {
     const zero = read([HEAD, ["001", "", "Asha Rao", "0"]]);
     assert.deepEqual(zero.ok && zero.entries, [{ studentId: 1, ccId: 10, componentId: 1, text: "0", was: 35 }]);
   });
+  it("finds the student by the roll no., or by the number shown for one without it", () => {
+    const x = readOldHoursSheet([["Roll no.", "Name", HEAD[5]], ["r-2", "Bina Das", "8"], ["009", "Chitra", "3"]], { ...p, students: [...students, { ...person(9, "Chitra"), rollNo: null }] });
+    assert.deepEqual(x.ok && [x.problems, x.entries.map((e) => [e.studentId, e.text])], [[], [[2, "8"], [9, "3"]]]);
+    assert.equal(read([["Roll no.", "Name", HEAD[5]], ["001", "Asha Rao", "8"]]).ok, false);
+  });
   it("finds columns in another order and with other hours in brackets", () => {
     const x = read([["Name", "english:  theory (50 h)", "Admission no."], ["Bina Das", "8", "002"]]);
     assert.deepEqual(x.ok && x.entries, [{ studentId: 2, ccId: 11, componentId: 1, text: "8", was: 0 }]);
@@ -85,7 +90,7 @@ describe("the old hours sheet", () => {
       "Row 3, Bina Das, Anatomy: “x” is not a number of hours.",
       "Row 4: Bina Das is there twice.",
       "Row 5: 9 (Zed) is not in 1st Year of this batch.",
-      "Row 6 has no admission no.",
+      "Row 6 has no roll no.",
     ]);
   });
   it("does not pass over hours in a column it doesn't know", () => {

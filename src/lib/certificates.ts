@@ -28,12 +28,14 @@ import {
   type CertificateFacts,
   enrollmentOn,
   fillCertificate,
+  oneNumber,
   personWords,
 } from "@/lib/certificate-rules";
 import { isPendingMigration } from "@/lib/db-errors";
 import { env } from "@/lib/env";
 import { formatIndiaDate, todayKolkataIso } from "@/lib/leave-rules";
 import { queueMessageIfActive } from "@/lib/messaging/outbox";
+import { rollNoShown } from "@/lib/roll-no";
 import { getSetting } from "@/lib/settings";
 
 /** A refusal to show to the user; nothing was changed. */
@@ -78,8 +80,7 @@ export async function generateNextCertificateSerial(
 const FALLBACK_BODY = [
   "This is to certify that {{student_name}}, {{parentage}}, {{is_was}} a student of {{programme_name}} ({{batch_years}}) at {{institution_name}}.",
   "",
-  "Admission No.: {{admission_no}}",
-  "Registration No.: {{registration_no}}",
+  "Roll No.: {{roll_no}}",
   "Purpose: {{purpose}}",
 ].join("\n");
 
@@ -91,7 +92,7 @@ async function wordingFor(certType: string, label: string): Promise<{ title: str
   const live = row?.isActive === 1 ? row : null;
   return {
     title: live?.subject?.trim() || seed?.subject || label,
-    body: live?.body?.trim() || seed?.body || FALLBACK_BODY,
+    body: oneNumber(live?.body?.trim() ?? "") || seed?.body || FALLBACK_BODY,
   };
 }
 
@@ -127,7 +128,7 @@ async function loadEnrollments(studentIds: number[]) {
     .select({
       studentId: enrollment.studentId,
       enrollmentId: enrollment.enrollmentId,
-      rollNo: enrollment.rollNo,
+      rollNo: rollNoShown,
       yearNo: enrollment.yearNo,
       status: enrollment.status,
       batchName: batch.name,
@@ -247,8 +248,6 @@ async function composeCertificate(
     admission_no: s.admissionNo,
     admission_date: date(s.admissionDate),
     roll_no: en?.rollNo ?? "",
-    registration_no: s.councilEnrollmentNo ?? "",
-    council_enrollment_no: s.councilEnrollmentNo ?? "",
     programme_name: en?.programmeName ?? "",
     batch_name: en?.batchName ?? "",
     batch_years: en ? `${en.startYear}-${en.endYear}` : "",

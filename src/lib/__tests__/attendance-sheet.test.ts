@@ -175,7 +175,7 @@ describe("sheetQuestion", () => {
 });
 
 describe("buildSheetPrefill", () => {
-  const sheetRoster = Array.from({ length: 60 }, (_, i) => ({ enrollmentId: 100 + i, regNo: `R${i}`, name: `N${i}` }));
+  const sheetRoster = Array.from({ length: 60 }, (_, i) => ({ enrollmentId: 100 + i, rollNo: `R${i}`, name: `N${i}` }));
   // 101 left the class, 103 is on leave, 999 joined after printing.
   const students = [...sheetRoster.map((r) => r.enrollmentId).filter((id) => id !== 101), 999].map((enrollmentId) => ({
     enrollmentId,
@@ -223,7 +223,7 @@ describe("buildSheetPrefill", () => {
 });
 
 describe("reading a photographed sheet", () => {
-  const rows = Array.from({ length: 45 }, (_, i) => ({ regNo: `B${String(i + 1).padStart(2, "0")}`, name: `Student Number ${i + 1}` }));
+  const rows = Array.from({ length: 45 }, (_, i) => ({ rollNo: `B${String(i + 1).padStart(2, "0")}`, name: `Student Number ${i + 1}` }));
   const crossed = [0, 3, 7, 25, 29, 44];
   const letterhead = {
     name: "Kalinga Nursing College",

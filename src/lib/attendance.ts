@@ -64,6 +64,7 @@ import {
   type WeakSubject,
 } from "@/lib/low-attendance-rules";
 import { getMaster, type MasterValueDTO } from "@/lib/masters";
+import { rollNoShown } from "@/lib/roll-no";
 import { getSetting } from "@/lib/settings";
 import { getStudentEnrollmentForUser } from "@/lib/student-leave";
 
@@ -1281,7 +1282,7 @@ export async function getRegisterStudents(
             studentId: student.studentId,
             admissionNo: student.admissionNo,
             name: student.name,
-            rollNo: enrollment.rollNo,
+            rollNo: rollNoShown,
           })
           .from(attendanceRecord)
           .innerJoin(enrollment, eq(attendanceRecord.enrollmentId, enrollment.enrollmentId))
@@ -1573,7 +1574,7 @@ export async function getShortageList(filters?: {
       enrollmentId: enrollment.enrollmentId,
       studentId: student.studentId,
       admissionNo: student.admissionNo,
-      rollNo: enrollment.rollNo,
+      rollNo: rollNoShown,
       studentName: student.name,
       studentEmail: student.email,
       userId: userAccount.userId,
@@ -1592,7 +1593,7 @@ export async function getShortageList(filters?: {
     .leftJoin(section, eq(enrollment.sectionId, section.sectionId))
     .leftJoin(userAccount, eq(student.userId, userAccount.userId))
     .where(and(...enrWhere))
-    .orderBy(asc(batch.name), asc(enrollment.rollNo), asc(student.name));
+    .orderBy(asc(batch.name), asc(rollNoShown), asc(student.name));
 
   if (enrRows.length === 0) {
     return { config, students: [] };

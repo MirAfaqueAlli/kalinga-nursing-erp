@@ -35,6 +35,7 @@ import { loadClassStops } from "@/lib/duty-days";
 import { HOSPITAL_DUTY_DAY } from "@/lib/duty-days-rules";
 import { todayKolkataIso } from "@/lib/leave-rules";
 import { getReportScope } from "@/lib/low-attendance";
+import { rollNoShown } from "@/lib/roll-no";
 import { readMonth, shiftMonth } from "@/lib/staff-attendance-rules";
 
 export type RegisterQuery = { batchId?: string | null; month?: string | null; offeringId?: string | null };
@@ -125,11 +126,10 @@ async function loadRegisterMonth(p: Ask) {
         enrollmentId: enrollment.enrollmentId,
         studentId: enrollment.studentId,
         status: enrollment.status,
-        rollNo: enrollment.rollNo,
+        rollNo: rollNoShown,
         yearNo: enrollment.yearNo,
         name: student.name,
         admissionNo: student.admissionNo,
-        regNo: student.councilEnrollmentNo,
       })
       .from(enrollment)
       .innerJoin(student, eq(enrollment.studentId, student.studentId))
@@ -203,7 +203,6 @@ async function loadRegisterMonth(p: Ask) {
       const n = (...marks: string[]) => all.filter((x) => marks.includes(x.mark)).length;
       return {
         ...person,
-        regNo: person.regNo?.trim() || null,
         cells: dates.map((d) => {
           const day = days.get(d);
           const cell = day && registerCell(day.entries.map((x) => x.mark));

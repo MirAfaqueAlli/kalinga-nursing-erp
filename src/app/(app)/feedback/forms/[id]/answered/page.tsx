@@ -96,7 +96,7 @@ export default async function FormAnsweredPage({ params, searchParams }: { param
                     <tr key={p.userId}>
                       <td>
                         <b>{p.name}</b>
-                        <span className={f.sub}>{p.admissionNo}</span>
+                        <span className={f.sub}>{p.studentNo}</span>
                       </td>
                       <td data-label="Batch">{p.batchName}</td>
                       <td data-label="Still to answer" className={sky.num}>

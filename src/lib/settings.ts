@@ -49,7 +49,7 @@ export async function listSettings(moduleFilter?: string) {
   }));
 }
 
-type SettingChange = {
+export type SettingChange = {
   key: string;
   value: unknown;
   description?: string | null;

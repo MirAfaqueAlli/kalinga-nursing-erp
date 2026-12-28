@@ -20,7 +20,6 @@ import {
   type LetterFrom,
   type StaffAction,
 } from "@/lib/grievances";
-import { admissionNoOf } from "@/lib/grievance-rules";
 import { isUploadFile } from "@/lib/storage";
 
 type State = { error: string } | null;
@@ -68,7 +67,7 @@ export async function enterLetterAction(_: State, f: FormData): Promise<State> {
   const kind = text(f, "from");
   const from: LetterFrom | null =
     kind === "student"
-      ? { kind, admissionNo: admissionNoOf(text(f, "student")) }
+      ? { kind, typed: text(f, "student") }
       : kind === "staff"
         ? { kind, staffId: idOf(f, "staff") }
         : kind === "other"

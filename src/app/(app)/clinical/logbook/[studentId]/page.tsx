@@ -30,7 +30,7 @@ export default async function StudentLogbookPage({ params }: { params: Promise<{
     <div className="mx-auto max-w-6xl space-y-6">
       <PageHeader
         title={`${book.studentName} — Clinical Log Book`}
-        description={`Admission no. ${book.admissionNo}`}
+        description={`Roll no. ${book.studentNo}`}
         backHref="/clinical/logbook"
       />
       {health ? <ClearanceSummary data={health} mode="staff" detailHref={`/clinical/health/${id}`} /> : null}

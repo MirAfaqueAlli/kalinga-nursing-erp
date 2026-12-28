@@ -10,6 +10,7 @@ import { institution, messageTemplate, reminderRule } from "@/db/schema";
 import { requirePermission } from "@/lib/auth";
 import { hasPermission } from "@/lib/auth/can";
 import { SEED_MESSAGE_TEMPLATES } from "@/lib/c1-defaults";
+import { oneNumber } from "@/lib/certificate-rules";
 import { getSetting } from "@/lib/settings";
 import {
   TEMPLATE_GROUPS,
@@ -73,7 +74,7 @@ export default async function TemplatesPage({
     Promise.all(EMAIL_GATES.map((g) => getSetting<boolean>(g.key, true))),
   ]);
 
-  const byCode = new Map(rows.map((r) => [r.code, r]));
+  const byCode = new Map(rows.map((r) => [r.code, r.code.startsWith("cert_template_") ? { ...r, body: oneNumber(r.body) } : r]));
   const defaults = new Map(SEED_MESSAGE_TEMPLATES.map((t) => [t.code, t]));
   const known = new Set(TEMPLATES.map((t) => t.code));
   const offGates = EMAIL_GATES.filter((_, i) => gateValues[i] === false);

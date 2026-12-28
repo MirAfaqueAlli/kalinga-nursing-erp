@@ -412,8 +412,10 @@ export const book = mysqlTable("book", {
 	author: varchar({ length: 255 }),
 	publisher: varchar({ length: 255 }),
 	edition: varchar({ length: 50 }),
+	volume: varchar({ length: 30 }),
 	callNo: varchar("call_no", { length: 50 }),
 	publicationYear: smallint("publication_year", { unsigned: true }),
+	pages: varchar({ length: 30 }),
 	isActive: tinyint("is_active").default(1).notNull(),
 	createdAt: datetime("created_at", { mode: 'string'}).default(sql`(CURRENT_TIMESTAMP)`).notNull(),
 	updatedAt: datetime("updated_at", { mode: 'string'}).default(sql`(CURRENT_TIMESTAMP)`).notNull(),
@@ -430,6 +432,7 @@ export const book = mysqlTable("book", {
 
 export const bookCategory = mysqlTable("book_category", {
 	categoryId: int("category_id", { unsigned: true }).autoincrement().notNull(),
+	classNo: varchar("class_no", { length: 20 }),
 	name: varchar({ length: 150 }).notNull(),
 	isActive: tinyint("is_active").default(1).notNull(),
 	createdAt: datetime("created_at", { mode: 'string'}).default(sql`(CURRENT_TIMESTAMP)`).notNull(),
@@ -440,6 +443,7 @@ export const bookCategory = mysqlTable("book_category", {
 	index("idx_book_category_active").on(table.isActive),
 	primaryKey({ columns: [table.categoryId], name: "book_category_category_id"}),
 	unique("uk_book_category_name").on(table.name),
+	unique("uk_book_category_class_no").on(table.classNo),
 ]);
 
 export const bookCopy = mysqlTable("book_copy", {
@@ -452,6 +456,11 @@ export const bookCopy = mysqlTable("book_copy", {
 	isReference: tinyint("is_reference").default(0).notNull(),
 	// you can use { mode: 'date' }, if you want to have Date as type for this column
 	acquiredOn: date("acquired_on", { mode: 'string' }),
+	source: varchar({ length: 100 }),
+	billNo: varchar("bill_no", { length: 100 }),
+	billDate: date("bill_date", { mode: 'string' }),
+	withdrawalNo: varchar("withdrawal_no", { length: 50 }),
+	withdrawnOn: date("withdrawn_on", { mode: 'string' }),
 	remarks: varchar({ length: 255 }),
 	createdAt: datetime("created_at", { mode: 'string'}).default(sql`(CURRENT_TIMESTAMP)`).notNull(),
 	updatedAt: datetime("updated_at", { mode: 'string'}).default(sql`(CURRENT_TIMESTAMP)`).notNull(),
@@ -1937,7 +1946,7 @@ export const stockVerification = mysqlTable("stock_verification", {
 	title: varchar({ length: 150 }).notNull(),
 	scopeCategoryId: int("scope_category_id", { unsigned: true }).references(() => bookCategory.categoryId),
 	scopeRack: varchar("scope_rack", { length: 100 }),
-	status: mysqlEnum(["open", "closed"]).default("open").notNull(),
+	status: mysqlEnum(["open", "closed", "stopped"]).default("open").notNull(),
 	startedBy: int("started_by", { unsigned: true }).references(() => userAccount.userId),
 	startedAt: datetime("started_at", { mode: 'string'}).default(sql`(CURRENT_TIMESTAMP)`).notNull(),
 	closedBy: int("closed_by", { unsigned: true }).references(() => userAccount.userId),
@@ -1965,6 +1974,35 @@ export const stockVerificationScan = mysqlTable("stock_verification_scan", {
 	index("idx_stock_verification_scan_copy").on(table.copyId),
 	primaryKey({ columns: [table.scanId], name: "stock_verification_scan_scan_id"}),
 	unique("uk_stock_verification_scan").on(table.verificationId, table.accessionNo),
+]);
+
+export const stockCheckClass = mysqlTable("stock_check_class", {
+	verificationId: int("verification_id", { unsigned: true }).notNull().references(() => stockVerification.verificationId),
+	categoryId: int("category_id", { unsigned: true }).notNull().references(() => bookCategory.categoryId),
+	doneBy: int("done_by", { unsigned: true }).references(() => userAccount.userId),
+	doneAt: datetime("done_at", { mode: 'string'}),
+},
+(table) => [
+	index("idx_stock_check_class_category").on(table.categoryId),
+	primaryKey({ columns: [table.verificationId, table.categoryId], name: "stock_check_class_verification_id_category_id"}),
+]);
+
+export const stockCheckItem = mysqlTable("stock_check_item", {
+	itemId: int("item_id", { unsigned: true }).autoincrement().notNull(),
+	verificationId: int("verification_id", { unsigned: true }).notNull().references(() => stockVerification.verificationId),
+	categoryId: int("category_id", { unsigned: true }).references(() => bookCategory.categoryId),
+	copyId: int("copy_id", { unsigned: true }).references(() => bookCopy.copyId),
+	accessionNo: varchar("accession_no", { length: 100 }).notNull(),
+	title: varchar({ length: 255 }),
+	state: mysqlEnum(["found", "out", "missing", "here_out", "here_lost", "unknown"]).notNull(),
+	person: varchar({ length: 255 }),
+	markedLost: tinyint("marked_lost").default(0).notNull(),
+	missingTimes: smallint("missing_times", { unsigned: true }).default(0).notNull(),
+},
+(table) => [
+	index("idx_stock_check_item_check").on(table.verificationId, table.state),
+	index("idx_stock_check_item_copy").on(table.copyId, table.verificationId),
+	primaryKey({ columns: [table.itemId], name: "stock_check_item_item_id"}),
 ]);
 
 export const mark = mysqlTable("mark", {

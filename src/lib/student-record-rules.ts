@@ -37,10 +37,6 @@ export function recordDateError(value: string, p: { admittedOn: string | null; t
   return p.admittedOn && value < p.admittedOn ? `Before the admission, ${formatIndiaDate(p.admittedOn)}` : null;
 }
 
-export function registrationNoError(text: string): string | null {
-  return text.trim().length > 100 ? "Longer than 100 characters" : null;
-}
-
 /** Days from the first to the last, both counted. */
 export function daysFromTo(from: string, to: string): number {
   return Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000) + 1;

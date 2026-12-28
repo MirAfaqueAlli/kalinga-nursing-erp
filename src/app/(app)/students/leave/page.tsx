@@ -26,6 +26,7 @@ import { requirePermission } from "@/lib/auth";
 import { hasAnyPermission, hasPermission } from "@/lib/auth/can";
 import { STUDENT_PAGES } from "@/lib/student-access-rules";
 import { formatIndiaDate } from "@/lib/leave-rules";
+import { studentNo } from "@/lib/roll-no";
 import { getStudentPrincipalThreshold, listStudentEntitlementsForYear } from "@/lib/student-leave";
 import {
   canCancelLeaveRequest,
@@ -125,7 +126,7 @@ export default async function StudentLeaveQueuePage({
           .select({
             enrollmentId: enrollment.enrollmentId,
             studentName: student.name,
-            admissionNo: student.admissionNo,
+            studentNo,
             yearNo: enrollment.yearNo,
             programmeName: programme.name,
             coordinatorStaffId: batch.coordinatorStaffId,
@@ -260,7 +261,7 @@ export default async function StudentLeaveQueuePage({
                         <optgroup key={label} label={label}>
                           {list.map((s) => (
                             <option key={s.enrollmentId} value={s.enrollmentId}>
-                              {s.studentName} ({s.admissionNo})
+                              {s.studentName} ({s.studentNo})
                             </option>
                           ))}
                         </optgroup>

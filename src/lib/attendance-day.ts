@@ -57,6 +57,7 @@ import { loadClassStops } from "@/lib/duty-days";
 import { whyStopped } from "@/lib/duty-days-rules";
 import { formatIndiaDate } from "@/lib/leave-rules";
 import { getMaster, getMasterValue } from "@/lib/masters";
+import { rollNoShown } from "@/lib/roll-no";
 import { getSetting } from "@/lib/settings";
 import {
   ATTENDANCE_TAKE_ANY,
@@ -218,13 +219,13 @@ export async function loadAttendanceDay(date: string, now = nowIndia()) {
             statusId: attendanceRecord.statusId,
             remark: attendanceRecord.remark,
             name: student.name,
-            rollNo: enrollment.rollNo,
+            rollNo: rollNoShown,
           })
           .from(attendanceRecord)
           .innerJoin(enrollment, eq(attendanceRecord.enrollmentId, enrollment.enrollmentId))
           .innerJoin(student, eq(enrollment.studentId, student.studentId))
           .where(inArray(attendanceRecord.sessionId, sessions.map((s) => s.sessionId)))
-          .orderBy(asc(enrollment.rollNo), asc(student.name))
+          .orderBy(asc(rollNoShown), asc(student.name))
       : [];
   type Counts = Pick<DayClass, "present" | "total" | "atHospital" | "there" | "away">;
   const none = (): Counts => ({ present: 0, total: 0, atHospital: 0, there: [], away: [] });
@@ -443,7 +444,7 @@ export async function listLongAbsent(today: string, least: number, batchIds: rea
         enrollmentId: enrollment.enrollmentId,
         batchId: enrollment.batchId,
         batchName: batch.name,
-        rollNo: enrollment.rollNo,
+        rollNo: rollNoShown,
         name: student.name,
         date: attendanceSession.sessionDate,
         status: attendanceRecord.status,
@@ -669,7 +670,7 @@ export async function loadStudentPlace(enrollmentId: number) {
       studentId: student.studentId,
       name: student.name,
       admissionNo: student.admissionNo,
-      rollNo: enrollment.rollNo,
+      rollNo: rollNoShown,
       status: enrollment.status,
       batchId: enrollment.batchId,
       batchName: batch.name,

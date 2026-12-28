@@ -73,7 +73,7 @@ export async function ReportStudent({ user, main = true }: { user: SessionUser; 
 
 type LetterCase = Pick<
   CaseListRow,
-  "caseNo" | "status" | "studentName" | "admissionNo" | "batchName" | "title" | "happenedOn" | "askedOn" | "answerBy" | "punishment" | "decidedOn" | "fine" | "suspensionFrom" | "suspensionTo" | "banFrom" | "banTo" | "removalOn"
+  "caseNo" | "status" | "studentName" | "studentNo" | "batchName" | "title" | "happenedOn" | "askedOn" | "answerBy" | "punishment" | "decidedOn" | "fine" | "suspensionFrom" | "suspensionTo" | "banFrom" | "banTo" | "removalOn"
 > & { askedText: string | null; decisionText: string | null };
 
 /** Which letter a case has now: the one that asks, or the decision. */
@@ -86,7 +86,7 @@ export function CaseLetter({ x, institution }: { x: LetterCase; institution: Let
   const date = kind === "ask" ? x.askedOn : x.decidedOn;
   const facts = [
     ...(date ? [{ label: "Date", value: formatIndiaDate(date) }] : []),
-    { label: "Student", value: `${x.studentName} (${x.admissionNo})` },
+    { label: "Student", value: `${x.studentName} (${x.studentNo})` },
     { label: "Batch", value: x.batchName },
     { label: "About", value: x.title },
     ...(x.happenedOn ? [{ label: "Happened on", value: formatIndiaDate(x.happenedOn) }] : []),

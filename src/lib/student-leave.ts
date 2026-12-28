@@ -21,6 +21,7 @@ import {
   type LeaveEntitlementRuleDTO,
   type StudentLeaveLedgerTypeRow,
 } from "@/lib/leave-rules";
+import { rollNoShown } from "@/lib/roll-no";
 import { getSetting } from "@/lib/settings";
 
 export type StudentEntitlementRuleDTO = LeaveEntitlementRuleDTO & {
@@ -577,7 +578,7 @@ export async function getLeaveLedger(
       programmeName: programme.name,
       batchId: batch.batchId,
       batchName: batch.name,
-      rollNo: enrollment.rollNo,
+      rollNo: rollNoShown,
     })
     .from(enrollment)
     .innerJoin(batch, eq(enrollment.batchId, batch.batchId))
@@ -718,7 +719,7 @@ export async function getStudentEnrollmentForUser(userId: number) {
       programmeId: programme.programmeId,
       programmeName: programme.name,
       yearNo: enrollment.yearNo,
-      rollNo: enrollment.rollNo,
+      rollNo: rollNoShown,
       status: enrollment.status,
     })
     .from(student)

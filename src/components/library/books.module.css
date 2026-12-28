@@ -1,0 +1,325 @@
+/* Library, Books: list, one book, forms, classes and the accession register. Sky tokens from SkyPage. */
+dialog.wide {
+  width: min(760px, calc(100vw - 24px));
+  max-width: none;
+}
+.fields {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+.two {
+  grid-column: span 2;
+}
+.all {
+  grid-column: 1 / -1;
+}
+.fields .check {
+  align-self: end;
+  min-height: 48px;
+}
+.stack {
+  display: grid;
+  gap: 18px;
+}
+.range {
+  margin: 6px 0 0 !important;
+  color: var(--sky700) !important;
+  font-size: 12.5px !important;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+.footer > :first-child:not(:is(a, button)) {
+  flex: 1 1 320px;
+  margin: 0;
+}
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Choosing subjects */
+.picked {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.picked button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--sky100);
+  color: var(--sky800);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.choices {
+  display: grid;
+  max-height: 240px;
+  margin-top: 10px;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.choices label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  color: var(--body);
+  font-size: 14px;
+  cursor: pointer;
+}
+.choices label + label {
+  border-top: 1px solid #edf2f7;
+}
+.choices label:hover {
+  background: var(--sky50);
+}
+.choices input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--sky700);
+}
+.choices b {
+  min-width: 74px;
+  color: var(--ink);
+  font-weight: 700;
+}
+.choices p {
+  margin: 0;
+  padding: 14px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+/* Lists */
+.book {
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: none;
+}
+.book:hover {
+  color: var(--sky700);
+}
+.sub {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.no {
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.right {
+  text-align: right;
+}
+.card {
+  margin-top: 16px;
+  overflow: hidden;
+}
+/* The table's own round corners are for a table without a heading above it. */
+.card table :is(th:first-child, th:last-child) {
+  border-radius: 0;
+}
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 24px;
+}
+.head h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+.off td {
+  opacity: 0.6;
+}
+
+/* Facts of one book */
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 18px 24px;
+  margin: 0;
+}
+.facts dt {
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.facts dd {
+  margin: 3px 0 0;
+  color: var(--ink);
+  font-size: 14.5px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.facts .subjects {
+  grid-column: 1 / -1;
+}
+.subjects dd {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Upload */
+.note {
+  margin: 0;
+  padding: 0 24px 18px;
+  color: var(--muted);
+  font-size: 13.5px;
+}
+.problems {
+  max-height: 340px;
+  margin: 0;
+  padding: 0 24px 20px;
+  overflow-y: auto;
+  list-style: none;
+  color: var(--ink);
+  font-size: 14px;
+}
+.problems li {
+  display: grid;
+  grid-template-columns: 76px 1fr;
+  gap: 12px;
+  padding: 8px 0;
+  border-top: 1px solid #edf2f7;
+}
+.problems b {
+  color: var(--red);
+}
+.save {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 16px 24px;
+  border-top: 1px solid var(--line);
+}
+
+/* The register: the same columns as the paper one, on the screen and across a page. */
+.scroll {
+  overflow-x: auto;
+}
+.register {
+  width: 100%;
+  border-collapse: collapse;
+  color: var(--ink);
+  font-size: 13px;
+}
+.register :is(th, td) {
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+.register th {
+  background: var(--paper);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+.register td:is(:nth-child(4), :nth-child(6)) {
+  min-width: 150px;
+}
+.caption {
+  display: none;
+}
+.numbers {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.numbers select {
+  width: auto;
+  min-width: 180px;
+}
+.numbers input {
+  width: 130px;
+}
+
+@media (max-width: 760px) {
+  .fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .right {
+    text-align: left;
+  }
+  .head {
+    padding-inline: 18px;
+  }
+}
+@media print {
+  .noPrint {
+    display: none !important;
+  }
+  .card.sheet {
+    margin: 0;
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    animation: none;
+  }
+  .scroll {
+    overflow: visible;
+  }
+  .caption {
+    display: table-caption;
+    padding-bottom: 6px;
+    font-size: 10.5pt;
+    font-weight: 700;
+    text-align: center;
+  }
+  .register {
+    color: #000;
+    font-size: 7.4pt;
+    line-height: 1.25;
+  }
+  .register :is(th, td) {
+    min-width: 0 !important;
+    padding: 2px 3px;
+    border: 0.2mm solid #444;
+    overflow-wrap: break-word;
+  }
+  .register th {
+    background: none;
+    color: #000;
+    font-size: 7pt;
+  }
+  .register tr {
+    break-inside: avoid;
+  }
+  .register .no {
+    white-space: normal;
+  }
+}

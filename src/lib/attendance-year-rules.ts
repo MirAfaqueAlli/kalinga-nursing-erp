@@ -57,8 +57,6 @@ export function yearCell(
 export type YearStudent = {
   name: string;
   rollNo: string | null;
-  admissionNo: string;
-  regNo: string | null;
   cells: readonly YearCell[];
   overall: number | null;
   lowSubjects: number;
@@ -83,19 +81,17 @@ export function yearSheet(p: {
       ...about,
       [
         "Roll no.",
-        "Admission no.",
-        "Registration no.",
         "Student",
         ...p.columns.map((c) => `${c.title}, ${c.part} %`),
         "Overall %",
         `Subjects ${p.lowLabel.toLowerCase()}`,
       ],
-      ...p.students.map((x) => [x.rollNo, x.admissionNo, x.regNo, x.name, ...x.cells.map((c) => c.percentage), x.overall, x.lowSubjects]),
+      ...p.students.map((x) => [x.rollNo, x.name, ...x.cells.map((c) => c.percentage), x.overall, x.lowSubjects]),
     ],
     bold: [0, 1],
     wrap: [about.length],
-    widths: [12, 16, 18, 30, ...p.columns.map(() => 16), 11, 14],
-    freeze: { rows: about.length + 1, columns: 4 },
+    widths: [16, 30, ...p.columns.map(() => 16), 11, 14],
+    freeze: { rows: about.length + 1, columns: 2 },
   };
 }
 

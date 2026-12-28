@@ -67,6 +67,7 @@ import {
 } from "@/lib/feedback-rules";
 import { formatIndiaDate, todayKolkataIso } from "@/lib/leave-rules";
 import { utcNowSql } from "@/lib/notice-rules";
+import { studentNo } from "@/lib/roll-no";
 import { getSetting } from "@/lib/settings";
 import { sendUpdate } from "@/lib/user-updates";
 
@@ -386,7 +387,7 @@ export async function moveQuestion(p: { formId: number; questionId: number; up: 
 // ---- Who is asked --------------------------------------------------------------------
 
 export type Target = { key: string; type: TargetType; id: number; label: string; detail: string | null };
-type Person = { userId: number; batchName: string; name: string; admissionNo: string; targets: Target[] };
+type Person = { userId: number; batchName: string; name: string; studentNo: string; targets: Target[] };
 type FormScope = Pick<FormHeader, "formId" | "ayId" | "batchId" | "formType" | "title">;
 
 const inScope = (form: Pick<FormScope, "ayId" | "batchId">) =>
@@ -395,7 +396,7 @@ const inScope = (form: Pick<FormScope, "ayId" | "batchId">) =>
 /** The students of a form as the college is today, each with their teachers or subjects. */
 async function liveAsked(form: FormScope, onlyUserId?: number): Promise<Person[]> {
   const rows = await db
-    .select({ userId: student.userId, batchId: enrollment.batchId, batchName: batch.name, name: student.name, admissionNo: student.admissionNo })
+    .select({ userId: student.userId, batchId: enrollment.batchId, batchName: batch.name, name: student.name, studentNo })
     .from(enrollment)
     .innerJoin(student, eq(student.studentId, enrollment.studentId))
     .innerJoin(batch, eq(batch.batchId, enrollment.batchId))
@@ -488,16 +489,16 @@ async function loadAsked(form: FormHeader) {
   if (missing.length > 0) {
     // Somebody who has left since.
     const rows = await db
-      .select({ userId: student.userId, name: student.name, admissionNo: student.admissionNo, batchName: batch.name })
+      .select({ userId: student.userId, name: student.name, studentNo, batchName: batch.name })
       .from(student)
       .leftJoin(enrollment, and(eq(enrollment.studentId, student.studentId), eq(enrollment.ayId, form.ayId)))
       .leftJoin(batch, eq(batch.batchId, enrollment.batchId))
       .where(inArray(student.userId, missing));
     for (const r of rows) known.set(r.userId!, { ...r, userId: r.userId!, batchName: r.batchName ?? "Other" });
   }
-  const people: Array<AskedPerson & { name: string; admissionNo: string }> = [...asked].map(([userId, keys]) => {
+  const people: Array<AskedPerson & { name: string; studentNo: string }> = [...asked].map(([userId, keys]) => {
     const p = known.get(userId);
-    return { userId, batchName: p?.batchName ?? "Other", name: p?.name ?? "", admissionNo: p?.admissionNo ?? "", targets: [...keys] };
+    return { userId, batchName: p?.batchName ?? "Other", name: p?.name ?? "", studentNo: p?.studentNo ?? "", targets: [...keys] };
   });
   return { people, done, live };
 }
@@ -570,7 +571,7 @@ export async function getFormProgress(form: FormHeader) {
       ? []
       : people
           .filter((p) => left(p) > 0)
-          .map((p) => ({ userId: p.userId, name: p.name, admissionNo: p.admissionNo, batchName: p.batchName, left: left(p), asked: p.targets.length }))
+          .map((p) => ({ userId: p.userId, name: p.name, studentNo: p.studentNo, batchName: p.batchName, left: left(p), asked: p.targets.length }))
           .sort((a, b) => a.name.localeCompare(b.name)),
   };
 }

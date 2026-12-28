@@ -140,8 +140,7 @@ export default async function DutyAttendancePage({
                       <input type="hidden" name="postingId" value={r.postingId} />
                       <div className="font-medium text-slate-900">{r.name}</div>
                       <div className="text-xs text-slate-500">
-                        {r.rollNo ? `Roll ${r.rollNo} · ` : ""}
-                        {r.admissionNo}
+                        {r.rollNo ?? r.admissionNo}
                         {r.status ? "" : " · not yet saved"}
                       </div>
                     </td>

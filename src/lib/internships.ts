@@ -50,6 +50,7 @@ import { todayKolkataIso } from "@/lib/leave-rules";
 import { likePattern } from "@/lib/library-rules";
 import { getMaster } from "@/lib/masters";
 import { utcNowSql } from "@/lib/notice-rules";
+import { rollNoShown } from "@/lib/roll-no";
 import { getSetting } from "@/lib/settings";
 
 /** A rule broken by an internship write; the message is safe to show. */
@@ -136,7 +137,7 @@ export async function listCandidates(ccId: number): Promise<Candidate[]> {
       enrollmentId: enrollment.enrollmentId,
       name: student.name,
       admissionNo: student.admissionNo,
-      rollNo: enrollment.rollNo,
+      rollNo: rollNoShown,
       batchName: batch.name,
     })
     .from(enrollment)
@@ -290,7 +291,7 @@ const selectRow = {
   courseTitle: course.title,
   studentName: student.name,
   admissionNo: student.admissionNo,
-  rollNo: enrollment.rollNo,
+  rollNo: rollNoShown,
   batchName: batch.name,
   ownerUserId: student.userId,
   startDate: internship.startDate,
@@ -363,7 +364,7 @@ export async function listInternships(params: { status?: string | null; ccId?: n
           ? or(
               sql`${student.name} LIKE ${pat} ESCAPE '!'`,
               sql`${student.admissionNo} LIKE ${pat} ESCAPE '!'`,
-              sql`${enrollment.rollNo} LIKE ${pat} ESCAPE '!'`,
+              sql`${rollNoShown} LIKE ${pat} ESCAPE '!'`,
             )
           : undefined,
       ),

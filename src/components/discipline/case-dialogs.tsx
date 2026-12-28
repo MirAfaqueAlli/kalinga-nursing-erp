@@ -72,7 +72,7 @@ export function ReportButton({
             <Field label="Student">
               {(id) => (
                 <>
-                  <input id={id} name="student" list={listId} required autoComplete="off" placeholder="Type a name or admission no." className={s.input} />
+                  <input id={id} name="student" list={listId} required autoComplete="off" placeholder="Type a name or roll no." className={s.input} />
                   <datalist id={listId}>
                     {students.map((x) => (
                       <option key={x} value={x} />

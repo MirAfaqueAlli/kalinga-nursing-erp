@@ -81,11 +81,11 @@ export function marksSheet(p: About & { paper: Paper; categories?: readonly Cate
     rows: [
       ...top(p, `${p.paper.courseTitle} (${p.paper.courseCode})`),
       [`Full marks ${p.paper.maxMarks}, pass marks ${passMarksText(p.paper, p.categories ?? [])}. AB for absent.`],
-      ["Roll no.", "Admission no.", "Student", "Marks", "Note"],
-      ...p.rows.map((r) => [r.rollNo, r.admissionNo, r.name, markCell(r), r.remarks]),
+      ["Roll no.", "Student", "Marks", "Note"],
+      ...p.rows.map((r) => [r.rollNo, r.name, markCell(r), r.remarks]),
     ],
     bold: [0, 1, 3],
-    widths: [14, 18, 34, 10, 34],
+    widths: [16, 34, 10, 34],
     freeze: { rows: 4, columns: 0 },
   };
 }
@@ -125,12 +125,11 @@ export function resultsSheet(p: About & { papers: ReadonlyArray<Paper & { schedu
     name: "Results",
     rows: [
       ...top(p, "Results"),
-      ["Roll no.", "Admission no.", "Student", ...(rolls ? ["Exam roll no."] : []), ...p.papers.map((x) => `${x.courseTitle}${p.several ? `, ${x.componentLabel}` : ""} (${x.maxMarks})`), "Total", "Out of", "%", "Grade", "Result"],
+      ["Roll no.", "Student", ...(rolls ? ["Exam roll no."] : []), ...p.papers.map((x) => `${x.courseTitle}${p.several ? `, ${x.componentLabel}` : ""} (${x.maxMarks})`), "Total", "Out of", "%", "Grade", "Result"],
       ...p.rows.map((r) => {
         const done = r.status !== "not_permitted" && r.pendingPapers === 0;
         return [
           r.rollNo,
-          r.admissionNo,
           r.name,
           ...(rolls ? [r.examRoll] : []),
           ...p.papers.map((x) => markCell(r.marks[x.scheduleId])),
@@ -144,7 +143,7 @@ export function resultsSheet(p: About & { papers: ReadonlyArray<Paper & { schedu
     ],
     bold: [0, 1],
     wrap: [2],
-    widths: [14, 18, 30, ...(rolls ? [16] : []), ...p.papers.map(() => 15), 9, 9, 9, 8, 20],
-    freeze: { rows: 3, columns: 3 },
+    widths: [16, 30, ...(rolls ? [16] : []), ...p.papers.map(() => 15), 9, 9, 9, 8, 20],
+    freeze: { rows: 3, columns: 2 },
   };
 }

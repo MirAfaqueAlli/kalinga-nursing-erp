@@ -36,7 +36,7 @@ export default async function StudentClearancePage({
       <div>
         <PageHeader
           title={s.name}
-          description={`Health & vaccination clearance · ${s.admissionNo}${s.programmeName ? ` · ${s.programmeName}` : ""}${s.batchName ? ` · ${s.batchName}` : ""}`}
+          description={`Health & vaccination clearance · ${s.studentNo}${s.programmeName ? ` · ${s.programmeName}` : ""}${s.batchName ? ` · ${s.batchName}` : ""}`}
           backHref="/clinical/health"
         />
         <ErrorBanner message={sp.error} />

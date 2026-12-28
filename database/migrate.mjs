@@ -22,7 +22,7 @@ import { createWriteStream, existsSync, mkdirSync, readdirSync, readFileSync, re
 import { homedir } from "node:os";
 import path from "node:path";
 import { createInterface } from "node:readline";
-import { Transform } from "node:stream";
+import { Transform, Writable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { setTimeout as sleep } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
@@ -82,12 +82,17 @@ async function connect(who, options = {}) {
 }
 
 async function askPassword(question) {
-  const rl = createInterface({ input: process.stdin, output: process.stdout, terminal: true });
-  process.stdout.write(question);
-  rl._writeToOutput = () => {};
-  const answer = await new Promise((done) => rl.question("", done));
+  // Readline redraws its line, which would wipe the question off the screen: it writes to nowhere.
+  const nowhere = new Writable({ write: (_chunk, _enc, next) => next() });
+  const rl = createInterface({ input: process.stdin, output: nowhere, terminal: true });
+  process.stdout.write(`${question}(it stays hidden while you type, then press Enter) `);
+  const answer = await new Promise((done) => {
+    rl.on("close", () => done(null));
+    rl.question("", done);
+  });
   rl.close();
   process.stdout.write("\n");
+  if (answer === null) throw new Stop("Stopped, nothing was changed.");
   return answer;
 }
 

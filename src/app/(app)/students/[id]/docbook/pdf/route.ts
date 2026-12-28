@@ -66,7 +66,7 @@ export async function GET(
   const s = ctx.student;
   const cur = s.currentEnrollment;
   push("PART 1: BIODATA, ADDRESS & GUARDIANS", { bold: true, size: 11 });
-  push(`Name: ${s.name}   |   Admission No: ${s.admissionNo}   |   Roll No: ${cur?.rollNo ?? "-"}`);
+  push(`Name: ${s.name}   |   Roll No: ${cur?.rollNo ?? "-"}   |   Admission No: ${s.admissionNo}`);
   push(
     `Father: ${s.fatherName ?? "-"}   |   Mother: ${s.motherName ?? "-"}   |   DOB: ${formatIndiaDate(s.dob)}`,
   );
@@ -250,7 +250,7 @@ export async function GET(
     status: 200,
     headers: {
       "Content-Type": "application/pdf",
-      "Content-Disposition": `inline; filename="docbook-${s.admissionNo}.pdf"`,
+      "Content-Disposition": `inline; filename="docbook-${(cur?.rollNo ?? s.admissionNo).replace(/[^A-Za-z0-9._-]+/g, "-")}.pdf"`,
     },
   });
 }

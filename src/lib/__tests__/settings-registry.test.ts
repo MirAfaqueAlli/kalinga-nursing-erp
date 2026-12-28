@@ -98,6 +98,10 @@ describe("parseSettingInput", () => {
         staff: { maxBooks: 5, loanDays: 30, maxRenewals: 0 },
       },
     });
+    const noDays = parseSettingInput(d, form({ ...good, "student.loanDays": "" }));
+    assert.ok(noDays.ok);
+    assert.equal((noDays.value as { student: { loanDays: number | null } }).student.loanDays, null);
+    for (const x of ["0", "2.5", "a", "400"]) assert.equal(parseSettingInput(d, form({ ...good, "student.loanDays": x })).ok, false, x);
     assert.equal(parseSettingInput(d, form({ ...good, "staff.maxBooks": "0" })).ok, false);
   });
 

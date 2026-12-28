@@ -247,8 +247,7 @@ export default async function RotationDetailPage({
                     <td className="px-4 py-3">
                       <div className="font-medium text-slate-900">{r.name}</div>
                       <div className="text-xs text-slate-500">
-                        {r.rollNo ? `Roll ${r.rollNo} · ` : ""}
-                        {r.admissionNo}
+                        {r.rollNo ?? r.admissionNo}
                         {r.status !== "active" && r.status !== "completed" ? ` · ${r.status}` : ""}
                       </div>
                       {r.healthIssues.length ? (
@@ -345,7 +344,7 @@ export default async function RotationDetailPage({
                           {c.name}
                           <span className="text-xs text-slate-500">
                             {" "}
-                            {c.rollNo ? `· Roll ${c.rollNo}` : ""} · {c.admissionNo}
+                            · {c.rollNo ?? c.admissionNo}
                           </span>
                           {c.clash ? <span className="block text-xs">{c.clash}</span> : null}
                           {c.health && !c.health.cleared ? (

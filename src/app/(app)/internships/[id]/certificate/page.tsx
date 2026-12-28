@@ -27,7 +27,7 @@ export default async function InternshipCertificatePage({ params }: { params: Pr
         <p className="mt-1 text-sm text-slate-500">Internship Completion Certificate</p>
         <p className="mt-10 text-base">This is to certify that</p>
         <p className="mt-2 text-2xl font-semibold">{i.studentName}</p>
-        {i.admissionNo ? <p className="text-sm text-slate-500">Admission No. {i.admissionNo}</p> : null}
+        {i.rollNo ? <p className="text-sm text-slate-500">Roll No. {i.rollNo}</p> : null}
         <p className="mt-6 text-base">has satisfactorily completed the</p>
         <p className="mt-2 text-xl font-semibold">{i.courseTitle}</p>
         <p className="mt-2 text-sm text-slate-600">

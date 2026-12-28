@@ -32,7 +32,7 @@ export async function GET(request: Request) {
   const onlyMissed = q.get("show") === "missed";
   const search = (q.get("q") ?? "").trim().slice(0, 100);
   const students = chooseStudents(open.students, onlyMissed ? "missed" : "all").filter((x) =>
-    findsStudent(search, { name: x.name, numbers: [x.rollNo, x.admissionNo, x.regNo] }),
+    findsStudent(search, { name: x.name, numbers: [x.rollNo, x.admissionNo] }),
   );
   const { upTo, unmarked } = sheetNotes({ today: open.isRunning ? todayKolkataIso() : null, unmarked: open.notMarked?.classes ?? 0, students });
   const about = { college: inst?.name ?? "", title: `${open.programme}, ${open.batch.name}`, period: open.period };

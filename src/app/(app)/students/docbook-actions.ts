@@ -34,7 +34,6 @@ export async function saveBatchRecordsAction(input: { batchId: number; changes: 
 const long = (label: string) => z.string().trim().max(500, `${label}: use at most 500 characters.`);
 const detailsSchema = z.object({
   studentId: z.coerce.number().int().positive(),
-  registrationNo: z.string().trim().max(100, "Registration no.: use at most 100 characters."),
   registeredOn: z.string().max(10),
   completedOn: z.string().max(10),
   monetaryHelp: long("Monetary help"),

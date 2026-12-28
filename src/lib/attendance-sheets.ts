@@ -22,6 +22,7 @@ import {
   course,
   courseOffering,
   curriculumCourse,
+  enrollment,
   programme,
   section,
   student,
@@ -48,6 +49,7 @@ import type { SessionUser } from "@/lib/auth";
 import { titleYear } from "@/lib/batch-rules";
 import { env } from "@/lib/env";
 import { formatIndiaDate } from "@/lib/leave-rules";
+import { rollNoShown } from "@/lib/roll-no";
 import {
   ATTENDANCE_TAKE_ANY,
   canEditLockedAttendance,
@@ -69,13 +71,26 @@ function parseJson<T>(raw: unknown): T {
   return (typeof raw === "string" ? JSON.parse(raw) : raw) as T;
 }
 
-/** The students as printed; the first sheets carried the roll no. instead. */
+/** The students as printed. Sheets made before 28 Dec 2026 may lack the roll no.: they carried another number. */
 const parseRoster = (raw: unknown): SheetRosterEntry[] =>
-  parseJson<Array<Partial<SheetRosterEntry> & { enrollmentId: number; name: string; rollNo?: string }>>(raw).map((x) => ({
+  parseJson<Array<{ enrollmentId: number; name: string; rollNo?: string }>>(raw).map((x) => ({
     enrollmentId: x.enrollmentId,
     name: x.name,
-    regNo: x.regNo ?? x.rollNo ?? "",
+    rollNo: x.rollNo ?? "",
   }));
+
+/** The roster with the roll no. of today where the sheet has none. */
+async function withRollNos(roster: SheetRosterEntry[], q: Runner): Promise<SheetRosterEntry[]> {
+  const without = roster.filter((x) => x.rollNo === "").map((x) => x.enrollmentId);
+  if (without.length === 0) return roster;
+  const rows = await q
+    .select({ enrollmentId: enrollment.enrollmentId, rollNo: rollNoShown })
+    .from(enrollment)
+    .innerJoin(student, eq(enrollment.studentId, student.studentId))
+    .where(inArray(enrollment.enrollmentId, without));
+  const now = new Map(rows.map((x) => [x.enrollmentId, x.rollNo]));
+  return roster.map((x) => (x.rollNo === "" ? { ...x, rollNo: now.get(x.enrollmentId) ?? "" } : x));
+}
 
 /** Inside the transaction given, or in one of its own. */
 const inTx = <T>(q: Runner, fn: (tx: Tx) => Promise<T>): Promise<T> => (q === db ? withTransaction(fn) : fn(q as Tx));
@@ -131,19 +146,10 @@ export async function createSheetSet(
   if (students.length === 0) throw new SheetError("There are no students to print.");
   const pageCount = pageCountFor(students.length);
   if (pageCount > MAX_PAGES) throw new SheetError(`A sheet holds at most ${MAX_PAGES * STUDENTS_PER_PAGE} students.`);
-  const regNos = new Map(
-    (
-      await q
-        .select({ studentId: student.studentId, regNo: student.councilEnrollmentNo })
-        .from(student)
-        .where(inArray(student.studentId, students.map((x) => x.studentId)))
-    ).map((x) => [x.studentId, x.regNo?.trim()]),
-  );
   // The same order as on the marking page.
   const roster: SheetRosterEntry[] = students
-    .map((x) => ({ enrollmentId: x.enrollmentId, regNo: regNos.get(x.studentId) || (x.rollNo ? `Roll ${x.rollNo}` : x.admissionNo), name: x.name, sort: x.rollNo ?? "" }))
-    .sort((x, y) => x.sort.localeCompare(y.sort, undefined, { numeric: true }) || x.name.localeCompare(y.name))
-    .map(({ enrollmentId, regNo, name }) => ({ enrollmentId, regNo, name }));
+    .map((x) => ({ enrollmentId: x.enrollmentId, rollNo: x.rollNo?.trim() ?? "", name: x.name }))
+    .sort((x, y) => x.rollNo.localeCompare(y.rollNo, undefined, { numeric: true }) || x.name.localeCompare(y.name));
 
   const title = [b.programme, titleYear(students.map((x) => x.yearNo)), sec ? `Section ${sec.name}` : null].filter(Boolean).join(", ");
 
@@ -189,7 +195,7 @@ export async function getSheetSet(setId: number, q: Runner = db): Promise<SheetS
         batchId: set.batchId,
         sectionId: set.sectionId,
         title: set.title,
-        roster: parseRoster(set.roster),
+        roster: await withRollNos(parseRoster(set.roster), q),
         pageCount: set.pageCount,
         printedBy: set.printedBy,
         sheetIds: sheets.map((x) => x.sheetId),

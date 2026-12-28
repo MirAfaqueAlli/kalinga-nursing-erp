@@ -47,6 +47,8 @@ import { dispatchOutboxIds, queueMessage } from "@/lib/messaging/outbox";
 import { utcNowSql } from "@/lib/notice-rules";
 import { PhotoError, storePhotos } from "@/lib/photo-files";
 import { getSetting } from "@/lib/settings";
+import { pickStudent } from "@/lib/student-pick-rules";
+import { listStudentPicks } from "@/lib/student-picks";
 import { sendUpdate } from "@/lib/user-updates";
 
 export const GRIEVANCES_PATH = "/grievances";
@@ -190,13 +192,15 @@ async function readAbout(value: string): Promise<About> {
   throw new GrievanceError("Choose who it is about.");
 }
 
+const letterStudents = () => listStudentPicks(eq(student.status, "active"));
+
 /** Students and staff who can be the writer of a paper letter. */
 export async function listLetterWriters() {
   const [students, people] = await Promise.all([
-    db.select({ name: student.name, admissionNo: student.admissionNo }).from(student).where(eq(student.status, "active")).orderBy(asc(student.name)),
+    letterStudents(),
     db.select({ staffId: staff.staffId, name: staff.name, code: staff.employeeCode }).from(staff).where(eq(staff.status, "active")).orderBy(asc(staff.name)),
   ]);
-  return { students: students.map((s) => `${s.name} (${s.admissionNo})`), staff: people };
+  return { students: students.map((s) => s.label), staff: people };
 }
 
 // ---- Photos and letters --------------------------------------------------------
@@ -877,7 +881,7 @@ export async function raiseGrievance(input: NewCase & { userId: number; anonymou
   return saveNew({ input, raisedBy: input.userId, isAnonymous: input.anonymous, receivedOn: todayKolkataIso(), letter: null });
 }
 
-export type LetterFrom = { kind: "student"; admissionNo: string } | { kind: "staff"; staffId: number } | { kind: "other"; name: string } | { kind: "none" };
+export type LetterFrom = { kind: "student"; typed: string } | { kind: "staff"; staffId: number } | { kind: "other"; name: string } | { kind: "none" };
 
 export async function enterLetter(input: NewCase & { userId: number; receivedOn: string; from: LetterFrom }) {
   const today = todayKolkataIso();
@@ -888,7 +892,8 @@ export async function enterLetter(input: NewCase & { userId: number; receivedOn:
   const letter = { enteredBy: input.userId, fromStudentId: null as number | null, fromStaffId: null as number | null, fromName: null as string | null };
   const { from } = input;
   if (from.kind === "student") {
-    const [s] = from.admissionNo ? await db.select({ id: student.studentId, userId: student.userId }).from(student).where(eq(student.admissionNo, from.admissionNo)).limit(1) : [];
+    const who = pickStudent(from.typed, await letterStudents());
+    const [s] = who ? await db.select({ id: student.studentId, userId: student.userId }).from(student).where(eq(student.studentId, who.studentId)).limit(1) : [];
     if (!s) throw new GrievanceError("Choose the student from the list.");
     letter.fromStudentId = s.id;
     raisedBy = s.userId ?? raisedBy;

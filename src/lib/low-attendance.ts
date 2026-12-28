@@ -242,6 +242,7 @@ function warningVariables(p: {
     recipient_name: p.name,
     student_name: x.studentName,
     admission_no: x.admissionNo,
+    roll_no: x.rollNo ?? x.admissionNo,
     batch_name: x.batchName,
     attendance_summary_line: `${pctText(x.overallPercentage)} (${x.classesAttended} of ${x.classesHeld} classes)`,
     theory_pct: pctText(x.theoryPercentage),

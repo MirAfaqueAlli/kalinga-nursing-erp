@@ -159,7 +159,7 @@ export default async function StudentDirectoryPage({
                         {s.name}
                       </Link>
                       <span className={r.sub}>
-                        {[s.fatherName && levelInBatch(access, en?.batchId) !== "card" ? `S/D/o ${s.fatherName}` : null, s.phone].filter(Boolean).join(" · ") || s.admissionNo}
+                        {[s.fatherName && levelInBatch(access, en?.batchId) !== "card" ? `S/D/o ${s.fatherName}` : null, s.phone].filter(Boolean).join(" · ") || "No phone"}
                       </span>
                     </div>
                   </div>
@@ -172,8 +172,7 @@ export default async function StudentDirectoryPage({
                     ) : (
                       <span>Not enrolled</span>
                     )}
-                    <span>{s.admissionNo}</span>
-                    {en?.rollNo ? <span>Roll {en.rollNo}</span> : null}
+                    <span>{en?.rollNo ? `Roll ${en.rollNo}` : s.admissionNo}</span>
                     {en ? <span>{en.isHosteller ? "Hosteller" : "Day scholar"}</span> : null}
                   </div>
                   <div className={`${r.actions} ${a.right}`}>

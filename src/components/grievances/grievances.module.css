@@ -47,7 +47,7 @@
   padding: 0 0 8px;
   list-style: none;
 }
-.rows a {
+.rows :is(a, .plain) {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -61,11 +61,11 @@
 .rows a:hover {
   background: var(--sky50);
 }
-.rows a > span:first-child {
+.rows :is(a, .plain) > span:first-child {
   min-width: 0;
   overflow-wrap: anywhere;
 }
-.rows a > span:last-child {
+.rows :is(a, .plain) > span:last-child {
   flex: none;
 }
 .meter {

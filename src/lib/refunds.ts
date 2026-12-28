@@ -60,6 +60,7 @@ import {
   type RefundKind,
   type RefundRow,
 } from "@/lib/refund-rules";
+import { rollNoShown } from "@/lib/roll-no";
 import { sendUpdate } from "@/lib/user-updates";
 import { isVoided } from "@/lib/void-payments";
 
@@ -688,7 +689,7 @@ function conditions(f: RefundFilter): SQL | undefined {
   const no = /^(?:RF-?)?0*(\d{1,9})$/i.exec(f.q)?.[1];
   return and(
     f.q
-      ? or(...[student.name, student.admissionNo, enrollment.rollNo, refundRequest.transactionRef].map((c) => like(c, words)), no ? eq(refundRequest.requestId, Number(no)) : undefined)
+      ? or(...[student.name, student.admissionNo, rollNoShown, refundRequest.transactionRef].map((c) => like(c, words)), no ? eq(refundRequest.requestId, Number(no)) : undefined)
       : undefined,
     f.status ? eq(refundRequest.status, f.status) : undefined,
     f.kind ? eq(refundRequest.kind, f.kind) : undefined,
@@ -717,7 +718,7 @@ const rowsQuery = () =>
       enrollmentId: refundRequest.enrollmentId,
       name: student.name,
       admissionNo: student.admissionNo,
-      rollNo: enrollment.rollNo,
+      rollNo: rollNoShown,
       programmeName: programme.name,
       yearNo: enrollment.yearNo,
       kind: refundRequest.kind,

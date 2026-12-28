@@ -9,6 +9,7 @@ import {
   certificateChecks,
   enrollmentOn,
   fillCertificate,
+  oneNumber,
   personWords,
 } from "../certificate-rules";
 import { buildLetterhead } from "../letterhead-rules";
@@ -72,6 +73,14 @@ test("a line whose detail is missing is left out; the first line stays readable"
     fillCertificate(tpl, { student_name: "Asha", parentage: "", x: "Year 1", y: "", roll_no: "7", purpose: "" }),
     "This is Asha, of Year 1.\n\nRoll No.: 7",
   );
+});
+
+test("the Roll No. takes the place of the old Registration No.", () => {
+  assert.equal(oneNumber("Admission No.: {{admission_no}}\nRegistration No.: {{registration_no}}"), "Admission No.: {{admission_no}}\nRoll No.: {{roll_no}}");
+  assert.equal(oneNumber("Roll No.: {{roll_no}}\nRegd. No.: {{ council_enrollment_no }}\nPurpose: {{purpose}}"), "Roll No.: {{roll_no}}\nPurpose: {{purpose}}");
+  assert.equal(oneNumber("{{student_name}}, Registration Number {{registration_no}}, of {{x}}."), "{{student_name}}, Roll No. {{roll_no}}, of {{x}}.");
+  assert.equal(oneNumber("Registration fee paid.\nPurpose: {{purpose}}"), "Registration fee paid.\nPurpose: {{purpose}}");
+  for (const seed of SEED_MESSAGE_TEMPLATES.filter((t) => t.code.startsWith("cert_template_"))) assert.equal(oneNumber(seed.body), seed.body);
 });
 
 test("details print as an aligned list", () => {

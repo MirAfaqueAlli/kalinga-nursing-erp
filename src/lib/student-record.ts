@@ -1,5 +1,5 @@
 /** What the college's cumulative record (docbook) asks for and is typed by hand (change 73). */
-import { and, asc, desc, eq, inArray, isNotNull, ne } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNotNull } from "drizzle-orm";
 
 import { db, withTransaction, type Tx } from "@/db";
 import { batch, calendarEvent, calendarEventBatch, enrollment, programme, student, studentRecord, studentRecordYear } from "@/db/schema";
@@ -9,7 +9,7 @@ import { orNone } from "@/lib/days-off";
 import { isPendingMigration } from "@/lib/db-errors";
 import { todayKolkataIso } from "@/lib/leave-rules";
 import { utcNowSql } from "@/lib/notice-rules";
-import { recordDateError, recordParts, registrationNoError, studyLeaveText, type RecordPart } from "@/lib/student-record-rules";
+import { recordDateError, recordParts, studyLeaveText, type RecordPart } from "@/lib/student-record-rules";
 
 type Runner = Tx | typeof db;
 
@@ -107,7 +107,6 @@ export function docbookYears(d: DocbookDetails) {
 
 export type DetailsInput = {
   studentId: number;
-  registrationNo: string;
   registeredOn: string;
   completedOn: string;
   monetaryHelp: string;
@@ -119,20 +118,10 @@ export type DetailsInput = {
 
 const orNull = (text: string) => text.trim() || null;
 
-/** Another student who has this registration number. */
-async function registrationHolder(tx: Tx, no: string, studentId: number): Promise<string | null> {
-  const [row] = await tx
-    .select({ name: student.name })
-    .from(student)
-    .where(and(eq(student.councilEnrollmentNo, no), ne(student.studentId, studentId)))
-    .limit(1);
-  return row?.name ?? null;
-}
-
 export async function saveDocbookDetails(d: DetailsInput, userId: number): Promise<void> {
   await withTransaction(async (tx) => {
     const [who] = await tx
-      .select({ admittedOn: student.admissionDate, registrationNo: student.councilEnrollmentNo })
+      .select({ admittedOn: student.admissionDate })
       .from(student)
       .where(eq(student.studentId, d.studentId))
       .limit(1)
@@ -146,15 +135,9 @@ export async function saveDocbookDetails(d: DetailsInput, userId: number): Promi
       const wrong = recordDateError(value, { admittedOn: who.admittedOn, today });
       if (wrong) throw new RecordError(`${label}: ${wrong.charAt(0).toLowerCase()}${wrong.slice(1)}.`);
     }
-    const no = orNull(d.registrationNo);
-    if (no !== who.registrationNo && no) {
-      const holder = await registrationHolder(tx, no, d.studentId);
-      if (holder) throw new RecordError(`${holder} already has this registration no.`);
-    }
     try {
       const before = await getDocbookDetails(d.studentId, tx);
       const now = utcNowSql();
-      if (no !== who.registrationNo) await tx.update(student).set({ councilEnrollmentNo: no }).where(eq(student.studentId, d.studentId));
       const set = {
         monetaryHelp: orNull(d.monetaryHelp),
         activities: orNull(d.activities),
@@ -182,8 +165,8 @@ export async function saveDocbookDetails(d: DetailsInput, userId: number): Promi
           action: "student.docbook.save",
           entityName: "student",
           entityId: d.studentId,
-          oldValue: { registrationNo: who.registrationNo, monetaryHelp, activities, awards, completedOn, registeredOn, remarks, ranks },
-          newValue: { ...d, registrationNo: no },
+          oldValue: { monetaryHelp, activities, awards, completedOn, registeredOn, remarks, ranks },
+          newValue: d,
         },
         tx,
       );
@@ -214,7 +197,6 @@ export type RecordRow = {
   admissionNo: string;
   admittedOn: string | null;
   dropped: boolean;
-  registrationNo: string;
   registeredOn: string;
   completedOn: string;
 };
@@ -229,7 +211,6 @@ export async function getBatchRecords(batchId: number, runner: Runner = db): Pro
       admissionNo: student.admissionNo,
       admittedOn: student.admissionDate,
       status: student.status,
-      registrationNo: student.councilEnrollmentNo,
     })
     .from(enrollment)
     .innerJoin(student, eq(enrollment.studentId, student.studentId))
@@ -241,17 +222,16 @@ export async function getBatchRecords(batchId: number, runner: Runner = db): Pro
   const records = await orNone(runner.select().from(studentRecord).where(inArray(studentRecord.studentId, [...people.keys()])));
   const own = new Map(records.map((r) => [r.studentId, r]));
   return [...people.values()]
-    .map(({ status, registrationNo, ...r }) => ({
+    .map(({ status, ...r }) => ({
       ...r,
       dropped: status === "dropped",
-      registrationNo: registrationNo ?? "",
       registeredOn: own.get(r.studentId)?.registeredOn ?? "",
       completedOn: own.get(r.studentId)?.completedOn ?? "",
     }))
     .sort((a, b) => (a.rollNo ?? "￿").localeCompare(b.rollNo ?? "￿", "en", { numeric: true }) || a.name.localeCompare(b.name));
 }
 
-export const RECORD_FIELDS = ["registrationNo", "registeredOn", "completedOn"] as const;
+export const RECORD_FIELDS = ["registeredOn", "completedOn"] as const;
 export type RecordField = (typeof RECORD_FIELDS)[number];
 export type RecordChange = { studentId: number; field: RecordField; value: string; was: string };
 
@@ -267,24 +247,13 @@ export async function saveBatchRecords(d: { batchId: number; changes: RecordChan
       const r = rows.get(c.studentId);
       if (!r) throw new RecordError("A student is not in this batch any more. Reload the page.");
       if (r[c.field] !== c.was) throw new RecordError(`${r.name}: somebody else changed this meanwhile. Reload the page.`);
-      const wrong = c.field === "registrationNo" ? registrationNoError(c.value) : recordDateError(c.value, { admittedOn: r.admittedOn, today });
+      const wrong = recordDateError(c.value, { admittedOn: r.admittedOn, today });
       if (wrong) throw new RecordError(`${r.name}: ${wrong.charAt(0).toLowerCase()}${wrong.slice(1)}.`);
     }
-    const nos = d.changes.filter((c) => c.field === "registrationNo");
     try {
-      // Emptied first, so two students can swap their numbers.
-      if (nos.length) await tx.update(student).set({ councilEnrollmentNo: null }).where(inArray(student.studentId, nos.map((c) => c.studentId)));
-      for (const c of nos) {
-        const no = orNull(c.value);
-        if (!no) continue;
-        const holder = await registrationHolder(tx, no, c.studentId);
-        if (holder) throw new RecordError(`${rows.get(c.studentId)!.name}: ${holder} already has this registration no.`);
-        await tx.update(student).set({ councilEnrollmentNo: no }).where(eq(student.studentId, c.studentId));
-      }
       const now = utcNowSql();
       for (const studentId of ids) {
-        const dates = d.changes.filter((c) => c.studentId === studentId && c.field !== "registrationNo");
-        if (dates.length === 0) continue;
+        const dates = d.changes.filter((c) => c.studentId === studentId);
         const set = { ...Object.fromEntries(dates.map((c) => [c.field, c.value || null])), updatedBy: userId, updatedAt: now };
         await tx.insert(studentRecord).values({ studentId, ...set }).onDuplicateKeyUpdate({ set });
       }

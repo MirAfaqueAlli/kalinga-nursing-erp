@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import {
-  admissionNoOf,
   answerBy,
   caseAccess,
   daysSince,
@@ -183,11 +182,6 @@ describe("a new grievance", () => {
   it("takes a letter with a photo and no typing", () => {
     assert.equal(newGrievanceError({ ...ok, byLetter: true, description: "", files: 1 }), null);
     assert.match(newGrievanceError({ ...ok, byLetter: true, description: "", files: 0 }) ?? "", /photo of the letter/);
-  });
-  it("reads the admission number from the chosen name", () => {
-    assert.equal(admissionNoOf("Asha Das (KNC/26/014)"), "KNC/26/014");
-    assert.equal(admissionNoOf("Asha (Rani) Das (KNC/26/014) "), "KNC/26/014");
-    assert.equal(admissionNoOf("KNC/26/014"), "KNC/26/014");
   });
 });
 

@@ -161,7 +161,7 @@ export default async function AllCasesPage({ searchParams }: { searchParams: Pro
                 <td>{x.caseNo}</td>
                 <td>{formatIndiaDate(x.reportedOn)}</td>
                 <td className={g.long}>
-                  {x.studentName} ({x.admissionNo}), {x.batchName}
+                  {x.studentName} ({x.studentNo}), {x.batchName}
                 </td>
                 <td className={g.long}>
                   {x.title} ({x.kind ?? "Other"})

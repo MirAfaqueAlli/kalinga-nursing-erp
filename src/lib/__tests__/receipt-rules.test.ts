@@ -99,7 +99,7 @@ describe("receipts: the list", () => {
     const s = receiptsSheet({ college: "C", filter: readReceiptFilter({}), list: [r] });
     assert.equal(s.rows[3].length, s.rows[2].length);
     assert.equal(s.widths?.length, s.rows[2].length);
-    assert.equal(s.rows[3][12], "Cancelled");
+    assert.equal(s.rows[3][11], "Cancelled");
   });
   it("shows no time on a payment entered on a later day", () => {
     const base = {

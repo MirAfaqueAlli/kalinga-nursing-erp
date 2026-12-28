@@ -211,7 +211,6 @@ export async function importStudents(
           userId,
           applicationId: null,
           admissionNo: d.admissionNo,
-          councilEnrollmentNo: d.councilEnrollmentNo,
           name: d.name,
           fatherName: d.fatherName,
           motherName: d.motherName,

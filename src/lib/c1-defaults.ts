@@ -622,16 +622,16 @@ export const SEED_SYSTEM_SETTINGS: SeedSystemSetting[] = [
   {
     key: "library.loan_rules",
     value: {
-      student: { maxBooks: 2, loanDays: 14, maxRenewals: 1 },
-      staff: { maxBooks: 5, loanDays: 30, maxRenewals: 2 },
+      student: { maxBooks: 3, loanDays: null, maxRenewals: 1 },
+      staff: { maxBooks: 5, loanDays: null, maxRenewals: 2 },
     },
     description:
-      "Library loan rules per member type: books at a time, loan period in days, renewals allowed. A member's own book limit (if set) overrides maxBooks.",
+      "Library loan rules per member type: books at a time, loan period in days (null = no due date), renewals allowed. A member's own book limit (if set) overrides maxBooks.",
     module: "library",
   },
   {
     key: "library.fine_per_day",
-    value: 2,
+    value: 0,
     description: "Overdue fine in rupees per day late, per book",
     module: "library",
   },
@@ -655,8 +655,8 @@ export const SEED_SYSTEM_SETTINGS: SeedSystemSetting[] = [
   },
   {
     key: "library.lost_book_charge",
-    value: 500,
-    description: "Charge in rupees for a lost book when its copy has no recorded price",
+    value: 0,
+    description: "Charge in rupees suggested for a lost book when its copy has no cost (0 = none)",
     module: "library",
   },
   {
@@ -684,16 +684,9 @@ export const SEED_SYSTEM_SETTINGS: SeedSystemSetting[] = [
     module: "library",
   },
   {
-    key: "library.membership_validity",
-    value: "academic_year_end",
-    description:
-      'Expiry given to a new library member: "academic_year_end" (end of the current academic year) or "none" (never expires). Renew in bulk on Library → Members',
-    module: "library",
-  },
-  {
-    key: "library.membership_warn_days",
-    value: 30,
-    description: "Days before expiry that a library membership shows as expiring soon",
+    key: "library.long_out_months",
+    value: 4,
+    description: "A book without a due date counts as out for long after this many months",
     module: "library",
   },
   {
@@ -1341,9 +1334,7 @@ export const SEED_MESSAGE_TEMPLATES: SeedMessageTemplate[] = [
     body: [
       "This is to certify that {{student_name}}, {{parentage}}, is a bonafide student of {{institution_name}}, studying in Year {{year_no}} of {{programme_name}} ({{batch_years}}) in the academic year {{academic_year}}.",
       "",
-      "Admission No.: {{admission_no}}",
       "Roll No.: {{roll_no}}",
-      "Registration No.: {{registration_no}}",
       "Date of birth: {{dob}}",
       "Purpose: {{purpose}}",
     ].join("\n"),
@@ -1357,7 +1348,7 @@ export const SEED_MESSAGE_TEMPLATES: SeedMessageTemplate[] = [
       "",
       "Admission No.: {{admission_no}}",
       "Date of admission: {{admission_date}}",
-      "Registration No.: {{registration_no}}",
+      "Roll No.: {{roll_no}}",
       "Date of birth: {{dob}}",
       "Course: {{programme_name}} ({{batch_years}})",
       "Last studied in: Year {{year_no}}, {{academic_year}}",
@@ -1373,8 +1364,7 @@ export const SEED_MESSAGE_TEMPLATES: SeedMessageTemplate[] = [
     body: [
       "This is to certify that {{student_name}}, {{parentage}}, {{is_was}} a student of {{programme_name}} ({{batch_years}}) at {{institution_name}}. During the period of study, {{his_her}} conduct and character have been good.",
       "",
-      "Admission No.: {{admission_no}}",
-      "Registration No.: {{registration_no}}",
+      "Roll No.: {{roll_no}}",
       "Purpose: {{purpose}}",
     ].join("\n"),
   },
@@ -1385,8 +1375,7 @@ export const SEED_MESSAGE_TEMPLATES: SeedMessageTemplate[] = [
     body: [
       "This is to certify that {{student_name}}, {{parentage}}, {{is_was}} a student of {{programme_name}} ({{batch_years}}) at {{institution_name}}. The college has no objection to {{his_her}} joining another institution or university.",
       "",
-      "Admission No.: {{admission_no}}",
-      "Registration No.: {{registration_no}}",
+      "Roll No.: {{roll_no}}",
       "Last studied in: Year {{year_no}}, {{academic_year}}",
       "Purpose: {{purpose}}",
     ].join("\n"),
@@ -1398,7 +1387,7 @@ export const SEED_MESSAGE_TEMPLATES: SeedMessageTemplate[] = [
     body: [
       "This is to certify that {{student_name}}, {{parentage}}, is a bonafide student of {{institution_name}}, studying in Year {{year_no}} of {{programme_name}} ({{batch_years}}). The fees for the academic year {{academic_year}} are given below.",
       "",
-      "Admission No.: {{admission_no}}",
+      "Roll No.: {{roll_no}}",
       "Fees for the year: {{fee_total}}",
       "Amount in words: {{fee_total_words}}",
       "Paid so far: {{fee_paid}}",
@@ -1413,8 +1402,7 @@ export const SEED_MESSAGE_TEMPLATES: SeedMessageTemplate[] = [
     body: [
       "This is to certify that {{student_name}}, {{parentage}}, has successfully completed the {{programme_name}} course ({{batch_years}}) at {{institution_name}}, including the prescribed theory, practical and clinical training.",
       "",
-      "Admission No.: {{admission_no}}",
-      "Registration No.: {{registration_no}}",
+      "Roll No.: {{roll_no}}",
       "Date of admission: {{admission_date}}",
       "Completed in: {{academic_year}}",
       "Purpose: {{purpose}}",
@@ -1459,7 +1447,7 @@ export const SEED_MESSAGE_TEMPLATES: SeedMessageTemplate[] = [
     body: [
       "Hello {{recipient_name}},",
       "",
-      "The attendance of {{student_name}} (Admission No. {{admission_no}}) is below the minimum.",
+      "The attendance of {{student_name}} (Roll No. {{roll_no}}) is below the minimum.",
       "",
       "Low in: {{short_subjects}}",
       "Overall: {{attendance_summary_line}}",
@@ -1497,7 +1485,7 @@ export const SEED_MESSAGE_TEMPLATES: SeedMessageTemplate[] = [
     body: [
       "Dear {{recipient_name}},",
       "",
-      "This is a reminder about the fees of {{student_name}} (Admission No. {{admission_no}}).",
+      "This is a reminder about the fees of {{student_name}} (Roll No. {{roll_no}}).",
       "",
       "{{dues_list}}",
       "",
@@ -1515,7 +1503,7 @@ export const SEED_MESSAGE_TEMPLATES: SeedMessageTemplate[] = [
     body: [
       "Dear {{recipient_name}},",
       "",
-      "The fees of {{student_name}} (Admission No. {{admission_no}}) are overdue.",
+      "The fees of {{student_name}} (Roll No. {{roll_no}}) are overdue.",
       "",
       "{{dues_list}}",
       "",
@@ -1530,6 +1518,6 @@ export const SEED_MESSAGE_TEMPLATES: SeedMessageTemplate[] = [
     code: "fee_reminder_sms",
     channel: "sms",
     subject: null,
-    body: "{{institution_name}}: {{amount}} of fees to pay for {{student_name}} ({{admission_no}}), last date {{due_date}} ({{days_info}}). Please pay at the college office.",
+    body: "{{institution_name}}: {{amount}} of fees to pay for {{student_name}} ({{roll_no}}), last date {{due_date}} ({{days_info}}). Please pay at the college office.",
   },
 ];

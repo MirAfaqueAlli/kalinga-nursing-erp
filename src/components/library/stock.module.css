@@ -1,0 +1,274 @@
+/* Library, Stock Check. Sky tokens from SkyPage. */
+.scope {
+  display: grid;
+  gap: 14px;
+  margin-top: 16px;
+}
+.grow {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.muted {
+  color: var(--muted);
+  font-size: 13.5px;
+}
+.pad {
+  padding: 20px 24px;
+}
+
+/* How far a class is */
+.meter {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.track {
+  flex: 0 0 120px;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--sky100);
+}
+.track i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--sky600);
+}
+.classes {
+  margin: 0;
+  padding: 0 0 6px;
+  list-style: none;
+}
+.classes a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 260px 130px;
+  align-items: center;
+  gap: 8px 20px;
+  padding: 15px 24px;
+  border-top: 1px solid #edf2f7;
+  color: var(--body);
+  font-size: 14px;
+  text-decoration: none;
+}
+.classes a:hover {
+  background: var(--sky50);
+}
+.classes b {
+  color: var(--ink);
+  font-size: 14.5px;
+  font-weight: 700;
+}
+.classes a > :last-child {
+  justify-self: end;
+}
+
+/* The number typed on top */
+.numberBox {
+  max-width: 560px;
+  margin-bottom: 18px;
+}
+.line {
+  display: flex;
+  gap: 10px;
+}
+.line button {
+  height: 48px;
+}
+.answer {
+  min-height: 24px;
+  margin-top: 10px;
+  color: var(--body);
+  font-size: 14px;
+}
+.answer p {
+  margin: 0;
+}
+.answer p + * {
+  margin-top: 6px;
+}
+.good {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #1b6b4c;
+  font-weight: 600;
+}
+.warn.warn {
+  color: var(--amber);
+  font-weight: 600;
+}
+.bad {
+  color: var(--red);
+  font-weight: 600;
+}
+.choose {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+/* The books of a class: the whole line is the box to touch. */
+.stick {
+  position: sticky;
+  z-index: 5;
+  top: 76px;
+  margin-top: 16px;
+}
+.ticks {
+  margin: 0;
+  padding: 0 0 6px;
+  list-style: none;
+}
+.ticks li {
+  border-top: 1px solid #edf2f7;
+}
+.ticks label {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 54px;
+  padding: 8px 24px;
+  color: var(--ink);
+  font-size: 14px;
+}
+.ticks label:has(input) {
+  cursor: pointer;
+}
+.ticks label:has(input):hover {
+  background: var(--sky50);
+}
+.ticks label[data-on] {
+  background: var(--green-soft);
+}
+.ticks :is(input, .blank) {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  accent-color: var(--sky700);
+}
+.ticks svg {
+  flex: none;
+  color: #1b6b4c;
+}
+.ticks b {
+  flex: 0 0 112px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.ticks small {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.ticks em {
+  font-style: normal;
+  font-weight: 600;
+}
+.box {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--red);
+  cursor: pointer;
+}
+
+/* To look at */
+.look {
+  margin: 0;
+  padding: 0 0 6px;
+  list-style: none;
+}
+.look li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 20px;
+  padding: 14px 24px;
+  border-top: 1px solid #edf2f7;
+  color: var(--body);
+  font-size: 14px;
+}
+.look li > :first-child {
+  flex: 1 1 260px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.side {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+@media (max-width: 760px) {
+  .classes a {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding-inline: 18px;
+  }
+  .classes a > .meter {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+  .track {
+    flex: 1;
+  }
+  .pad {
+    padding-inline: 18px;
+  }
+  .ticks label {
+    gap: 12px;
+    padding-inline: 18px;
+  }
+  .ticks b {
+    flex-basis: 92px;
+  }
+  .look li {
+    padding-inline: 18px;
+  }
+}
+
+/* On paper */
+.paper {
+  width: 100%;
+  margin-top: 6px;
+  border-collapse: collapse;
+  font-size: 9pt;
+}
+.paper :is(th, td) {
+  padding: 3px 5px;
+  border: 0.2mm solid #444;
+  text-align: left;
+  vertical-align: top;
+}
+.paper .num {
+  text-align: right;
+}
+.paper tr {
+  break-inside: avoid;
+}
+
+.left {
+  padding-top: 16px;
+}
+.before {
+  margin-bottom: 16px;
+  color: var(--body);
+  font-size: 14px;
+}
+.before p {
+  margin: 0;
+}
+.before p + p {
+  margin-top: 8px;
+}
+.before b {
+  color: var(--ink);
+}
+.before a {
+  color: var(--sky700);
+}

@@ -26,7 +26,7 @@ export default async function TrainingCertificatePage({ params }: { params: Prom
         <p className="mt-1 text-sm text-slate-500">Certificate of Completion</p>
         <p className="mt-10 text-base">This is to certify that</p>
         <p className="mt-2 text-2xl font-semibold">{c.studentName}</p>
-        {c.admissionNo ? <p className="text-sm text-slate-500">Admission No. {c.admissionNo}</p> : null}
+        <p className="text-sm text-slate-500">Roll No. {c.studentNo}</p>
         <p className="mt-6 text-base">has successfully completed</p>
         <p className="mt-2 text-xl font-semibold">{c.programTitle}</p>
         <p className="mt-2 text-sm text-slate-600">

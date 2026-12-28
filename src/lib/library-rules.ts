@@ -45,9 +45,9 @@ export const RESERVATION_STATUS_LABELS: Record<ReservationStatus, string> = {
 };
 
 export const FINE_STATUS_LABELS: Record<string, string> = {
-  pending: "Not billed",
-  invoiced: "On fee invoice",
-  waived: "Waived",
+  pending: "Not on the fees yet",
+  invoiced: "On the fees",
+  waived: "Taken off",
 };
 
 export const MEMBER_TYPES = ["student", "staff"] as const;
@@ -76,20 +76,27 @@ function isSunday(iso: string): boolean {
   return new Date(dayNumber(iso) * 86_400_000).getUTCDay() === 0;
 }
 
-/** Due date `loanDays` after `fromIso`; a due date on a Sunday or holiday moves to the next open day. */
-export function computeDueDate(fromIso: string, loanDays: number, closedDays?: ReadonlySet<string>): string {
+/** A due date never moves further than this. */
+export const MOST_CLOSED = 60;
+
+/** Due date `loanDays` after `fromIso`; one on a Sunday or holiday moves to the next open day. Without days there is none. */
+export function computeDueDate(fromIso: string, loanDays: number, closedDays?: { has(day: string): boolean }): string;
+export function computeDueDate(fromIso: string, loanDays: number | null, closedDays?: { has(day: string): boolean }): string | null;
+export function computeDueDate(fromIso: string, loanDays: number | null, closedDays?: { has(day: string): boolean }): string | null {
+  if (loanDays === null) return null;
   let due = addDays(fromIso, Math.max(1, Math.floor(loanDays)));
-  for (let i = 0; i < 14 && (isSunday(due) || closedDays?.has(due)); i++) due = addDays(due, 1);
+  for (let i = 0; i < MOST_CLOSED && (isSunday(due) || closedDays?.has(due)); i++) due = addDays(due, 1);
   return due;
 }
 
 // ---- Loan rules ----------------------------------------------------------------
 
-export type LoanRule = { maxBooks: number; loanDays: number; maxRenewals: number };
+/** `loanDays` null: a book has no due date. */
+export type LoanRule = { maxBooks: number; loanDays: number | null; maxRenewals: number };
 
 const DEFAULT_RULES: Record<MemberType, LoanRule> = {
-  student: { maxBooks: 2, loanDays: 14, maxRenewals: 1 },
-  staff: { maxBooks: 5, loanDays: 30, maxRenewals: 2 },
+  student: { maxBooks: 3, loanDays: null, maxRenewals: 1 },
+  staff: { maxBooks: 5, loanDays: null, maxRenewals: 2 },
 };
 
 function positiveInt(v: unknown, fallback: number, min = 0): number {
@@ -108,7 +115,7 @@ export function resolveLoanRule(memberType: string, setting: unknown, memberMaxB
   const r = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
   const rule: LoanRule = {
     maxBooks: positiveInt(r.maxBooks, base.maxBooks),
-    loanDays: positiveInt(r.loanDays, base.loanDays, 1),
+    loanDays: positiveInt(r.loanDays, 0) || null,
     maxRenewals: positiveInt(r.maxRenewals, base.maxRenewals),
   };
   if (memberMaxBooks && memberMaxBooks > 0) rule.maxBooks = Math.floor(memberMaxBooks);
@@ -117,7 +124,6 @@ export function resolveLoanRule(memberType: string, setting: unknown, memberMaxB
 
 export type MemberState = {
   status: string;
-  validTill: string | null;
   activeLoans: number;
   overdueLoans: number;
 };
@@ -126,11 +132,9 @@ export type MemberState = {
 export function issueBlockReason(
   member: MemberState,
   rule: LoanRule,
-  todayIso: string,
   options: { blockWhenOverdue: boolean },
 ): string | null {
   if (member.status !== "active") return "This member is blocked from borrowing.";
-  if (member.validTill && member.validTill < todayIso) return "This membership has expired.";
   if (options.blockWhenOverdue && member.overdueLoans > 0) {
     return `Return the overdue book${member.overdueLoans === 1 ? "" : "s"} first.`;
   }
@@ -146,10 +150,16 @@ export function renewBlockReason(params: {
   dueOn: string | null;
   renewCount: number;
   maxRenewals: number;
+  /** Null: books have no due date. */
+  loanDays: number | null;
+  /** Blocked from borrowing, or no longer at the college. */
+  mayBorrow: boolean;
   todayIso: string;
   othersWaiting: boolean;
 }): string | null {
   if (params.status !== "issued") return "Only a book on loan can be renewed.";
+  if (!params.mayBorrow) return "This person can't borrow any more, so the book can't be renewed.";
+  if (params.loanDays === null) return "No number of days is set, so there is nothing to renew.";
   if (params.dueOn && params.dueOn < params.todayIso) return "Overdue books cannot be renewed; return the book first.";
   if (params.renewCount >= params.maxRenewals) {
     return params.maxRenewals === 0
@@ -179,6 +189,54 @@ export function reserveBlockReason(params: {
     return `You can have ${params.maxReservations} reservation${params.maxReservations === 1 ? "" : "s"} waiting at a time.`;
   }
   return null;
+}
+
+// ---- The desk ------------------------------------------------------------------
+
+/** Why a book can't have been given, or have come back, on this day; or null. */
+export function deskDateError(date: string, today: string, notBefore: { date: string; why: string } | null): string | null {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || isoFromDay(dayNumber(date)) !== date || date < "2000-01-01") return "Enter a real date.";
+  if (date > today) return "The date can't be in the future.";
+  return notBefore && date < notBefore.date ? notBefore.why : null;
+}
+
+// ---- Books that are out ----------------------------------------------------------
+
+/** The same day `months` months earlier; the last day of a shorter month. */
+export function monthsBefore(iso: string, months: number): string {
+  const [y, m, d] = iso.split("-").map(Number);
+  const first = new Date(Date.UTC(y, m - 1 - months, 1));
+  const last = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + 1, 0)).getUTCDate();
+  return `${first.toISOString().slice(0, 8)}${String(Math.min(d, last)).padStart(2, "0")}`;
+}
+
+export type OutFlags = { daysLate: number; long: boolean; left: boolean };
+
+/** What is wrong with a book that is out. One with a due date is late, never "out for long". */
+export function outFlags(loan: { issuedOn: string; dueOn: string | null; hereNow: boolean }, today: string, longMonths: number): OutFlags {
+  return {
+    daysLate: chargeableDaysLate(loan.dueOn, today, 0),
+    long: !loan.dueOn && loan.issuedOn < monthsBefore(today, longMonths),
+    left: !loan.hereNow,
+  };
+}
+
+/** "12 days", "3 months": how long a book is out. */
+export function outFor(issuedOn: string, today: string): string {
+  const days = Math.max(0, daysBetween(issuedOn, today));
+  if (days === 0) return "today";
+  if (days < 60) return `${days} ${days === 1 ? "day" : "days"}`;
+  let months = 2;
+  while (monthsBefore(today, months + 1) >= issuedOn) months++;
+  return `${months} months`;
+}
+
+/** Days before the due date on which the bell starts to remind. */
+export const REMIND_DAYS = 2;
+
+/** Due today or in the next days, and not late yet. */
+export function isDueSoon(dueOn: string | null, today: string): boolean {
+  return !!dueOn && dueOn >= today && dueOn <= addDays(today, REMIND_DAYS);
 }
 
 // ---- Fines ---------------------------------------------------------------------
@@ -254,23 +312,6 @@ const ACCESSION_RE = /^[A-Za-z0-9][A-Za-z0-9/._-]{0,99}$/;
 
 export function isValidAccessionNo(value: string): boolean {
   return ACCESSION_RE.test(value);
-}
-
-/**
- * Accession numbers for `count` copies starting at `start`. A trailing number
- * is incremented with its zero padding kept ("LIB-0098" → "LIB-0099", "LIB-0100").
- */
-export function expandAccessionRange(start: string, count: number): string[] | null {
-  const s = start.trim();
-  if (!isValidAccessionNo(s)) return null;
-  const n = Math.floor(count);
-  if (!(n >= 1) || n > 200) return null;
-  if (n === 1) return [s];
-  const m = s.match(/^(.*?)(\d+)$/);
-  if (!m) return null;
-  const [, prefix, digits] = m;
-  const first = Number(digits);
-  return Array.from({ length: n }, (_, i) => `${prefix}${String(first + i).padStart(digits.length, "0")}`);
 }
 
 /** LIKE pattern for a search term with % and _ escaped (escape char "!"). */

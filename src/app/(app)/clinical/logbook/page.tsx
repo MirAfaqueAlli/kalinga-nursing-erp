@@ -19,7 +19,7 @@ export default async function LogbookIndexPage({
   const [students, batches] = await Promise.all([listStudentsWithPostings({ batchId }), listBatchOptions()]);
   const filtered = term
     ? students.filter(
-        (s) => s.name.toLowerCase().includes(term) || s.admissionNo.toLowerCase().includes(term),
+        (s) => s.name.toLowerCase().includes(term) || s.studentNo.toLowerCase().includes(term) || s.admissionNo.toLowerCase().includes(term),
       )
     : students;
 
@@ -34,7 +34,7 @@ export default async function LogbookIndexPage({
         <input
           name="q"
           defaultValue={sp.q ?? ""}
-          placeholder="Search name or admission no."
+          placeholder="Search name or roll no."
           aria-label="Search students"
           className="w-full max-w-xs rounded-lg border border-slate-300 px-3 py-2 text-sm"
         />
@@ -64,7 +64,7 @@ export default async function LogbookIndexPage({
                 >
                   <span className="font-medium text-slate-900">{s.name}</span>
                   <span className="text-xs text-slate-500">
-                    {s.admissionNo} · {s.batchName}
+                    {s.studentNo} · {s.batchName}
                   </span>
                 </Link>
               </li>

@@ -148,8 +148,7 @@ export default async function HealthClearancePage({
                           {r.name}
                         </Link>
                         <div className="text-xs text-slate-500">
-                          {r.rollNo ? `Roll ${r.rollNo} · ` : ""}
-                          {r.admissionNo}
+                          {r.rollNo ?? r.admissionNo}
                           {r.sectionName ? ` · ${r.sectionName}` : ""}
                         </div>
                       </td>

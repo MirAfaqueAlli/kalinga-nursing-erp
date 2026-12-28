@@ -41,6 +41,7 @@ import { addDaysIso } from "@/lib/clinical-training-rules";
 import { isPendingMigration } from "@/lib/db-errors";
 import { todayKolkataIso } from "@/lib/leave-rules";
 import { getMaster } from "@/lib/masters";
+import { studentNo } from "@/lib/roll-no";
 import { getSetting } from "@/lib/settings";
 import { addStudentHealthRecord, setStudentHealthActive } from "@/lib/students";
 
@@ -250,7 +251,7 @@ export type StudentClearance = {
   student: {
     studentId: number;
     name: string;
-    admissionNo: string;
+    studentNo: string;
     programmeName: string | null;
     batchName: string | null;
     enrollmentId: number | null;
@@ -270,7 +271,7 @@ export async function getStudentClearance(studentId: number): Promise<StudentCle
     .select({
       studentId: student.studentId,
       name: student.name,
-      admissionNo: student.admissionNo,
+      studentNo,
       enrollmentId: enrollment.enrollmentId,
       programmeName: programme.name,
       batchName: batch.name,
@@ -339,7 +340,7 @@ export async function getStudentClearance(studentId: number): Promise<StudentCle
     student: {
       studentId: st[0].studentId,
       name: st[0].name,
-      admissionNo: st[0].admissionNo,
+      studentNo: st[0].studentNo,
       programmeName: st[0].programmeName,
       batchName: st[0].batchName,
       enrollmentId: st[0].enrollmentId,

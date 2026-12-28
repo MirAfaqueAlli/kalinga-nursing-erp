@@ -1,11 +1,3 @@
-import {
-  COPY_STATUS_LABELS,
-  FINE_STATUS_LABELS,
-  RESERVATION_STATUS_LABELS,
-  isCopyStatus,
-} from "@/lib/library-rules";
-import { formatIndiaDate } from "@/lib/leave-rules";
-
 export const inputCls = "w-full rounded-lg border border-slate-300 px-3 py-2 text-sm";
 export const labelCls = "block text-xs font-medium text-slate-600";
 export const primaryBtn = "rounded-lg bg-teal-600 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-700";
@@ -28,51 +20,6 @@ const tone: Record<string, string> = {
 export function Badge({ color, children }: { color: keyof typeof tone; children: React.ReactNode }) {
   return (
     <span className={`inline-flex rounded-full border px-2 py-0.5 text-xs font-medium ${tone[color]}`}>{children}</span>
-  );
-}
-
-const COPY_COLORS: Record<string, keyof typeof tone> = {
-  available: "green",
-  issued: "sky",
-  on_hold: "amber",
-  damaged: "red",
-  lost: "red",
-  withdrawn: "slate",
-};
-
-export function CopyStatusBadge({ status }: { status: string }) {
-  return <Badge color={COPY_COLORS[status] ?? "slate"}>{isCopyStatus(status) ? COPY_STATUS_LABELS[status] : status}</Badge>;
-}
-
-export function ReservationBadge({ status }: { status: string }) {
-  const color = status === "ready" ? "green" : status === "pending" ? "amber" : "slate";
-  return (
-    <Badge color={color}>
-      {RESERVATION_STATUS_LABELS[status as keyof typeof RESERVATION_STATUS_LABELS] ?? status}
-    </Badge>
-  );
-}
-
-export function FineBadge({ status }: { status: string }) {
-  const color = status === "pending" ? "amber" : status === "invoiced" ? "sky" : "slate";
-  return <Badge color={color}>{FINE_STATUS_LABELS[status] ?? status}</Badge>;
-}
-
-/** Due date with an overdue / due-soon marker. */
-export function DueDate({ dueOn, daysOverdue, today }: { dueOn: string | null; daysOverdue: number; today: string }) {
-  if (!dueOn) return <span>—</span>;
-  if (daysOverdue > 0) {
-    return (
-      <span className="font-medium text-red-700">
-        {formatIndiaDate(dueOn)} · {daysOverdue} day{daysOverdue === 1 ? "" : "s"} overdue
-      </span>
-    );
-  }
-  return (
-    <span className={dueOn === today ? "font-medium text-amber-700" : "text-slate-700"}>
-      {formatIndiaDate(dueOn)}
-      {dueOn === today ? " · due today" : ""}
-    </span>
   );
 }
 

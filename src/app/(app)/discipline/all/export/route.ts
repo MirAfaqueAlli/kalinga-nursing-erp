@@ -26,7 +26,7 @@ export async function GET(request: Request) {
         reportedOn: x.reportedOn,
         happenedOn: x.happenedOn,
         student: x.studentName,
-        admissionNo: x.admissionNo,
+        studentNo: x.studentNo,
         batch: x.batchName,
         kind: x.kind ?? "Other",
         title: x.title,

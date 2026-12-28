@@ -20,7 +20,6 @@ export type DetailsYear = {
 };
 export type Details = {
   studentId: number;
-  registrationNo: string;
   registeredOn: string;
   completedOn: string;
   monetaryHelp: string;
@@ -106,10 +105,6 @@ export function DocbookDetailsForm({ d, today, canEdit }: { d: Details; today: s
       </section>
       <section className={`${s.card} ${s.cardPad} ${s.rise}`}>
         <div className={a.grid3}>
-          <label>
-            <span className={s.label}>Registration no.</span>
-            <input name="registrationNo" maxLength={100} defaultValue={d.registrationNo} readOnly={!canEdit} className={s.input} />
-          </label>
           {day("registeredOn", "Registration date")}
           {day("completedOn", "Completion date")}
         </div>

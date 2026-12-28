@@ -1,347 +1,342 @@
+import { BookOpenCheck, Printer, Search, UserRound } from "lucide-react";
+import Form from "next/form";
 import Link from "next/link";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 
-import {
-  Badge,
-  DueDate,
-  FineBadge,
-  ReservationBadge,
-  dangerBtn,
-  inputCls,
-  labelCls,
-  primaryBtn,
-  secondaryBtn,
-  theadRow,
-} from "@/components/library/library-ui";
-import { ErrorBanner, PageHeader, SuccessBanner } from "@/components/page";
+import a from "@/components/admissions/admissions.module.css";
+import b from "@/components/library/books.module.css";
+import d from "@/components/library/desk.module.css";
+import { type FineRule, GiveBook, LostBook, MemberWindow, RenewBook, ReturnBook, RulesWindow, Undo } from "@/components/library/desk-forms";
+import { ConfirmSubmit } from "@/components/sky/confirm-submit";
+import { SkyBanner, SkyEmpty, SkyHero, SkyPage, sky } from "@/components/sky/kit";
+import { Fact } from "@/components/sky/record";
 import { requirePermission } from "@/lib/auth";
 import { hasPermission } from "@/lib/auth/can";
-import { getMemberOverview, searchPeople } from "@/lib/library";
-import { formatRupees } from "@/lib/library-rules";
-import { formatIndiaDate } from "@/lib/leave-rules";
+import { formatIndiaDate, todayKolkataIso } from "@/lib/leave-rules";
+import { getLibraryConfig, getMemberOverview, type LibraryConfig } from "@/lib/library";
+import { tidyAccession } from "@/lib/library-book-rules";
+import { BOOKS_PATH } from "@/lib/library-books";
+import { cardPath, DESK_PATH, type DeskEvent, findCopies, findPeople, type FoundCopy, getCopy, getDeskPerson, listToday, personPath } from "@/lib/library-desk";
+import { COPY_STATUS_LABELS, type CopyStatus, daysBetween, FINE_STATUS_LABELS, formatRupees, isFinedMemberType, lostBookChargePaise, paiseToRupees, resolveLoanRule } from "@/lib/library-rules";
 import { formatIstDateTime } from "@/lib/notice-rules";
 
-import {
-  issueBookAction,
-  markLostAction,
-  renewLoanAction,
-  returnBookAction,
-  staffCancelReservationAction,
-  updateMemberAction,
-} from "../actions";
+import { staffCancelReservationAction } from "../actions";
 
-export const dynamic = "force-dynamic";
+type Query = { q?: string; user?: string; copy?: string; notice?: string; error?: string };
+type Found = { people: Awaited<ReturnType<typeof findPeople>>; copies: FoundCopy[] };
 
-export default async function CirculationPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ q?: string; user?: string; error?: string; notice?: string }>;
-}) {
+const small = `${sky.button} ${sky.ghost} ${sky.small}`;
+const copyPath = (copyId: number) => `${DESK_PATH}?copy=${copyId}`;
+const fineRule = (kind: string, c: LibraryConfig): FineRule => ({ pays: isFinedMemberType(kind, c.finedTypes), perDay: c.finePerDay, graceDays: c.graceDays, most: c.maxFinePerBook });
+/** The copy's cost, else the usual charge, else nothing. */
+const suggested = (price: string | null, c: LibraryConfig) => {
+  const rupees = paiseToRupees(lostBookChargePaise(price, c.lostBookCharge));
+  return rupees > 0 ? rupees.toFixed(rupees % 1 ? 2 : 0) : "";
+};
+const REASON: Record<string, string> = { overdue: "Returned late", lost: "Lost", damaged: "Damaged" };
+const WHAT: Record<DeskEvent["what"], { label: string; tone: string }> = {
+  given: { label: "Given", tone: sky.pillSky },
+  returned: { label: "Returned", tone: sky.pillGreen },
+  lost: { label: "Lost", tone: sky.pillRed },
+};
+
+/** The library desk: find a person or a book, give it, take it back. */
+export default async function DeskPage({ searchParams }: { searchParams: Promise<Query> }) {
   const session = await requirePermission("library.circulation.manage");
   const sp = await searchParams;
-  const q = (sp.q ?? "").trim();
-  const userId = Number(sp.user) || 0;
-  const canMember = hasPermission(session, "library.member.manage");
+  const canManage = hasPermission(session, "library.member.manage");
+  if (sp.user) return <PersonView userId={Number(sp.user) || 0} sp={sp} canManage={canManage} />;
+  if (sp.copy) return <CopyView copyId={Number(sp.copy) || 0} sp={sp} canSeeBook={hasPermission(session, "library.catalog.view") || hasPermission(session, "library.catalog.manage")} />;
 
-  const [people, overview] = await Promise.all([
-    q && !userId ? searchPeople(q) : Promise.resolve([]),
-    userId ? getMemberOverview(userId) : Promise.resolve(null),
-  ]);
-  // A scanned ID card (admission no. / employee code) that matches one person exactly opens them directly.
-  if (q && !userId) {
-    const exact = people.filter((p) => p.code.toLowerCase() === q.toLowerCase());
-    if (exact.length === 1) redirect(`/library/circulation?user=${exact[0].userId}`);
-  }
-  const path = userId ? `/library/circulation?user=${userId}` : "/library/circulation";
-
+  const q = (sp.q ?? "").trim().slice(0, 100);
+  const [found, config, events] = await Promise.all([q ? find(q) : null, getLibraryConfig(), q ? [] : listToday()]);
   return (
-    <div className="mx-auto max-w-6xl space-y-6">
-      <PageHeader
-        title="Issue & return"
-        description="Scan an accession number to take a book back, or find a member to lend to."
-        backHref="/library"
+    <SkyPage>
+      <SkyHero
+        back={{ href: "/library" }}
+        badge="Library"
+        title="Issue & Return"
+        actions={canManage ? <RulesWindow key={JSON.stringify(config.loanRules)} rules={{ student: resolveLoanRule("student", config.loanRules), staff: resolveLoanRule("staff", config.loanRules) }} /> : undefined}
       />
-      <ErrorBanner message={sp.error} />
-      <SuccessBanner message={sp.notice} />
-
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <form action={returnBookAction} className="space-y-3 rounded-xl border border-slate-200 bg-white p-5">
-          <h2 className="text-sm font-semibold text-slate-900">Return a book</h2>
-          <input type="hidden" name="returnTo" value={path} />
-          <div>
-            <label className={labelCls} htmlFor="ret-acc">
-              Accession number
-            </label>
-            <input id="ret-acc" name="accessionNo" className={inputCls} autoComplete="off" required autoFocus={!userId} />
-          </div>
-          <details className="rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-700">
-            <summary className="cursor-pointer text-xs font-medium text-slate-600">Returned damaged?</summary>
-            <div className="mt-2 space-y-2">
-              <label className="flex items-center gap-2">
-                <input type="checkbox" name="damaged" /> Damaged: take the copy out of circulation
-              </label>
-              <div className="flex flex-wrap items-end gap-2">
-                <label className="space-y-1">
-                  <span className={labelCls}>Charge the student</span>
-                  <select name="damageCharge" defaultValue="none" className={inputCls}>
-                    <option value="none">No charge</option>
-                    <option value="amount">Repair charge (enter amount)</option>
-                    <option value="replacement">Replacement price of the copy</option>
-                  </select>
-                </label>
-                <label className="space-y-1">
-                  <span className={labelCls}>Repair charge (₹)</span>
-                  <input name="damageAmount" inputMode="decimal" className={`${inputCls} w-28`} />
-                </label>
-              </div>
-              <p className="text-xs text-slate-500">
-                Replacement uses the copy&apos;s recorded price, else the lost-book charge. Like other fines, only the member types set
-                in library settings (students by default) are charged; it goes on the fee invoice.
-              </p>
-            </div>
-          </details>
-          <button type="submit" className={primaryBtn}>
-            Return
-          </button>
-          <p className="text-xs text-slate-500">
-            Late returns are fined automatically and the fine goes on the student&apos;s fee invoice.
-          </p>
-        </form>
-
-        <form method="get" className="space-y-3 rounded-xl border border-slate-200 bg-white p-5">
-          <h2 className="text-sm font-semibold text-slate-900">Find a member</h2>
-          <div>
-            <label className={labelCls} htmlFor="q">
-              Name, admission no., roll no. or employee code (scan the ID card)
-            </label>
-            <input id="q" name="q" defaultValue={userId ? "" : q} className={inputCls} minLength={2} required />
-          </div>
-          <button type="submit" className={secondaryBtn}>
-            Search
-          </button>
-        </form>
-      </div>
-
-      {q && !userId ? (
-        <section>
-          <h2 className="mb-2 text-sm font-semibold text-slate-900">Matches for “{q}”</h2>
-          {people.length === 0 ? (
-            <p className="rounded-xl border border-slate-200 bg-white p-5 text-sm text-slate-500">
-              No student or staff login matches. Only people with a login account can borrow.
-            </p>
-          ) : (
-            <ul className="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white">
-              {people.map((p) => (
-                <li key={`${p.kind}-${p.userId}`}>
-                  <Link
-                    href={`/library/circulation?user=${p.userId}`}
-                    className="flex items-center justify-between px-4 py-3 text-sm hover:bg-slate-50"
-                  >
-                    <span className="font-medium text-slate-900">{p.name}</span>
-                    <span className="text-slate-500">
-                      {p.code} · {p.detail}
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-      ) : null}
-
-      {userId && !overview ? (
-        <p className="rounded-xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-800">
-          This login is not linked to a student or staff record, so it cannot borrow books.
-        </p>
-      ) : null}
-
-      {overview ? <MemberPanel overview={overview} path={path} canMember={canMember} /> : null}
-    </div>
+      <SkyBanner tone="error" message={sp.error} />
+      <SkyBanner tone="ok" message={sp.notice} />
+      <Form key={q} action={DESK_PATH} className={d.find} data-leaves="">
+        <div className={d.box}>
+          <Search size={18} aria-hidden />
+          <input name="q" autoFocus autoComplete="off" maxLength={100} defaultValue={q} placeholder="Name, roll number or book number" aria-label="Name, roll number or book number" className={sky.input} />
+        </div>
+        <button type="submit" className={`${sky.button} ${sky.primary}`}>
+          Find
+        </button>
+      </Form>
+      {found ? <Hits q={q} found={found} /> : <Today events={events} />}
+    </SkyPage>
   );
 }
 
-type Overview = NonNullable<Awaited<ReturnType<typeof getMemberOverview>>>;
+// ---- Finding ---------------------------------------------------------------------------
 
-function MemberPanel({ overview, path, canMember }: { overview: Overview; path: string; canMember: boolean }) {
-  const { person, member, rule, loans, history, reservations, fines, today } = overview;
-  const pendingFines = fines.filter((f) => f.status === "pending");
-  const blocked = member?.status === "blocked";
-  const expired = !!member?.validTill && member.validTill < today;
+/** What was typed or scanned. One clear hit opens at once. */
+async function find(q: string): Promise<Found> {
+  const [people, copies] = await Promise.all([findPeople(q), findCopies(q)]);
+  const same = (x: string | null) => x?.toLowerCase() === q.toLowerCase();
+  const person = people.filter((p) => same(p.code) || same(p.admissionNo));
+  const copy = copies.filter((c) => c.accessionNo === tidyAccession(q));
+  // Also when both have this number: then the list shows both.
+  if (person.length + copy.length === 1) {
+    if (copy[0]) redirect(copyPath(copy[0].copyId));
+    if (person[0].userId) redirect(personPath(person[0].userId));
+  }
+  if (person.length + copy.length === 0 && people.length + copies.length === 1) {
+    if (copies[0]) redirect(copyPath(copies[0].copyId));
+    if (people[0].userId) redirect(personPath(people[0].userId));
+  }
+  return { people, copies };
+}
 
+function Hits({ q, found: { people, copies } }: { q: string; found: Found }) {
+  if (people.length + copies.length === 0) {
+    return (
+      <SkyEmpty
+        icon={<Search size={22} aria-hidden />}
+        title={`Nobody and no copy found for “${q}”`}
+        action={
+          <Link href={`${BOOKS_PATH}?q=${encodeURIComponent(q)}`} className={small}>
+            Look for a title in Books
+          </Link>
+        }
+      />
+    );
+  }
   return (
-    <div className="space-y-6">
-      <section className="rounded-xl border border-slate-200 bg-white p-5">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h2 className="text-lg font-semibold text-slate-900">{person.name}</h2>
-            <p className="text-sm text-slate-500">
-              {person.code} · {person.kind === "student" ? "Student" : "Staff"}
-            </p>
+    <>
+      {people.length > 0 ? (
+        <section className={`${sky.card} ${sky.rise} ${b.card}`}>
+          <div className={b.head}>
+            <h2>People</h2>
           </div>
-          <div className="flex flex-wrap gap-2">
-            {!person.eligible ? (
-              <Badge color="red">{person.kind === "student" ? "No active enrollment" : "Staff not active"}</Badge>
-            ) : null}
-            {blocked ? <Badge color="red">Membership blocked</Badge> : null}
-            {expired ? <Badge color="red">Membership expired {formatIndiaDate(member!.validTill!)}</Badge> : null}
-            {!member ? <Badge color="slate">Not yet a member (created on first issue)</Badge> : null}
-            <Badge color="sky">
-              {loans.length} of {rule.maxBooks} books · {rule.loanDays}-day loans · {rule.maxRenewals} renewal
-              {rule.maxRenewals === 1 ? "" : "s"}
-            </Badge>
+          <ul className={d.hits}>
+            {people.map((p) => {
+              const line = (
+                <>
+                  <b>{p.name}</b>
+                  <span>{[p.code, p.userId ? p.detail : "No login yet, so no books"].filter(Boolean).join(" · ")}</span>
+                </>
+              );
+              return <li key={p.key}>{p.userId ? <Link href={personPath(p.userId)}>{line}</Link> : <div className={d.none}>{line}</div>}</li>;
+            })}
+          </ul>
+        </section>
+      ) : null}
+      {copies.length > 0 ? (
+        <section className={`${sky.card} ${sky.rise} ${b.card}`}>
+          <div className={b.head}>
+            <h2>Books</h2>
           </div>
-        </div>
-
-        <form action={issueBookAction} className="mt-4 flex flex-wrap items-end gap-3 border-t border-slate-100 pt-4">
-          <input type="hidden" name="memberUserId" value={person.userId} />
-          <div className="min-w-[220px] flex-1">
-            <label className={labelCls} htmlFor="issue-acc">
-              Issue a book: accession number
-            </label>
-            <input id="issue-acc" name="accessionNo" className={inputCls} autoComplete="off" required autoFocus />
-          </div>
-          <button type="submit" className={primaryBtn}>
-            Issue
-          </button>
-        </form>
-      </section>
-
-      <section>
-        <h3 className="mb-2 text-sm font-semibold text-slate-900">On loan ({loans.length})</h3>
-        {loans.length === 0 ? (
-          <p className="rounded-xl border border-slate-200 bg-white p-4 text-sm text-slate-500">Nothing on loan.</p>
-        ) : (
-          <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
-            <table className="w-full min-w-[860px] text-sm">
-              <thead>
-                <tr className={theadRow}>
-                  <th className="px-4 py-3">Book</th>
-                  <th className="px-4 py-3">Accession</th>
-                  <th className="px-4 py-3">Issued</th>
-                  <th className="px-4 py-3">Due</th>
-                  <th className="px-4 py-3">Renewed</th>
-                  <th className="px-4 py-3 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {loans.map((l) => (
-                  <tr key={l.issueId} className="align-top">
-                    <td className="px-4 py-3">
-                      <Link href={`/library/catalog/${l.bookId}`} className="font-medium text-teal-700 hover:underline">
-                        {l.title}
-                      </Link>
-                      {l.author ? <div className="text-xs text-slate-500">{l.author}</div> : null}
-                    </td>
-                    <td className="px-4 py-3 font-mono text-xs">{l.accessionNo}</td>
-                    <td className="px-4 py-3">{formatIndiaDate(l.issuedOn)}</td>
-                    <td className="px-4 py-3">
-                      <DueDate dueOn={l.dueOn} daysOverdue={l.daysOverdue} today={today} />
-                    </td>
-                    <td className="px-4 py-3">
-                      {l.renewCount} / {rule.maxRenewals}
-                    </td>
-                    <td className="px-4 py-3">
-                      <div className="flex flex-col items-end gap-2">
-                        <form action={renewLoanAction}>
-                          <input type="hidden" name="issueId" value={l.issueId} />
-                          <input type="hidden" name="returnTo" value={path} />
-                          <button type="submit" className={secondaryBtn}>
-                            Renew
-                          </button>
-                        </form>
-                        <form action={markLostAction} className="flex items-center gap-2">
-                          <input type="hidden" name="issueId" value={l.issueId} />
-                          <input type="hidden" name="returnTo" value={path} />
-                          <label className="flex items-center gap-1 text-xs text-slate-600">
-                            <input type="checkbox" name="confirm" /> confirm
-                          </label>
-                          <button type="submit" className={dangerBtn}>
-                            Mark lost
-                          </button>
-                        </form>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </section>
-
-      {reservations.length > 0 ? (
-        <section>
-          <h3 className="mb-2 text-sm font-semibold text-slate-900">Reservations</h3>
-          <ul className="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white text-sm">
-            {reservations.map((r) => (
-              <li key={r.reservationId} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
-                <div>
-                  <Link href={`/library/catalog/${r.bookId}`} className="font-medium text-teal-700 hover:underline">
-                    {r.title}
-                  </Link>
-                  <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-500">
-                    <ReservationBadge status={r.status} />
-                    {r.status === "ready" ? (
-                      <span>
-                        Copy {r.accessionNo} on the hold shelf until {r.expiresOn ? formatIndiaDate(r.expiresOn) : "—"}. Issue
-                        it with the accession number above.
-                      </span>
-                    ) : (
-                      <span>
-                        Reserved {formatIndiaDate(r.reservedOn)}
-                        {r.queuePosition ? ` · #${r.queuePosition} in the queue` : ""}
-                      </span>
-                    )}
-                  </div>
-                </div>
-                <form action={staffCancelReservationAction}>
-                  <input type="hidden" name="reservationId" value={r.reservationId} />
-                  <input type="hidden" name="returnTo" value={path} />
-                  <button type="submit" className={dangerBtn}>
-                    Cancel
-                  </button>
-                </form>
+          <ul className={d.hits}>
+            {copies.map((c) => (
+              <li key={c.copyId}>
+                <Link href={copyPath(c.copyId)}>
+                  <b>{c.title}</b>
+                  <span>
+                    {c.accessionNo} · {c.loan ? `With ${c.loan.name}` : (COPY_STATUS_LABELS[c.status as CopyStatus] ?? c.status)}
+                  </span>
+                </Link>
               </li>
             ))}
           </ul>
         </section>
       ) : null}
+    </>
+  );
+}
 
-      {fines.length > 0 ? (
-        <section>
-          <h3 className="mb-2 text-sm font-semibold text-slate-900">
-            Fines
-            {pendingFines.length > 0 ? (
-              <span className="ml-2 font-normal text-amber-700">
-                {pendingFines.length} not yet billed ·{" "}
-                <Link href="/library/overdue" className="underline">
-                  review
-                </Link>
-              </span>
-            ) : null}
-          </h3>
-          <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
-            <table className="w-full min-w-[640px] text-sm">
+function Today({ events }: { events: DeskEvent[] }) {
+  if (events.length === 0) return <SkyEmpty icon={<BookOpenCheck size={22} aria-hidden />} title="No book given or returned today" />;
+  const count = (what: DeskEvent["what"]) => events.filter((e) => e.what === what).length;
+  const today = todayKolkataIso();
+  return (
+    <section className={`${sky.card} ${sky.rise} ${b.card}`}>
+      <div className={b.head}>
+        <h2>Today</h2>
+        <span className={b.sub}>
+          {count("given")} given · {count("returned")} returned{count("lost") > 0 ? ` · ${count("lost")} lost` : ""}
+        </span>
+      </div>
+      <div className={sky.tableWrap}>
+        <table className={sky.table}>
+          <thead>
+            <tr>
+              <th scope="col">Book</th>
+              <th scope="col">Person</th>
+              <th scope="col">What</th>
+              <th scope="col">Time</th>
+              <th scope="col" aria-label="Undo" />
+            </tr>
+          </thead>
+          <tbody>
+            {events.map((e) => (
+              <tr key={`${e.what}${e.issueId}`}>
+                <td>
+                  <b>{e.title}</b>
+                  <span className={b.sub}>{e.accessionNo}</span>
+                </td>
+                <td data-label="Person">
+                  <Link href={personPath(e.userId)} className={b.book}>
+                    {e.name}
+                  </Link>
+                </td>
+                <td data-label="What">
+                  <span className={`${sky.pill} ${WHAT[e.what].tone}`}>{WHAT[e.what].label}</span>
+                  {e.date !== today ? <span className={b.sub}>for {formatIndiaDate(e.date)}</span> : null}
+                </td>
+                <td data-label="Time">{formatIstDateTime(e.at).split(", ").at(-1)}</td>
+                <td className={b.right}>{e.canUndo ? <Undo issueId={e.issueId} what={e.what} book={`${e.title} (${e.accessionNo}), ${e.name}`} /> : null}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}
+
+// ---- One person ------------------------------------------------------------------------
+
+async function PersonView({ userId, sp, canManage }: { userId: number; sp: Query; canManage: boolean }) {
+  const [m, events] = await Promise.all([userId > 0 ? getMemberOverview(userId) : null, listToday()]);
+  if (!m) notFound();
+  const { person, member, rule, config, loans, history, reservations, fines, today } = m;
+  const about = await getDeskPerson(person);
+  const student = person.kind === "student";
+  const blocked = member?.status === "blocked";
+  const fine = fineRule(person.kind, config);
+  const undo = (issueId: number, back: boolean) => events.find((e) => e.issueId === issueId && e.canUndo && (e.what !== "given") === back);
+  const why = !person.eligible
+    ? `${person.name} is not ${student ? "studying" : "working"} here now. Books can only be taken back.`
+    : blocked
+      ? `${person.name} is blocked and can't take books.`
+      : loans.length >= rule.maxBooks
+        ? `${person.name} has ${loans.length} ${loans.length === 1 ? "book" : "books"}, the most allowed at a time.`
+        : null;
+  return (
+    <SkyPage>
+      <SkyHero
+        back={{ href: DESK_PATH }}
+        badge="Issue & Return"
+        badgeText={!person.eligible ? "Not here now" : blocked ? "Blocked" : undefined}
+        title={person.name}
+        actions={
+          <>
+            {canManage ? <MemberWindow key={`${member?.status}${member?.maxBooks}`} userId={userId} blocked={blocked} maxBooks={member?.maxBooks ?? 0} usual={resolveLoanRule(person.kind, config.loanRules).maxBooks} /> : null}
+            <Link href={cardPath(userId)} className={`${sky.button} ${sky.ghost}`}>
+              <Printer size={15} aria-hidden /> Borrower page
+            </Link>
+            <Link href={DESK_PATH} className={`${sky.button} ${sky.ghost}`}>
+              <UserRound size={15} aria-hidden /> Next person
+            </Link>
+          </>
+        }
+      />
+      <SkyBanner tone="error" message={sp.error} />
+      <SkyBanner tone="ok" message={sp.notice} />
+
+      <div className={a.stack}>
+        <section className={`${sky.card} ${sky.cardPad} ${sky.rise}`}>
+          <div className={a.profile}>
+            {about.photoUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={about.photoUrl} alt="" className={a.bigPhoto} />
+            ) : (
+              <div className={a.noPhoto}>No photo</div>
+            )}
+            <dl className={a.facts}>
+              <Fact label={student ? "Course and year" : "Designation"} value={about.detail} />
+              <Fact label={student ? "Roll number" : "Employee code"} value={person.code} />
+              {student ? <Fact label="Batch" value={about.batchName} /> : null}
+              <Fact label="Books now" value={`${loans.length} of ${rule.maxBooks}`} />
+            </dl>
+          </div>
+        </section>
+
+        <section className={`${sky.card} ${sky.cardPad} ${sky.rise}`}>
+          <div className={a.cardHead}>
+            <h2>Give a book</h2>
+          </div>
+          {why ? <p className={d.why}>{why}</p> : <GiveBook key={loans.map((l) => l.issueId).join()} userId={userId} name={person.name} today={today} />}
+        </section>
+      </div>
+
+      {loans.length > 0 ? (
+        <section className={`${sky.card} ${sky.rise} ${b.card}`}>
+          <div className={b.head}>
+            <h2>With {person.name} now</h2>
+          </div>
+          <div className={sky.tableWrap}>
+            <table className={sky.table}>
               <thead>
-                <tr className={theadRow}>
-                  <th className="px-4 py-3">Date</th>
-                  <th className="px-4 py-3">Book</th>
-                  <th className="px-4 py-3">Reason</th>
-                  <th className="px-4 py-3 text-right">Amount</th>
-                  <th className="px-4 py-3">Status</th>
+                <tr>
+                  <th scope="col">Book</th>
+                  <th scope="col">Given on</th>
+                  <th scope="col">Due on</th>
+                  <th scope="col" aria-label="Actions" />
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
-                {fines.map((f) => (
-                  <tr key={f.fineId}>
-                    <td className="px-4 py-3">{formatIstDateTime(f.createdAt).split(",")[0]}</td>
-                    <td className="px-4 py-3">
-                      {f.title} <span className="font-mono text-xs text-slate-500">{f.accessionNo}</span>
+              <tbody>
+                {loans.map((l) => {
+                  const mayRenew = person.eligible && !blocked && rule.loanDays !== null && l.daysOverdue === 0 && l.renewCount < rule.maxRenewals;
+                  const mistake = undo(l.issueId, false);
+                  return (
+                    <tr key={l.issueId}>
+                      <td>
+                        <b>{l.title}</b>
+                        <span className={b.sub}>{[l.accessionNo, l.author].filter(Boolean).join(" · ")}</span>
+                      </td>
+                      <td data-label="Given on">{formatIndiaDate(l.issuedOn)}</td>
+                      <td data-label="Due on">
+                        {l.dueOn ? formatIndiaDate(l.dueOn) : "No due date"}
+                        {l.daysOverdue > 0 ? <span className={d.late}>{l.daysOverdue === 1 ? "1 day" : `${l.daysOverdue} days`} late</span> : null}
+                        {l.renewCount > 0 ? <span className={b.sub}>Renewed {l.renewCount === 1 ? "once" : `${l.renewCount} times`}</span> : null}
+                      </td>
+                      <td className={b.right}>
+                        <div className={d.buttons}>
+                          {mistake ? <Undo issueId={l.issueId} what="given" book={`${l.title} (${l.accessionNo})`} userId={userId} /> : null}
+                          <LostBook loan={l} fine={fine} suggested={suggested(l.price, config)} today={today} userId={userId} />
+                          {mayRenew ? <RenewBook loan={l} userId={userId} /> : null}
+                          <ReturnBook loan={l} fine={fine} today={today} userId={userId} />
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      ) : null}
+
+      {reservations.length > 0 ? (
+        <section className={`${sky.card} ${sky.rise} ${b.card}`}>
+          <div className={b.head}>
+            <h2>Reserved</h2>
+          </div>
+          <div className={sky.tableWrap}>
+            <table className={sky.table}>
+              <tbody>
+                {reservations.map((r) => (
+                  <tr key={r.reservationId}>
+                    <td>
+                      <b>{r.title}</b>
                     </td>
-                    <td className="px-4 py-3 text-slate-600">{f.reason ?? "—"}</td>
-                    <td className="px-4 py-3 text-right">{formatRupees(Number(f.amount))}</td>
-                    <td className="px-4 py-3">
-                      <FineBadge status={f.status} />
+                    <td data-label="Now">{r.status === "ready" ? `Copy ${r.accessionNo} is kept until ${formatIndiaDate(r.expiresOn)}` : `Number ${r.queuePosition} in the queue`}</td>
+                    <td className={b.right}>
+                      <form action={staffCancelReservationAction}>
+                        <input type="hidden" name="reservationId" value={r.reservationId} />
+                        <input type="hidden" name="returnTo" value={personPath(userId)} />
+                        <ConfirmSubmit title="Cancel this reservation?" message={`${person.name} is taken off the queue for this book.`} confirmLabel="Cancel reservation" triggerClassName={small}>
+                          Cancel
+                        </ConfirmSubmit>
+                      </form>
                     </td>
                   </tr>
                 ))}
@@ -352,64 +347,116 @@ function MemberPanel({ overview, path, canMember }: { overview: Overview; path: 
       ) : null}
 
       {history.length > 0 ? (
-        <section>
-          <h3 className="mb-2 text-sm font-semibold text-slate-900">Recent history</h3>
-          <ul className="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white text-sm">
-            {history.map((h) => (
-              <li key={h.issueId} className="flex flex-wrap justify-between gap-2 px-4 py-2">
-                <span>
-                  {h.title} <span className="font-mono text-xs text-slate-500">{h.accessionNo}</span>
-                </span>
-                <span className="text-slate-500">
-                  {formatIndiaDate(h.issuedOn)} →{" "}
-                  {h.status === "lost" ? "lost" : h.returnedOn ? formatIndiaDate(h.returnedOn) : "—"}
-                </span>
-              </li>
-            ))}
-          </ul>
+        <section className={`${sky.card} ${sky.rise} ${b.card}`}>
+          <div className={b.head}>
+            <h2>Earlier books</h2>
+          </div>
+          <div className={sky.tableWrap}>
+            <table className={sky.table}>
+              <thead>
+                <tr>
+                  <th scope="col">Book</th>
+                  <th scope="col">Given on</th>
+                  <th scope="col">Came back on</th>
+                  <th scope="col">To pay</th>
+                  <th scope="col" aria-label="Undo" />
+                </tr>
+              </thead>
+              <tbody>
+                {history.map((l) => {
+                  const mistake = undo(l.issueId, true);
+                  return (
+                    <tr key={l.issueId}>
+                      <td>
+                        <b>{l.title}</b>
+                        <span className={b.sub}>{l.accessionNo}</span>
+                      </td>
+                      <td data-label="Given on">{formatIndiaDate(l.issuedOn)}</td>
+                      <td data-label="Came back on">{l.status === "lost" ? <span className={`${sky.pill} ${sky.pillRed}`}>Lost</span> : l.returnedOn ? formatIndiaDate(l.returnedOn) : "–"}</td>
+                      <td data-label="To pay">
+                        {fines.filter((f) => f.issueId === l.issueId && f.status !== "waived").map((f) => (
+                          <span key={f.fineId} style={{ display: "block" }}>
+                            {formatRupees(f.amount)}
+                            <span className={b.sub}>
+                              {REASON[f.reason ?? ""] ?? "Fine"}, {(FINE_STATUS_LABELS[f.status] ?? f.status).toLowerCase()}
+                            </span>
+                          </span>
+                        ))}
+                      </td>
+                      <td className={b.right}>{mistake ? <Undo issueId={l.issueId} what={mistake.what} book={`${l.title} (${l.accessionNo})`} userId={userId} /> : null}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         </section>
       ) : null}
+    </SkyPage>
+  );
+}
 
-      {canMember ? (
-        <form action={updateMemberAction} className="space-y-3 rounded-xl border border-slate-200 bg-white p-5">
-          <h3 className="text-sm font-semibold text-slate-900">Membership</h3>
-          <input type="hidden" name="memberUserId" value={person.userId} />
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <div>
-              <label className={labelCls} htmlFor="m-status">
-                Status
-              </label>
-              <select id="m-status" name="status" defaultValue={member?.status ?? "active"} className={inputCls}>
-                <option value="active">Active</option>
-                <option value="blocked">Blocked</option>
-              </select>
-            </div>
-            <div>
-              <label className={labelCls} htmlFor="m-max">
-                Book limit (0 = default for {person.kind})
-              </label>
-              <input
-                id="m-max"
-                name="maxBooks"
-                type="number"
-                min={0}
-                max={50}
-                defaultValue={member?.maxBooks ?? 0}
-                className={inputCls}
-              />
-            </div>
-            <div>
-              <label className={labelCls} htmlFor="m-valid">
-                Valid till (blank = no expiry)
-              </label>
-              <input id="m-valid" name="validTill" type="date" defaultValue={member?.validTill ?? ""} className={inputCls} />
-            </div>
-          </div>
-          <button type="submit" className={secondaryBtn}>
-            Save membership
-          </button>
-        </form>
-      ) : null}
-    </div>
+// ---- One copy --------------------------------------------------------------------------
+
+async function CopyView({ copyId, sp, canSeeBook }: { copyId: number; sp: Query; canSeeBook: boolean }) {
+  const [c, config] = await Promise.all([copyId > 0 ? getCopy(copyId) : null, getLibraryConfig()]);
+  if (!c) notFound();
+  const today = todayKolkataIso();
+  const late = c.loan?.dueOn ? daysBetween(c.loan.dueOn, today) : 0;
+  return (
+    <SkyPage>
+      <SkyHero
+        back={{ href: DESK_PATH }}
+        badge="Issue & Return"
+        badgeText={c.accessionNo}
+        title={c.title}
+        actions={
+          <>
+            {canSeeBook ? (
+              <Link href={`${BOOKS_PATH}/${c.bookId}`} className={`${sky.button} ${sky.ghost}`}>
+                Open the book
+              </Link>
+            ) : null}
+            <Link href={DESK_PATH} className={`${sky.button} ${sky.ghost}`}>
+              Next book
+            </Link>
+            {c.loan ? <ReturnBook loan={{ ...c.loan, title: c.title, accessionNo: c.accessionNo }} fine={fineRule(c.loan.kind, config)} today={today} main /> : null}
+          </>
+        }
+      />
+      <SkyBanner tone="error" message={sp.error} />
+      <SkyBanner tone="ok" message={sp.notice} />
+      <section className={`${sky.card} ${sky.cardPad} ${sky.rise}`}>
+        <dl className={b.facts}>
+          {c.loan ? (
+            <>
+              <div>
+                <dt>With</dt>
+                <dd>
+                  <Link href={personPath(c.loan.userId)} className={b.book}>
+                    {c.loan.name}
+                  </Link>
+                </dd>
+              </div>
+              <Fact label="Given on" value={formatIndiaDate(c.loan.issuedOn)} />
+              <div>
+                <dt>Due on</dt>
+                <dd>
+                  {c.loan.dueOn ? formatIndiaDate(c.loan.dueOn) : "No due date"}
+                  {late > 0 ? <span className={d.late}>{late === 1 ? "1 day" : `${late} days`} late</span> : null}
+                </dd>
+              </div>
+            </>
+          ) : (
+            <Fact label="Where it is" value={c.hold ? `Kept for ${c.hold.name}${c.hold.until ? ` until ${formatIndiaDate(c.hold.until)}` : ""}` : (COPY_STATUS_LABELS[c.status as CopyStatus] ?? c.status)} />
+          )}
+          {c.author ? <Fact label="Author" value={c.author} /> : null}
+          {c.edition ? <Fact label="Edition" value={c.edition} /> : null}
+          {c.rack ? <Fact label="Rack" value={c.rack} /> : null}
+        </dl>
+        {!c.loan && c.isReference ? <p className={a.remarks}>Reference only, it stays in the library.</p> : null}
+        {!c.loan && !c.isReference && (c.status === "available" || c.status === "on_hold") ? <p className={a.remarks}>To give it, find the person first.</p> : null}
+      </section>
+    </SkyPage>
   );
 }

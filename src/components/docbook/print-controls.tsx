@@ -9,12 +9,12 @@ import { PrintButton } from "@/components/students/print-button";
 export function DocbookPrintControls({
   studentId,
   studentName,
-  admissionNo,
+  rollNo,
   backHref,
 }: {
   studentId: number;
   studentName: string;
-  admissionNo: string;
+  rollNo: string;
   backHref: string;
 }) {
   return (
@@ -23,7 +23,7 @@ export function DocbookPrintControls({
         <SkyHero
           back={{ href: backHref }}
           badge="Docbook"
-          badgeText={admissionNo}
+          badgeText={rollNo}
           title={studentName}
           actions={
             <>

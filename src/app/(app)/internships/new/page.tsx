@@ -85,7 +85,7 @@ export default async function NewInternshipsPage({ searchParams }: { searchParam
                     <label className="flex items-center gap-2 text-sm text-slate-700">
                       <input type="checkbox" name="enrollmentId" value={c.enrollmentId} defaultChecked />
                       {c.name}
-                      <span className="text-xs text-slate-500">{[c.admissionNo, c.rollNo ? `Roll ${c.rollNo}` : null, c.batchName].filter(Boolean).join(" · ")}</span>
+                      <span className="text-xs text-slate-500">{[c.rollNo ?? c.admissionNo, c.batchName].filter(Boolean).join(" · ")}</span>
                     </label>
                   </li>
                 ))}

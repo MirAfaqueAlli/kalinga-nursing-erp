@@ -342,10 +342,10 @@ export function yearSheet(p: { college: string; title: string; rows: readonly Fe
   const all = sumFees(p.rows);
   rows.push(["Total", "", "", all.students, ...money(all)]);
   strong();
-  rows.push([], ["Student", "Admission no.", "Batch", "Year", "Total fees (₹)", "Paid (₹)", "Left (₹)", "Overdue (₹)", "Note"]);
+  rows.push([], ["Student", "Roll no.", "Batch", "Year", "Total fees (₹)", "Paid (₹)", "Left (₹)", "Overdue (₹)", "Note"]);
   strong();
   for (const r of p.rows) {
-    rows.push([r.name, r.admissionNo, r.batchName, yearLabel(r.yearNo), r.netTotal, r.totalPaid, r.totalDue, r.overdue, hasNoBill(r) ? "No bill yet" : ""]);
+    rows.push([r.name, r.rollNo ?? "", r.batchName, yearLabel(r.yearNo), r.netTotal, r.totalPaid, r.totalDue, r.overdue, hasNoBill(r) ? "No bill yet" : ""]);
   }
   return { name: "Fees of the year", rows, bold, widths: [30, 26, 22, 14, 16, 16, 16, 16, 14] };
 }

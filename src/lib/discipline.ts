@@ -45,7 +45,10 @@ import { dispatchOutboxIds, queueMessageIfActive } from "@/lib/messaging/outbox"
 import { utcNowSql } from "@/lib/notice-rules";
 import { PhotoError, storePhotos } from "@/lib/photo-files";
 import { askRefund, RefundError } from "@/lib/refunds";
+import { studentNo } from "@/lib/roll-no";
 import { getSetting } from "@/lib/settings";
+import { pickStudent } from "@/lib/student-pick-rules";
+import { listStudentPicks } from "@/lib/student-picks";
 import { sendUpdate } from "@/lib/user-updates";
 
 export const DISCIPLINE_PATH = "/discipline";
@@ -106,19 +109,18 @@ async function peopleWith(code: string): Promise<number[]> {
   return [...new Set((usual.length > 0 ? usual : rows).map((r) => r.userId))];
 }
 
-/** "Asha Das (KNC/26/014)" of everybody who studies here. */
-export async function listStudentNames(): Promise<string[]> {
-  const rows = await db.select({ name: student.name, no: student.admissionNo }).from(student).where(inArray(student.status, HERE)).orderBy(asc(student.name));
-  return rows.map((r) => `${r.name} (${r.no})`);
-}
+/** Everybody who studies here, as in the list of the box. */
+const studentPicks = () => listStudentPicks(inArray(student.status, HERE));
+export const listStudentNames = async (): Promise<string[]> => (await studentPicks()).map((x) => x.label);
 
-async function studentToReport(admissionNo: string) {
-  const [r] = admissionNo
+async function studentToReport(typed: string) {
+  const who = pickStudent(typed, await studentPicks());
+  const [r] = who
     ? await db
         .select({ enrollmentId: enrollment.enrollmentId, name: student.name, userId: student.userId })
         .from(student)
         .innerJoin(enrollment, eq(enrollment.studentId, student.studentId))
-        .where(and(eq(student.admissionNo, admissionNo), inArray(student.status, HERE)))
+        .where(eq(student.studentId, who.studentId))
         .orderBy(sql`${enrollment.status} = 'active' DESC`, desc(enrollment.enrollmentId))
         .limit(1)
     : [];
@@ -193,7 +195,7 @@ const cols = {
   studentName: student.name,
   studentUserId: student.userId,
   studentStatus: student.status,
-  admissionNo: student.admissionNo,
+  studentNo,
   batchId: batch.batchId,
   batchName: batch.name,
 };
@@ -310,7 +312,7 @@ export async function listCases(f: CaseFilter): Promise<CaseListRow[]> {
     f.batchId ? eq(enrollment.batchId, f.batchId) : undefined,
     f.from ? gte(disciplineCase.reportedOn, f.from) : undefined,
     f.to ? lte(disciplineCase.reportedOn, f.to) : undefined,
-    f.q ? or(sql`${disciplineCase.caseNo} LIKE ${like}`, sql`${disciplineCase.title} LIKE ${like}`, sql`${student.name} LIKE ${like}`, sql`${student.admissionNo} LIKE ${like}`) : undefined,
+    f.q ? or(sql`${disciplineCase.caseNo} LIKE ${like}`, sql`${disciplineCase.title} LIKE ${like}`, sql`${student.name} LIKE ${like}`, sql`${student.admissionNo} LIKE ${like}`, sql`${studentNo} LIKE ${like}`) : undefined,
   );
   return (await caseQuery().where(where).orderBy(desc(disciplineCase.reportedOn), desc(disciplineCase.caseId))).map(short);
 }
@@ -492,11 +494,11 @@ const note = (tx: Tx, caseId: number, userId: number, kind: string, body: string
 const audit = (tx: Tx, userId: number, step: string, c: { caseId: number; status: string }, now: Record<string, unknown>) =>
   recordAudit({ userId, action: `discipline.${step}`, entityName: "discipline_case", entityId: c.caseId, oldValue: { status: c.status }, newValue: now }, tx);
 
-export async function reportCase(x: { admissionNo: string; kindId: number; title: string; description: string; happenedOn: string; files: readonly File[]; userId: number }): Promise<{ caseId: number; caseNo: string }> {
+export async function reportCase(x: { student: string; kindId: number; title: string; description: string; happenedOn: string; files: readonly File[]; userId: number }): Promise<{ caseId: number; caseNo: string }> {
   const today = todayKolkataIso();
   const why = reportError({ ...x, today, files: x.files.length });
   if (why) throw new DisciplineError(why);
-  const [who, lists] = await Promise.all([studentToReport(x.admissionNo), getDisciplineLists()]);
+  const [who, lists] = await Promise.all([studentToReport(x.student), getDisciplineLists()]);
   if (who.userId === x.userId) throw new DisciplineError("You can't report yourself.");
   if (!lists.kinds.some((k) => k.valueId === x.kindId)) throw new DisciplineError("Choose what it is about.");
   const files = await storeFiles(x.files, true);

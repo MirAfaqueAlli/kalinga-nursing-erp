@@ -195,10 +195,6 @@
   height: 28px;
   min-width: 66px;
 }
-.year .reg {
-  min-width: 110px;
-  padding-inline: 8px;
-}
 .year :is(.subject, .start) {
   border-left-width: 1px;
 }
@@ -289,10 +285,6 @@
   .year thead .pct {
     position: static;
   }
-  /* On paper and in Excel. */
-  .year .reg {
-    display: none;
-  }
 }
 
 /* ---- Paper: A4 across ---- */
@@ -367,11 +359,6 @@
   .year .part {
     height: 15px;
     font-size: 8px;
-  }
-  .year .reg {
-    display: table-cell;
-    min-width: 0;
-    padding-inline: 4px;
   }
   .year .pct {
     min-width: 0;

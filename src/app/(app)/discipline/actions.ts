@@ -6,7 +6,6 @@ import { redirect } from "next/navigation";
 import { requireAnyPermission, requireAuth } from "@/lib/auth";
 import { answerCase, CASES_PATH, DISCIPLINE_PATH, DISCIPLINE_REPORT, DisciplineError, getCaseViewer, MY_DISCIPLINE_PATH, readDecision, reportCase, REPORTS_PATH, stepCase } from "@/lib/discipline";
 import type { StaffStep } from "@/lib/discipline-rules";
-import { admissionNoOf } from "@/lib/grievance-rules";
 import { isUploadFile } from "@/lib/storage";
 
 type State = { error: string } | null;
@@ -37,7 +36,7 @@ export async function reportCaseAction(_: State, f: FormData): Promise<State> {
   let saved: { caseId: number; caseNo: string };
   try {
     saved = await reportCase({
-      admissionNo: admissionNoOf(text(f, "student")),
+      student: text(f, "student"),
       kindId: idOf(f, "kind"),
       title: line(f, "title"),
       description: text(f, "description"),

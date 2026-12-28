@@ -7,6 +7,7 @@ import { addDaysIsoUtc } from "@/lib/fee-calc";
 import { isFeeSet } from "@/lib/fee-set";
 import { hasNoBill, yearsWithoutFees, type FeeRow } from "@/lib/fees-overview-rules";
 import { ordinalYear } from "@/lib/batch-rules";
+import { rollNoShown } from "@/lib/roll-no";
 import { isVoided } from "@/lib/void-payments";
 
 /** Who sees the college's fee figures. */
@@ -23,7 +24,7 @@ export async function loadFeeRows(): Promise<FeeRow[]> {
       studentId: student.studentId,
       name: student.name,
       admissionNo: student.admissionNo,
-      rollNo: enrollment.rollNo,
+      rollNo: rollNoShown,
       programmeId: programme.programmeId,
       programmeName: programme.name,
       batchId: batch.batchId,

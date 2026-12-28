@@ -347,9 +347,10 @@ export const PERMISSION_DESCRIPTIONS: Record<string, string> = {
   "library.catalog.view": "View the library catalog with copies, accession numbers, rack locations and holds",
   "library.catalog.manage": "Add and edit books, categories and copies; mark copies damaged, lost or withdrawn",
   "library.circulation.manage": "Issue, return and renew books, and manage reservations for members",
-  "library.member.manage": "Block or unblock library members and set their book limits",
-  "library.fine.waive": "Waive library fines that are not yet on a fee invoice",
-  "library.report.view": "View overdue loans, fines and library statistics",
+  "library.member.manage": "Block or unblock library members, set their book limits and change the lending rules",
+  "library.fine.waive": "Take a library amount off that is not on the student's fees yet, with a reason",
+  "library.fine.unbill": "Take a library amount off a student's fees again, with a reason",
+  "library.report.view": "View the books that are out, late books, library amounts and stock checks",
   "exams.exam.view": "View exams, their papers, dates and hall-ticket status",
   "exams.exam.manage": "Create exams, set paper dates, and change exam status",
   "exams.mark.enter": "Enter marks for papers of course offerings you teach or coordinate",
@@ -504,6 +505,7 @@ export const LIBRARY_PERMISSIONS = [
   "library.circulation.manage",
   "library.member.manage",
   "library.fine.waive",
+  "library.fine.unbill",
   "library.report.view",
 ] as const;
 
@@ -710,8 +712,9 @@ const PRINCIPAL_NO_HOD_SCOPE: ReadonlySet<Permission> = new Set<Permission>([
  * Accounts asks for a refund and pays it, and the Exam Cell or the Principal approves.
  * Nobody can give a discount (the college, 2026-12-25).
  * A closed cash day is opened again by the Principal, never by those who count the cash.
+ * A library amount comes off the fees again only by the Principal (2026-12-28).
  */
-const OTHERS_DECIDE: ReadonlySet<Permission> = new Set<Permission>(["fees.refund.approve", "fees.dayclose.reopen"]);
+const OTHERS_DECIDE: ReadonlySet<Permission> = new Set<Permission>(["fees.refund.approve", "fees.dayclose.reopen", "library.fine.unbill"]);
 
 /** A role's list less the given codes. */
 const without = (codes: readonly Permission[], ...drop: ReadonlySet<Permission>[]): Permission[] =>
@@ -1102,7 +1105,7 @@ export const ROLE_PERMISSIONS: Record<string, readonly string[]> = {
     "student.batch.view",
     "student.profile.view",
     "academics.calendar.view",
-    ...LIBRARY_PERMISSIONS,
+    ...without(LIBRARY_PERMISSIONS, OTHERS_DECIDE),
   ]),
   "Office Staff": readonly([
     "communication.notice.view",

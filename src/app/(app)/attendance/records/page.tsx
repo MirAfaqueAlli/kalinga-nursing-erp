@@ -76,7 +76,7 @@ export default async function AttendanceRecordsPage({
           action={RECORDS_PATH}
           hidden={{}}
           q={q}
-          searchPlaceholder="Name, admission no. or roll no."
+          searchPlaceholder="Name or roll no."
           selects={[
             {
               name: "batchId",

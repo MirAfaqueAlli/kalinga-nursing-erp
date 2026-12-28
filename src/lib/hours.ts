@@ -39,6 +39,7 @@ import {
 } from "@/lib/hours-rules";
 import type { HourTally, MissedItem } from "@/lib/hours-sheet-rules";
 import { getMaster, type MasterValueDTO } from "@/lib/masters";
+import { rollNoShown } from "@/lib/roll-no";
 import { formatTimeShort } from "@/lib/timetable-rules";
 import { getSetting } from "@/lib/settings";
 
@@ -590,7 +591,6 @@ export type StudentHoursReportDTO = {
   studentId: number;
   studentName: string;
   admissionNo: string;
-  councilEnrollmentNo: string | null;
   programmeId: number | null;
   programmeName: string | null;
   durationYears: number;
@@ -662,7 +662,6 @@ export async function getHoursReport(
       studentId: student.studentId,
       name: student.name,
       admissionNo: student.admissionNo,
-      councilEnrollmentNo: student.councilEnrollmentNo,
     })
     .from(student)
     .where(eq(student.studentId, resolvedStudentId))
@@ -681,7 +680,7 @@ export async function getHoursReport(
         batchName: batch.name,
         ayId: enrollment.ayId,
         ayLabel: academicYear.label,
-        rollNo: enrollment.rollNo,
+        rollNo: rollNoShown,
         programmeId: programme.programmeId,
         programmeName: programme.name,
         durationYears: programme.durationYears,
@@ -801,7 +800,6 @@ export async function getHoursReport(
     studentId: st.studentId,
     studentName: st.name,
     admissionNo: st.admissionNo,
-    councilEnrollmentNo: st.councilEnrollmentNo,
     programmeId,
     programmeName: primaryProg?.programmeName ?? null,
     durationYears,

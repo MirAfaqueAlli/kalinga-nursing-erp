@@ -41,7 +41,7 @@ export default async function BatchHoursPage({
   const q = typeof sp.q === "string" ? sp.q.trim().slice(0, 100) : "";
   const onlyMissed = sp.show === "missed";
   const students = chooseStudents(open.students, onlyMissed ? "missed" : "all").filter((x) =>
-    findsStudent(q, { name: x.name, numbers: [x.rollNo, x.admissionNo, x.regNo] }),
+    findsStudent(q, { name: x.name, numbers: [x.rollNo, x.admissionNo] }),
   );
   const missed = open.students.filter((x) => x.total.missed > 0).length;
   const base = { ...batchQuery(open), ...(subject ? { ccId: String(subject.ccId) } : {}), ...(onlyMissed ? { show: "missed" } : {}) };

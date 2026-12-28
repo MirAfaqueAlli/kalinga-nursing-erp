@@ -116,8 +116,7 @@ export default async function CaseStudiesPage({
                       {c.studentName}
                     </Link>{" "}
                     <span className="text-xs text-slate-500">
-                      {c.rollNo ? `Roll ${c.rollNo} · ` : ""}
-                      {c.admissionNo} · {c.areaName}, {c.hospitalName} ({formatIndiaDate(c.postingStart)} –{" "}
+                      {c.rollNo ?? c.admissionNo} · {c.areaName}, {c.hospitalName} ({formatIndiaDate(c.postingStart)} –{" "}
                       {formatIndiaDate(c.postingEnd)})
                     </span>
                   </div>

@@ -111,7 +111,7 @@ export default async function YearReportPage({ searchParams }: { searchParams: P
                           <tr key={s.enrollmentId}>
                             <td>
                               {opensStudents ? <Link href={`${FEES_STUDENTS_PATH}/${s.enrollmentId}`}>{s.name}</Link> : s.name}
-                              <small className={f.sub}>{s.admissionNo}</small>
+                              <small className={f.sub}>{s.rollNo ?? s.admissionNo}</small>
                               {hasNoBill(s) ? <small className={f.late}>No bill yet</small> : null}
                             </td>
                             {[s.netTotal, s.totalPaid, s.totalDue, s.overdue].map((n, i) => (
@@ -170,7 +170,7 @@ export default async function YearReportPage({ searchParams }: { searchParams: P
                   <>
                     {s.name}{" "}
                     <small>
-                      {s.admissionNo}
+                      {s.rollNo ?? s.admissionNo}
                       {hasNoBill(s) ? ", no bill yet" : ""}
                     </small>
                   </>,

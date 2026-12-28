@@ -189,7 +189,6 @@ export async function updateStudentBasics(formData: FormData): Promise<void> {
     phone: emptyToNull(formData.get("phone")),
     email: emptyToNull(formData.get("email")),
     photoUrl,
-    councilEnrollmentNo: emptyToNull(formData.get("councilEnrollmentNo")),
     admissionDate:
       emptyToNull(formData.get("admissionDate")) ?? oldRow.admissionDate,
   };

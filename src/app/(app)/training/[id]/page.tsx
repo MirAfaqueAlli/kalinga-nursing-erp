@@ -123,7 +123,7 @@ export default async function TrainingProgramPage({
                     <td className="px-4 py-3">
                       <div className="font-medium text-slate-900">{r.studentName}</div>
                       <div className="text-xs text-slate-500">
-                        {[r.admissionNo, `${r.batchName} · Year ${r.yearNo}`].filter(Boolean).join(" · ")}
+                        {[r.studentNo, `${r.batchName} · Year ${r.yearNo}`].filter(Boolean).join(" · ")}
                       </div>
                     </td>
                     <td className="px-4 py-3 text-slate-600">{formatIstDateTime(r.registeredAt)}</td>

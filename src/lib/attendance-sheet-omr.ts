@@ -53,7 +53,7 @@ const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
 
 /**
  * Text that gets smaller to fit, down to `min`; longer than that it is squeezed, never cut
- * (the end of a registration no. is what tells two apart). Sizes in mm for Arial; `x` is
+ * (the end of a roll no. is what tells two apart). Sizes in mm for Arial; `x` is
  * its middle when centred.
  */
 function fitText(
@@ -78,7 +78,7 @@ export type SheetPageInput = {
   letterhead: Letterhead;
   /** Programme and year (and section). */
   title: string;
-  rows: Array<{ regNo: string; name: string }>;
+  rows: Array<{ rollNo: string; name: string }>;
 };
 
 /** What is the same on this page of every copy (inner SVG). */
@@ -120,7 +120,7 @@ export function drawSheetPage(p: SheetPageInput): string {
     parts.push(
       fitText("No.", { x: (edges[0] + edges[1]) / 2, y: head, width: table.widths[0], size: 2.7, min: 2, bold: true, centre: true }),
       fitText("Name", { x: edges[1] + 2, y: head, width: table.widths[1], size: 2.7, min: 2, bold: true }),
-      fitText("Registration No.", { x: edges[2] + 1.5, y: head, width: table.widths[2] - 2, size: 2.7, min: 2, bold: true }),
+      fitText("Roll No.", { x: edges[2] + 1.5, y: head, width: table.widths[2] - 2, size: 2.7, min: 2, bold: true }),
       fitText("Absent", { x: (edges[3] + edges[4]) / 2, y: head, width: table.widths[3] - 1, size: 2.7, min: 2, bold: true, centre: true }),
     );
     own.forEach((r, row) => {
@@ -132,7 +132,7 @@ export function drawSheetPage(p: SheetPageInput): string {
         line(left, top, right, top, 0.25),
         `<text x="${(edges[0] + edges[1]) / 2}" y="${y}" font-size="2.8" text-anchor="middle">${no}</text>`,
         fitText(r.name, { x: edges[1] + 2, y, width: table.widths[1] - 3, size: 3.3, min: 2.2 }),
-        fitText(r.regNo, { x: edges[2] + 1.5, y, width: table.widths[2] - 2.5, size: 3, min: 1.9 }),
+        fitText(r.rollNo, { x: edges[2] + 1.5, y, width: table.widths[2] - 2.5, size: 3, min: 1.9 }),
         `<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" fill="none" stroke="#000" stroke-width="0.35"/>`,
       );
     });

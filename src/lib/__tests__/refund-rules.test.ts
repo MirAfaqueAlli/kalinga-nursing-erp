@@ -165,6 +165,6 @@ describe("refunds: the list", () => {
     const { rows } = refundsSheet({ college: "K", filter: readRefundFilter({}), list: [row] });
     assert.equal(rows[2].length, rows[3].length);
     assert.equal(rows[3][0], "RF-00003");
-    assert.equal(rows[3][15], "25/12/2026");
+    assert.equal(rows[3][14], "25/12/2026");
   });
 });

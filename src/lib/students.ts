@@ -31,6 +31,7 @@ import {
 } from "@/lib/student-utils";
 
 export * from "@/lib/docbook-registry";
+import { rollNoShown } from "@/lib/roll-no";
 export * from "@/lib/student-utils";
 
 export type EnrollmentDTO = {
@@ -61,7 +62,6 @@ export type StudentProfileDTO = {
   username: string | null;
   applicationId: number | null;
   admissionNo: string;
-  councilEnrollmentNo: string | null;
   name: string;
   fatherName: string | null;
   motherName: string | null;
@@ -292,7 +292,6 @@ export async function getStudent(
     username,
     applicationId: s.applicationId,
     admissionNo: s.admissionNo,
-    councilEnrollmentNo: s.councilEnrollmentNo,
     name: s.name,
     fatherName: s.fatherName,
     motherName: s.motherName,
@@ -492,7 +491,7 @@ export async function listEnrollments(filters?: {
       sectionName: section.name,
       yearNo: enrollment.yearNo,
       semesterNo: enrollment.semesterNo,
-      rollNo: enrollment.rollNo,
+      rollNo: rollNoShown,
       isHosteller: enrollment.isHosteller,
       status: enrollment.status,
       statusId: enrollment.statusId,

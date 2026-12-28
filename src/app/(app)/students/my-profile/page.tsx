@@ -145,7 +145,7 @@ export default async function StudentMyProfilePage({ searchParams }: { searchPar
     <SkyPage>
       <SkyHero
         badge="Students"
-        badgeText={profile.admissionNo}
+        badgeText={cur?.rollNo ?? profile.admissionNo}
         title="My Profile"
         actions={
           <Link href={`/students/${profile.studentId}/docbook`} className={`${sky.button} ${sky.ghost}`}>
@@ -170,7 +170,6 @@ export default async function StudentMyProfilePage({ searchParams }: { searchPar
               <Fact label="Roll no." value={cur?.rollNo} />
               <Fact label="Batch" value={cur ? `${cur.batchName}${cur.sectionName ? `, section ${cur.sectionName}` : ""}` : null} />
               <Fact label="Year" value={cur ? String(cur.yearNo) : null} />
-              <Fact label="Registration no." value={profile.councilEnrollmentNo} />
               <Fact label="Date of birth" value={profile.dob ? formatIndiaDate(profile.dob) : null} />
               <Fact label="Blood group" value={profile.bloodGroup} />
               <Fact label="Hostel" value={cur ? (cur.isHosteller ? "Hosteller" : "Day scholar") : null} />

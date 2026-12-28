@@ -419,7 +419,6 @@ export default async function ApplicationDetailPage({
                           selectClass={sky.select}
                           labelClass={sky.label}
                         />
-                        <Text label="Registration no." name="councilEnrollmentNo" value="" />
                         <Hostel value={app.isHosteller} />
                         <Text label="Email (for login)" name="email" type="email" value={app.email} />
                       </div>

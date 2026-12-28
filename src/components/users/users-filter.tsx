@@ -31,7 +31,7 @@ export function UsersFilter({
           type="search"
           name="q"
           defaultValue={q}
-          placeholder="Name, username, email, phone, admission no."
+          placeholder="Name, username, email, phone, roll no."
           aria-label="Search logins"
           className={s.input}
         />

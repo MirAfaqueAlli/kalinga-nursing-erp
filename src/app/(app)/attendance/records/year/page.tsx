@@ -148,7 +148,6 @@ export default async function FullYearPage({
                 enrollmentId: x.enrollmentId,
                 name: x.name,
                 number: x.rollNo ?? x.admissionNo,
-                regNo: x.regNo,
                 href: studentPath(x.enrollmentId),
                 cells: x.cells.map((c, i) => ({ ...c, href: subjectPath(x.enrollmentId, columns[i].offeringId) })),
                 overall: x.overall,

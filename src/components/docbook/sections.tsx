@@ -67,12 +67,7 @@ export function DocbookLetterhead({ ctx }: { ctx: DocbookRenderContext }) {
           Student Personal &amp; Academic Docbook
         </div>
         <div className="text-slate-600">
-          Admission No.: <strong className="font-mono text-slate-900">{s.admissionNo}</strong>
-          {cur?.rollNo ? (
-            <>
-              {" · "}Roll No.: <strong className="font-mono text-slate-900">{cur.rollNo}</strong>
-            </>
-          ) : null}
+          Roll No.: <strong className="font-mono text-slate-900">{cur?.rollNo ?? "—"}</strong>
           {ctx.firstEnrollmentBatchYear ? (
             <>
               {" · "}Programme: <strong>{ctx.firstEnrollmentBatchYear}</strong>
@@ -92,8 +87,8 @@ function DocbookBiodataSection({ ctx }: { ctx: DocbookRenderContext }) {
     <div className="space-y-4">
       <div className="grid grid-cols-2 gap-x-4 gap-y-2 border border-slate-300 p-3 text-xs sm:grid-cols-3">
         <Cell label="Full Name" value={s.name} />
+        <Cell label="Roll No." value={cur?.rollNo ?? "—"} />
         <Cell label="Admission No." value={s.admissionNo} />
-        <Cell label="Registration No." value={s.councilEnrollmentNo ?? "—"} />
         <Cell label="Father's Name" value={s.fatherName ?? "—"} />
         <Cell label="Mother's Name" value={s.motherName ?? "—"} />
         <Cell label="Gender" value={s.gender ?? "—"} />

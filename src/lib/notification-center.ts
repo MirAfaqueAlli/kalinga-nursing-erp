@@ -37,6 +37,8 @@ import { countExamWork, countMarksToEnter, countPendingReevaluations, countResul
 import { countMyPendingFeedback } from "@/lib/feedback";
 import { countOpenGrievances as countOpenCases, getMyGrievanceSummary } from "@/lib/grievances";
 import { getLibraryDashboardForUser } from "@/lib/library";
+import { countDeskWork } from "@/lib/library-out";
+import { isDueSoon } from "@/lib/library-rules";
 import { countGivenUp } from "@/lib/messaging/outbox";
 import { listNoticesForUser } from "@/lib/notices";
 import { countPendingVerifications } from "@/lib/staff-qualifications";
@@ -139,12 +141,13 @@ async function countMyUnmarkedClasses(user: User): Promise<number> {
 
 /** What is asked of the signed-in staff member: classes to take or to mark, and their council registration. */
 export async function loadOwnStaffTodos(user: User, todayIso: string): Promise<Todo[]> {
-  const [[mine], covers, unmarked] = await Promise.all([
+  const [[mine], covers, unmarked, library] = await Promise.all([
     listCouncilDue(todayIso, { userId: user.userId }),
     countCoversToAnswer(user.userId),
     countMyUnmarkedClasses(user),
+    loadMyLibrary(user.userId),
   ]);
-  const todos: Todo[] = [];
+  const todos: Todo[] = libraryTodos(library, todayIso).filter((t) => t.count > 0);
   if (covers > 0) todos.push({ key: "myCover", count: covers, label: "Classes you are asked to take", href: MY_COVERS, tone: "amber" });
   if (unmarked > 0) todos.push({ key: "myUnmarked", count: unmarked, label: "Your classes without attendance", href: "/attendance", tone: "amber" });
   if (!mine?.validTill) return todos;
@@ -204,7 +207,7 @@ export async function loadStaffTodos(
 ): Promise<Todo[]> {
   const access = options.access ?? getDashboardAccess(user);
   const todayIso = options.todayIso ?? isoDateInTz(env.APP_TIMEZONE);
-  const [apps, staffLeaveCount, verifications, council, studentLeave, certs, reeval, logs, griev, defaulters, mou, emails, cover, marks, results, refunds, cashDays, cases, toRemove, toPrint, attendanceDays, fees, examWork, toCheck] = await Promise.all([
+  const [apps, staffLeaveCount, verifications, council, studentLeave, certs, reeval, logs, griev, defaulters, mou, emails, cover, marks, results, refunds, cashDays, cases, toRemove, toPrint, attendanceDays, fees, examWork, toCheck, desk] = await Promise.all([
     access.admissions ? countOpenApplications() : null,
     access.staffLeave ? countPendingStaffLeave(user) : null,
     access.staffVerifications ? countStaffVerifications(user) : null,
@@ -234,6 +237,7 @@ export async function loadStaffTodos(
     isExamDesk(user) ? orNull(countExamWork(todayIso)) : null,
     // The office's work; the admin sees it too.
     user.isSuper || (isOfficeDesk(user) && hasPermission(user, "student.profile.edit")) ? countToCheck() : null,
+    hasPermission(user, "library.circulation.manage") ? orNull(countDeskWork(todayIso)) : null,
   ]);
 
   const lines: Array<Todo | null> = [
@@ -310,6 +314,9 @@ export async function loadStaffTodos(
     refunds.approve > 0 ? { key: "refunds", count: refunds.approve, label: "Refunds to approve", href: `${REFUNDS_PATH}?status=asked`, tone: "amber" } : null,
     refunds.pay > 0 ? { key: "refundsToPay", count: refunds.pay, label: "Refunds to pay", href: `${REFUNDS_PATH}?status=approved`, tone: "amber" } : null,
     defaulters !== null ? { key: "defaulters", count: defaulters, label: "Students with overdue fees", href: `${DUES_PATH}?show=overdue` } : null,
+    desk?.late ? { key: "libraryLate", count: desk.late, label: desk.late === 1 ? "Library book late" : "Library books late", href: "/library/overdue?show=late", tone: "amber" } : null,
+    desk?.left ? { key: "libraryLeft", count: desk.left, label: "Library books with people who left", href: "/library/overdue?show=left", tone: "red" } : null,
+    desk?.reserved ? { key: "libraryReserved", count: desk.reserved, label: desk.reserved === 1 ? "Reserved book to hand out" : "Reserved books to hand out", href: "/library" } : null,
     mou !== null ? { key: "mou", count: mou, label: "Hospital MoUs ending soon", sub: "Within 30 days", href: "/clinical/hospitals" } : null,
     emails !== null
       ? { key: "emails", count: emails, label: "Emails not sent", sub: "The ERP stopped trying", href: "/core/outbox?status=failed", tone: "red" }
@@ -324,6 +331,18 @@ export async function loadStaffTodos(
 /** The signed-in borrower's loans and ready holds; null before the library migration (37). */
 export function loadMyLibrary(userId: number) {
   return orNull(getLibraryDashboardForUser(userId));
+}
+
+/** A borrower's books: late, due in the next days, kept at the desk. */
+function libraryTodos(library: Awaited<ReturnType<typeof loadMyLibrary>>, todayIso: string): Todo[] {
+  const loans = library?.loans ?? [];
+  const soon = loans.filter((l) => isDueSoon(l.dueOn, todayIso));
+  const late = loans.filter((l) => l.daysOverdue > 0).length;
+  return [
+    { key: "booksOverdue", count: late, label: late === 1 ? "Library book late" : "Library books late", href: "/library/my", tone: "red" },
+    { key: "booksDue", count: soon.length, label: soon.length === 1 ? "Library book to bring back soon" : "Library books to bring back soon", sub: soon[0] ? `${soon[0].title}, by ${formatIndiaDate(soon[0].dueOn!)}` : undefined, href: "/library/my", tone: "amber" },
+    { key: "holds", count: library?.holdsReady ?? 0, label: "Reserved books ready to collect", href: "/library/my" },
+  ];
 }
 
 /** Discipline cases to explain or read, and grievance answers not yet read. */
@@ -359,7 +378,6 @@ export async function loadStudentHome(userId: number) {
   ]);
   const dues = feeEnrollment ? await getDues(feeEnrollment.enrollmentId) : null;
 
-  const overdueBooks = library?.loans.filter((l) => l.daysOverdue > 0).length ?? 0;
   const profileTodo = profile?.check.items.filter((i) => i.state === "todo").length ?? 0;
   const lines: Todo[] = [
     { key: "fees", count: dues && dues.overdue > 0 ? 1 : 0, label: "Fees overdue", text: dues ? inr(dues.overdue) : undefined, href: "/fees/my", tone: "red" },
@@ -374,8 +392,7 @@ export async function loadStudentHome(userId: number) {
     { key: "discipline", count: issues?.pendingAck ?? 0, label: "Discipline letters for you", href: "/discipline/my", tone: "amber" },
     { key: "grievance", count: issues?.unseen ?? 0, label: "Grievance answers to read", href: "/grievances/my" },
     { key: "feedback", count: issues?.feedbackForms ?? 0, label: "Feedback forms open", href: "/feedback/my" },
-    { key: "booksOverdue", count: overdueBooks, label: "Library books overdue", href: "/library/my", tone: "red" },
-    { key: "holds", count: library?.holdsReady ?? 0, label: "Reserved books ready to collect", href: "/library/my" },
+    ...libraryTodos(library, isoDateInTz(env.APP_TIMEZONE)),
     { key: "profile", count: profileTodo, label: "Documents and details to complete", href: "/students/my-profile" },
   ];
   return { attendance: attendance?.summary ?? null, dues, todos: lines.filter((t) => t.count > 0) };

@@ -100,8 +100,7 @@ export default async function EvaluationSheetPage({
                       <td className="px-4 py-3">
                         <div className="font-medium text-slate-900">{r.name}</div>
                         <div className="text-xs text-slate-500">
-                          {r.rollNo ? `Roll ${r.rollNo} · ` : ""}
-                          {r.admissionNo}
+                          {r.rollNo ?? r.admissionNo}
                           {r.postingStatus === "completed" ? " · signed off" : ""}
                           {r.evaluatorName ? ` · by ${r.evaluatorName}` : ""}
                         </div>

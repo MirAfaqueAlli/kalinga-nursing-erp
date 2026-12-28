@@ -121,11 +121,10 @@ export function duesSheet(p: { college: string; today: string; list: readonly Du
     rows: [
       [p.college],
       [`Fees to pay, ${formatIndiaDate(p.today)}`],
-      ["Student", "Roll no.", "Admission no.", "Course", "Year", "Batch", "Overdue (₹)", "Days late", "To pay (₹)", "Last reminder", "Promised date", "Phone numbers"],
+      ["Student", "Roll no.", "Course", "Year", "Batch", "Overdue (₹)", "Days late", "To pay (₹)", "Last reminder", "Promised date", "Phone numbers"],
       ...p.list.map((x) => [
         x.name,
         x.numberText === x.admissionNo ? "" : x.numberText,
-        x.admissionNo,
         x.programmeName,
         yearLabel(x.yearNo),
         x.batchName,
@@ -139,7 +138,7 @@ export function duesSheet(p: { college: string; today: string; list: readonly Du
     ],
     bold: [0, 1],
     wrap: [2],
-    widths: [28, 12, 16, 18, 10, 16, 12, 10, 12, 14, 14, 60],
+    widths: [28, 16, 18, 10, 16, 12, 10, 12, 14, 14, 60],
     freeze: { rows: 3, columns: 1 },
   };
 }

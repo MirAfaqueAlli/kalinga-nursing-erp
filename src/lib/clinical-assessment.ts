@@ -41,6 +41,7 @@ import { isPendingMigration } from "@/lib/db-errors";
 import { todayKolkataIso } from "@/lib/leave-rules";
 import { getMaster } from "@/lib/masters";
 import { utcNowSql } from "@/lib/notice-rules";
+import { rollNoShown } from "@/lib/roll-no";
 import { getSetting } from "@/lib/settings";
 
 const dec = (v: string | number | null | undefined): number | null => (v == null ? null : Number(v));
@@ -159,7 +160,7 @@ function caseStudySelect() {
       studentId: student.studentId,
       studentName: student.name,
       admissionNo: student.admissionNo,
-      rollNo: enrollment.rollNo,
+      rollNo: rollNoShown,
       supervisorStaffId: supervisorExpr,
     })
     .from(caseStudy)
@@ -376,7 +377,7 @@ export async function getEvaluationSheet(
           postingId: clinicalPosting.postingId,
           name: student.name,
           admissionNo: student.admissionNo,
-          rollNo: enrollment.rollNo,
+          rollNo: rollNoShown,
           postingStatus: clinicalPosting.status,
           postingStart: clinicalPosting.startDate,
           score: clinicalEvaluation.score,
@@ -396,7 +397,7 @@ export async function getEvaluationSheet(
             inArray(clinicalPosting.status, ["active", "completed"]),
           ),
         )
-        .orderBy(asc(enrollment.rollNo), asc(student.name)),
+        .orderBy(asc(rollNoShown), asc(student.name)),
     [] as Array<{
       postingId: number;
       name: string;

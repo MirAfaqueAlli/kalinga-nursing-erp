@@ -106,7 +106,7 @@ export default async function VerifyLogbookPage({
                     ) : (
                       <span className="font-medium text-slate-900">{i.studentName}</span>
                     )}
-                    <div className="text-xs text-slate-500">{i.admissionNo}</div>
+                    <div className="text-xs text-slate-500">{i.studentNo}</div>
                   </td>
                   <td className="px-4 py-3">
                     <div className="font-medium text-slate-900">{i.procedureName}</div>

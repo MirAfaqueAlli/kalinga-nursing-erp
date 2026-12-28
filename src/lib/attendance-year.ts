@@ -16,7 +16,6 @@ import {
   masterValue,
   programme,
   staff,
-  student,
 } from "@/db/schema";
 import { getShortageList, listAttendanceFilterOptions } from "@/lib/attendance";
 import { listNotTaken } from "@/lib/attendance-day";
@@ -55,12 +54,10 @@ export async function openYear(session: SessionUser, sp: { batchId?: string | nu
             enrollmentId: enrollment.enrollmentId,
             ayId: enrollment.ayId,
             yearNo: enrollment.yearNo,
-            regNo: student.councilEnrollmentNo,
             label: academicYear.label,
             isCurrent: academicYear.isCurrent,
           })
           .from(enrollment)
-          .innerJoin(student, eq(enrollment.studentId, student.studentId))
           .innerJoin(academicYear, eq(enrollment.ayId, academicYear.ayId))
           .where(inArray(enrollment.enrollmentId, ids))
           .orderBy(asc(academicYear.startDate))
@@ -85,7 +82,6 @@ export async function openYear(session: SessionUser, sp: { batchId?: string | nu
     subjects.map((x) => ({ ...x, open: notTaken.filter((n) => n.offeringId === x.offeringId).length })),
     students.map((x) => ({ parts: x.parts ?? [] })),
   );
-  const person = new Map(people.map((x) => [x.enrollmentId, x]));
   return {
     batches,
     open: {
@@ -108,7 +104,6 @@ export async function openYear(session: SessionUser, sp: { batchId?: string | nu
           name: x.studentName,
           rollNo: x.rollNo,
           admissionNo: x.admissionNo,
-          regNo: person.get(x.enrollmentId)?.regNo?.trim() || null,
           cells: columns.map((c) => yearCell(x.parts ?? [], c, min, config.lowAfterClasses)),
           overall: x.overallPercentage,
           overallLow:

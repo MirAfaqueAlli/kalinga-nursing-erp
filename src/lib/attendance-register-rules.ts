@@ -27,8 +27,6 @@ export type RegisterDay = {
 export type RegisterStudent = {
   name: string;
   rollNo: string | null;
-  admissionNo: string;
-  regNo: string | null;
   cells: ReadonlyArray<RegisterCell | null>;
   held: number;
   attended: number;
@@ -54,8 +52,6 @@ export function registerSheet(p: {
   ];
   const head = [
     "Roll no.",
-    "Admission no.",
-    "Registration no.",
     "Student",
     ...p.days.map((d) => `${Number(d.date.slice(8))}${d.open > 0 ? "!" : ""}`),
     "Classes",
@@ -64,7 +60,7 @@ export function registerSheet(p: {
     "Leave",
     "%",
   ];
-  const total = ["", "", "", "Students present", ...p.days.map((d) => d.came)];
+  const total = ["", "Students present", ...p.days.map((d) => d.came)];
   return {
     name: p.month,
     rows: [
@@ -72,8 +68,6 @@ export function registerSheet(p: {
       head,
       ...p.students.map((x) => [
         x.rollNo,
-        x.admissionNo,
-        x.regNo,
         x.name,
         ...x.cells.map((cell, i) => cell?.text ?? (p.days[i].off ? "-" : null)),
         x.held,
@@ -85,7 +79,7 @@ export function registerSheet(p: {
       total,
     ],
     bold: [0, 1, about.length, about.length + p.students.length + 1],
-    widths: [12, 16, 18, 30, ...p.days.map(() => 5), 9, 9, 9, 9, 9],
-    freeze: { rows: about.length + 1, columns: 4 },
+    widths: [16, 30, ...p.days.map(() => 5), 9, 9, 9, 9, 9],
+    freeze: { rows: about.length + 1, columns: 2 },
   };
 }

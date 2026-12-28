@@ -34,7 +34,7 @@ export function AppTopbar({
   const roleText = user.roles.length > 0 ? user.roles.join(", ") : "No role";
 
   const search = hasAnyPermission(user, STUDENT_PAGES)
-    ? { action: "/students/directory", placeholder: "Find a student: name or admission no." }
+    ? { action: "/students/directory", placeholder: "Find a student: name or roll no." }
     : hasPermission(user, "staff.profile.view")
       ? { action: "/staff/directory", placeholder: "Find a staff member" }
       : null;

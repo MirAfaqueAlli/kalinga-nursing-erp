@@ -150,7 +150,7 @@ export type RegisterRow = {
   reportedOn: string;
   happenedOn: string | null;
   student: string;
-  admissionNo: string;
+  studentNo: string;
   batch: string;
   kind: string;
   title: string;
@@ -164,8 +164,8 @@ export function registerSheet(p: { college: string; only: string | null; rows: r
     [p.college],
     [`Discipline register${p.only ? `: ${p.only}` : ""}`],
     [],
-    ["Number", "Reported", "Happened", "Student", "Admission no.", "Batch", "About", "What happened", "Status", "Punishment", "Fine", "Days"],
-    ...p.rows.map((r): XlsxCell[] => [r.caseNo, p.date(r.reportedOn), r.happenedOn ? p.date(r.happenedOn) : null, r.student, r.admissionNo, r.batch, r.kind, r.title, r.status, r.punishment, r.fine, r.days || null]),
+    ["Number", "Reported", "Happened", "Student", "Roll no.", "Batch", "About", "What happened", "Status", "Punishment", "Fine", "Days"],
+    ...p.rows.map((r): XlsxCell[] => [r.caseNo, p.date(r.reportedOn), r.happenedOn ? p.date(r.happenedOn) : null, r.student, r.studentNo, r.batch, r.kind, r.title, r.status, r.punishment, r.fine, r.days || null]),
   ];
   return { name: "Discipline", rows, bold: [0, 1, 3], widths: [16, 12, 12, 26, 18, 24, 26, 40, 20, 24, 10, 26] };
 }

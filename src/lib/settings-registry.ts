@@ -463,7 +463,7 @@ export const SETTINGS: readonly SettingDef[] = [
     module: "library",
     kind: "loan_rules",
     label: "Loan rules",
-    help: "Books at a time, loan period and renewals, for students and staff. A member's own book limit, if set, overrides this.",
+    help: "Books at a time, days and renewals, for students and staff. Days empty: no due date. A person's own book limit comes first.",
   },
   {
     key: "library.block_issue_when_overdue",
@@ -478,8 +478,8 @@ export const SETTINGS: readonly SettingDef[] = [
     group: "library",
     module: "library",
     kind: "number",
-    label: "Overdue fine",
-    help: "Per book, for each day late.",
+    label: "Late fine",
+    help: "Per book, for each day after the due date. 0: no late fine.",
     min: 0,
     max: 10000,
     unit: "₹ per day",
@@ -513,7 +513,7 @@ export const SETTINGS: readonly SettingDef[] = [
     module: "library",
     kind: "number",
     label: "Lost book charge",
-    help: "Charged when a lost copy has no recorded price.",
+    help: "Suggested when a lost copy has no cost. 0: nothing is suggested.",
     min: 0,
     max: 1000000,
     unit: "₹",
@@ -558,28 +558,17 @@ export const SETTINGS: readonly SettingDef[] = [
     unit: "days",
     integer: true,
   },
+
   {
-    key: "library.membership_validity",
-    group: "library",
-    module: "library",
-    kind: "select",
-    label: "New memberships last until",
-    help: "Renew memberships in bulk on Library → Members.",
-    options: [
-      { value: "academic_year_end", label: "End of the academic year" },
-      { value: "none", label: "No expiry" },
-    ],
-  },
-  {
-    key: "library.membership_warn_days",
+    key: "library.long_out_months",
     group: "library",
     module: "library",
     kind: "number",
-    label: "Membership expiry warning",
-    help: "A membership shows as \"expiring soon\" this many days before it ends.",
-    min: 0,
-    max: 365,
-    unit: "days",
+    label: "Out for long after",
+    help: "A book without a due date is marked when somebody has it longer than this.",
+    min: 1,
+    max: 36,
+    unit: "months",
     integer: true,
   },
 
@@ -798,6 +787,11 @@ export const SETTINGS: readonly SettingDef[] = [
 
 const BY_KEY = new Map(SETTINGS.map((s) => [s.key, s]));
 
+/** Changed in a window on the page they belong to, so the Settings page leaves them out. */
+export const LATE_FINE_KEYS = ["library.fine_per_day", "library.fine_grace_days", "library.max_fine_per_book", "library.long_out_months"] as const;
+const ON_THEIR_PAGE = new Set<string>([...LATE_FINE_KEYS, "library.loan_rules"]);
+export const LISTED_SETTINGS: readonly SettingDef[] = SETTINGS.filter((s) => !ON_THEIR_PAGE.has(s.key));
+
 export function getSettingDef(key: string): SettingDef | undefined {
   return BY_KEY.get(key);
 }
@@ -875,17 +869,18 @@ export function parseSettingInput(def: SettingDef, get: (name: string) => string
       return e ? { ok: false, error: e } : { ok: true, value: raw };
     }
     case "loan_rules": {
-      const out: Record<string, { maxBooks: number; loanDays: number; maxRenewals: number }> = {};
+      const out: Record<string, { maxBooks: number; loanDays: number | null; maxRenewals: number }> = {};
       for (const t of MEMBER_TYPES) {
         const maxBooks = Number(get(`${t}.maxBooks`));
-        const loanDays = Number(get(`${t}.loanDays`));
+        const days = (get(`${t}.loanDays`) ?? "").trim();
+        const loanDays = days === "" ? null : Number(days);
         const maxRenewals = Number(get(`${t}.maxRenewals`));
         const who = t === "student" ? "Students" : "Staff";
         if (!Number.isInteger(maxBooks) || maxBooks < 1 || maxBooks > 50) {
           return { ok: false, error: `${who}: books at a time must be a whole number from 1 to 50.` };
         }
-        if (!Number.isInteger(loanDays) || loanDays < 1 || loanDays > 365) {
-          return { ok: false, error: `${who}: loan period must be a whole number of days from 1 to 365.` };
+        if (loanDays !== null && (!Number.isInteger(loanDays) || loanDays < 1 || loanDays > 365)) {
+          return { ok: false, error: `${who}: days must be a whole number from 1 to 365, or empty.` };
         }
         if (!Number.isInteger(maxRenewals) || maxRenewals < 0 || maxRenewals > 20) {
           return { ok: false, error: `${who}: renewals must be a whole number from 0 to 20.` };

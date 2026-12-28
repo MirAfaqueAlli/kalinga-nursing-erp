@@ -107,6 +107,7 @@ import { markText, marksLate, sameMark } from "@/lib/exam-marks-rules";
 import { passPercentOf, passPercents } from "@/lib/exam-pass";
 import { internalPartsOfPapers, examRolls, type InternalPart } from "@/lib/exam-rolls";
 import { inOrder } from "@/lib/exam-schedule-rules";
+import { rollNoShown } from "@/lib/roll-no";
 import { getSetting } from "@/lib/settings";
 import { sendUpdate } from "@/lib/user-updates";
 import { listTaughtOfferingIds } from "@/lib/teaching-access";
@@ -645,7 +646,7 @@ const rosterCols = {
   studentId: student.studentId,
   name: student.name,
   admissionNo: student.admissionNo,
-  rollNo: enrollment.rollNo,
+  rollNo: rollNoShown,
 };
 
 const byRoll = (a: Pick<RosterStudent, "rollNo" | "name">, b: Pick<RosterStudent, "rollNo" | "name">) =>
@@ -1830,7 +1831,7 @@ export async function listFeeHolds(): Promise<FeeHoldRow[]> {
       studentId: student.studentId,
       name: student.name,
       admissionNo: student.admissionNo,
-      rollNo: enrollment.rollNo,
+      rollNo: rollNoShown,
       batchName: batch.name,
       blockReason: hallTicket.blockReason,
       checkedAt: hallTicket.checkedAt,
@@ -1841,7 +1842,7 @@ export async function listFeeHolds(): Promise<FeeHoldRow[]> {
     .innerJoin(student, eq(enrollment.studentId, student.studentId))
     .innerJoin(batch, eq(enrollment.batchId, batch.batchId))
     .where(and(eq(hallTicket.isEligible, 0), inArray(exam.status, ["scheduled", "ongoing"])))
-    .orderBy(asc(exam.startDate), asc(exam.examId), asc(enrollment.rollNo));
+    .orderBy(asc(exam.startDate), asc(exam.examId), asc(rollNoShown));
   const out: FeeHoldRow[] = [];
   for (const r of rows) {
     const hold = duesHold(r.blockReason);
@@ -1871,7 +1872,7 @@ export async function listFeeHolds(): Promise<FeeHoldRow[]> {
 
 export type HallTicketView = {
   header: ExamHeader;
-  student: RosterStudent & { photoUrl: string | null; registrationNo: string | null };
+  student: RosterStudent & { photoUrl: string | null; };
   examRoll: string | null;
   ticket: { ticketId: number; issuedOn: string | null };
   papers: ExamPaper[];
@@ -1887,7 +1888,7 @@ export async function getHallTicketViews(examId: number, enrollmentId: number | 
   const header = await getExamHeader(examId);
   if (!header || !header.hallTickets) return [];
   const rows = await db
-    .select({ ...rosterCols, photoUrl: student.photoUrl, registrationNo: student.councilEnrollmentNo, ticketId: hallTicket.ticketId, issuedOn: hallTicket.issuedOn })
+    .select({ ...rosterCols, photoUrl: student.photoUrl, ticketId: hallTicket.ticketId, issuedOn: hallTicket.issuedOn })
     .from(hallTicket)
     .innerJoin(enrollment, eq(hallTicket.enrollmentId, enrollment.enrollmentId))
     .innerJoin(student, eq(enrollment.studentId, student.studentId))
@@ -2168,7 +2169,7 @@ async function loadReevaluations(where: ReturnType<typeof and>): Promise<Reevalu
       enrollmentId: enrollment.enrollmentId,
       studentName: student.name,
       admissionNo: student.admissionNo,
-      rollNo: enrollment.rollNo,
+      rollNo: rollNoShown,
     })
     .from(reevaluationRequest)
     .innerJoin(mark, eq(reevaluationRequest.markId, mark.markId))
@@ -2632,7 +2633,7 @@ export type MarksheetView = {
   issuedOn: string | null;
   revisedOn: string | null;
   header: ExamHeader;
-  student: RosterStudent & { photoUrl: string | null; councilEnrollmentNo: string | null; fatherName: string | null };
+  student: RosterStudent & { photoUrl: string | null; fatherName: string | null };
   enrollmentId: number;
   examRoll: string | null;
   total: number;
@@ -2672,7 +2673,7 @@ export async function getMarksheetView(marksheetId: number): Promise<MarksheetVi
   const header = await getExamHeader(ms.examId);
   if (!header || header.status !== "published") return null;
   const st = await db
-    .select({ ...rosterCols, photoUrl: student.photoUrl, councilEnrollmentNo: student.councilEnrollmentNo, fatherName: student.fatherName })
+    .select({ ...rosterCols, photoUrl: student.photoUrl, fatherName: student.fatherName })
     .from(enrollment)
     .innerJoin(student, eq(enrollment.studentId, student.studentId))
     .where(eq(enrollment.enrollmentId, ms.enrollmentId))

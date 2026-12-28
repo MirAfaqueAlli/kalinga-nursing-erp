@@ -129,6 +129,19 @@ const SKY_NATIVE: Array<string | RegExp> = [
   "/feedback/*",
   "/grievances/*",
   "/discipline/*",
+  "/library",
+  "/library/my",
+  "/library/overdue",
+  "/library/circulation",
+  "/library/circulation/card",
+  "/library/books",
+  "/library/books/new",
+  "/library/books/upload",
+  "/library/books/classes",
+  "/library/books/register",
+  /^\/library\/books\/\d+(\/edit)?$/,
+  "/library/stock",
+  /^\/library\/stock\/\d+(\/finish)?$/,
 ];
 
 /** Paper documents (receipts, certificates, hall tickets…): their own print layout. */

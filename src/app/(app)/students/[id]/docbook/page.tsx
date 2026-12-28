@@ -93,7 +93,7 @@ export default async function StudentDocbookPage({
       <DocbookPrintControls
         studentId={studentId}
         studentName={ctx.student.name}
-        admissionNo={ctx.student.admissionNo}
+        rollNo={ctx.student.currentEnrollment?.rollNo ?? ctx.student.admissionNo}
         backHref={backHref}
       />
 

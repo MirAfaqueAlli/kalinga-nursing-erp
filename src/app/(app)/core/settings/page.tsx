@@ -22,6 +22,7 @@ import { isTimetableSetting } from "@/lib/timetable";
 import { isYearStepSetting } from "@/lib/year-steps";
 import {
   SETTING_GROUPS,
+  LISTED_SETTINGS,
   SETTINGS,
   type SettingGroup,
 } from "@/lib/settings-registry";
@@ -30,6 +31,9 @@ import {
 const COVERED_ELSEWHERE = new Set([
   "fees.due_day_of_month",
   "institution.principal_name", // edited on Core → Institution
+  // Library memberships no longer end.
+  "library.membership_validity",
+  "library.membership_warn_days",
 ]);
 
 export default async function SettingsPage({
@@ -85,7 +89,7 @@ export default async function SettingsPage({
       <SkyHero
         back={{ href: "/core" }}
         badge="Setup"
-        badgeText={`${SETTINGS.length} settings`}
+        badgeText={`${LISTED_SETTINGS.length} settings`}
         title="Settings"
       />
 

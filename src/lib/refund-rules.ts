@@ -257,14 +257,13 @@ export function refundsSheet(p: { college: string; filter: RefundFilter; list: r
     rows: [
       [p.college],
       [from && to ? `Refunds asked from ${day(from)} to ${day(to)}` : from ? `Refunds asked from ${day(from)}` : to ? `Refunds asked up to ${day(to)}` : "All refunds"],
-      ["Refund no.", "Student", "Roll no.", "Admission no.", "Course", "Year", "Amount (₹)", "What for", "Reason", "Status", "Asked on", "Asked by", "Decided on", "Decided by", "Note", "Paid on", "Paid by", "How", "Number"],
+      ["Refund no.", "Student", "Roll no.", "Course", "Year", "Amount (₹)", "What for", "Reason", "Status", "Asked on", "Asked by", "Decided on", "Decided by", "Note", "Paid on", "Paid by", "How", "Number"],
       ...p.list.map((r) => {
         const refused = r.status === "refused" || r.status === "withdrawn";
         return [
           refundNo(r.requestId),
           r.name,
           r.rollNo ?? "",
-          r.admissionNo,
           r.programmeName,
           yearLabel(r.yearNo),
           r.amount,
@@ -285,7 +284,7 @@ export function refundsSheet(p: { college: string; filter: RefundFilter; list: r
     ],
     bold: [0, 1],
     wrap: [2],
-    widths: [12, 28, 12, 16, 18, 10, 12, 20, 36, 20, 12, 18, 12, 18, 30, 12, 18, 14, 22],
+    widths: [12, 28, 16, 18, 10, 12, 20, 36, 20, 12, 18, 12, 18, 30, 12, 18, 14, 22],
     freeze: { rows: 3, columns: 2 },
   };
 }

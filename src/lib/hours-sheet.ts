@@ -50,6 +50,7 @@ import {
 import { todayKolkataIso } from "@/lib/leave-rules";
 import { getReportScope } from "@/lib/low-attendance";
 import { cellKey, type OldEntry, type OldStudent, type OldSubject } from "@/lib/old-hours-rules";
+import { rollNoShown } from "@/lib/roll-no";
 import { listOpenClasses } from "@/lib/student-attendance";
 import { ATTENDANCE_EDIT_LOCKED } from "@/lib/teaching-access";
 
@@ -93,7 +94,6 @@ type Person = {
   name: string;
   rollNo: string | null;
   admissionNo: string;
-  regNo: string | null;
   yearLabel: string;
   isCurrent: number;
   startDate: string | null;
@@ -110,9 +110,8 @@ async function loadPeople(where: Parameters<typeof and>): Promise<Person[]> {
       yearNo: enrollment.yearNo,
       ayId: enrollment.ayId,
       name: student.name,
-      rollNo: enrollment.rollNo,
+      rollNo: rollNoShown,
       admissionNo: student.admissionNo,
-      regNo: student.councilEnrollmentNo,
       yearLabel: academicYear.label,
       isCurrent: academicYear.isCurrent,
       startDate: academicYear.startDate,
@@ -348,7 +347,6 @@ export async function openBatchHours(session: Actor, q: SheetQuery) {
     name: x.name,
     rollNo: x.rollNo,
     admissionNo: x.admissionNo,
-    regNo: x.regNo?.trim() || null,
     ...sumByPart(detail[i].filter(isOwn), data.parts),
   }));
   return {
@@ -388,8 +386,7 @@ export async function findForHours(session: Actor, q: string) {
       studentId: student.studentId,
       name: student.name,
       admissionNo: student.admissionNo,
-      rollNo: enrollment.rollNo,
-      regNo: student.councilEnrollmentNo,
+      rollNo: rollNoShown,
       batchName: batch.name,
       batchId: batch.batchId,
     })
@@ -404,7 +401,7 @@ export async function findForHours(session: Actor, q: string) {
       ),
     )
     .orderBy(asc(student.name));
-  const found = rows.filter((x) => findsStudent(q, { name: x.name, numbers: [x.rollNo, x.admissionNo, x.regNo] }));
+  const found = rows.filter((x) => findsStudent(q, { name: x.name, numbers: [x.rollNo, x.admissionNo] }));
   return [...new Map(found.map((x) => [x.studentId, x])).values()];
 }
 
@@ -459,7 +456,7 @@ export async function loadOneStudentHours(session: Actor | null, studentId: numb
     })),
   );
   return {
-    student: { ...now, ...about, regNo: now.regNo?.trim() || null },
+    student: { ...now, ...about },
     yearNos,
     whole,
     yearNo,
@@ -553,7 +550,7 @@ export async function openOldHours(session: Actor, q: OldHoursQuery) {
           };
         }
       }
-      return { studentId: x.studentId, name: x.name, rollNo: x.rollNo, admissionNo: x.admissionNo, regNo: x.regNo, cells };
+      return { studentId: x.studentId, name: x.name, rollNo: x.rollNo, admissionNo: x.admissionNo, cells };
     })
     .sort((a, b) => (a.rollNo ?? a.admissionNo).localeCompare(b.rollNo ?? b.admissionNo, undefined, { numeric: true }) || a.name.localeCompare(b.name));
   return {

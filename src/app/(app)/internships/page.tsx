@@ -104,7 +104,7 @@ export default async function InternshipsPage({
                     <Link href={`/internships/${r.internshipId}`} className="font-medium text-teal-700 hover:underline">
                       {r.studentName}
                     </Link>
-                    <div className="text-xs text-slate-500">{[r.admissionNo, r.rollNo ? `Roll ${r.rollNo}` : null, r.batchName].filter(Boolean).join(" · ")}</div>
+                    <div className="text-xs text-slate-500">{[r.rollNo ?? r.admissionNo, r.batchName].filter(Boolean).join(" · ")}</div>
                   </td>
                   <td className="px-4 py-3 text-slate-600">{r.courseCode}</td>
                   <td className="px-4 py-3 text-slate-600">

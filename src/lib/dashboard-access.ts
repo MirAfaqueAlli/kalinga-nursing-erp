@@ -125,7 +125,7 @@ export const QUICK_ACTIONS: readonly QuickAction[] = [
   { href: "/staff/directory", glyph: "♙", label: "Add staff", sub: "Staff & faculty", permissions: ["staff.profile.add"] },
   { href: "/staff/leave", glyph: "▧", label: "Staff leave", sub: "Staff & faculty", permissions: STAFF_LEAVE_DESK },
   { href: "/staff/attendance", glyph: "◷", label: "Staff attendance", sub: "Attendance", permissions: ["staff.attendance.edit", "staff.attendance.edit.department"] },
-  { href: "/library/circulation", glyph: "⇄", label: "Issue & return", sub: "Library", permissions: ["library.circulation.manage"] },
+  { href: "/library/circulation", glyph: "⇄", label: "Issue & Return", sub: "Library", permissions: ["library.circulation.manage"] },
   { href: "/academics/student-timetable", glyph: "◷", label: "My timetable", sub: "Classes", permissions: ["student.self.view"], self: true },
   { href: "/attendance/my", glyph: "✓", label: "My attendance", sub: "Classes", permissions: ["student.self.view"], self: true },
   { href: "/academics/my-materials", glyph: "✎", label: "Study materials", sub: "Notes & links", permissions: ["student.self.view"], self: true },

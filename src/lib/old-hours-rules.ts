@@ -23,7 +23,6 @@ export type OldStudent = {
   name: string;
   rollNo: string | null;
   admissionNo: string;
-  regNo: string | null;
   cells: Record<string, OldCell>;
 };
 /** One changed box: what is in it now, and what was in it when it was opened. */
@@ -95,6 +94,8 @@ export function oldHoursColumns(subjects: readonly OldSubject[]): Column[] {
   );
 }
 
+const ROLL = "Roll no.";
+/** Sheets downloaded before 28 Dec 2026 find the student by this one. */
 const ADMISSION = "Admission no.";
 const NAME = "Name";
 
@@ -102,20 +103,20 @@ export function oldHoursSheet(p: { title: string; subjects: readonly OldSubject[
   const columns = oldHoursColumns(p.subjects);
   const rows: XlsxCell[][] = [[p.title], ["Type only hours done before the ERP. An empty box changes nothing."]];
   if (columns.some((c) => c.since)) {
-    rows.push([null, null, "Only hours before this day", ...columns.map((c) => (c.since ? formatIndiaDate(c.since) : null))]);
+    rows.push([null, "Only hours before this day", ...columns.map((c) => (c.since ? formatIndiaDate(c.since) : null))]);
   }
   const head = rows.length;
-  rows.push([ADMISSION, "Roll no.", NAME, ...columns.map((c) => c.head)]);
+  rows.push([ROLL, NAME, ...columns.map((c) => c.head)]);
   for (const x of p.students) {
-    rows.push([x.admissionNo, x.rollNo, x.name, ...columns.map((c) => cellOf(x, c.ccId, c.componentId).typed || null)]);
+    rows.push([x.rollNo ?? x.admissionNo, x.name, ...columns.map((c) => cellOf(x, c.ccId, c.componentId).typed || null)]);
   }
   return {
     name: "Old hours",
     rows,
     bold: [0],
     wrap: [head],
-    widths: [20, 14, 28, ...columns.map(() => 18)],
-    freeze: { rows: head + 1, columns: 3 },
+    widths: [20, 28, ...columns.map(() => 18)],
+    freeze: { rows: head + 1, columns: 2 },
   };
 }
 
@@ -143,13 +144,14 @@ export function readOldHoursSheet(
   rows: ReadonlyArray<readonly string[]>,
   p: { subjects: readonly OldSubject[]; students: readonly OldStudent[]; year: string },
 ): ReadSheet {
-  const at = rows.findIndex((row) => row.some((c) => plain(c) === plain(ADMISSION)));
+  const at = rows.findIndex((row) => row.some((c) => plain(c) === plain(ROLL) || plain(c) === plain(ADMISSION)));
   if (at < 0) return { ok: false, error: "This is not the Old Hours sheet. Download the sheet here, fill it in and upload that file." };
   const head = rows[at];
-  const numberAt = head.findIndex((c) => plain(c) === plain(ADMISSION));
+  const admissionAt = head.findIndex((c) => plain(c) === plain(ADMISSION));
+  const numberAt = admissionAt >= 0 ? admissionAt : head.findIndex((c) => plain(c) === plain(ROLL));
   const nameAt = head.findIndex((c) => plain(c) === plain(NAME));
   const known = new Map(oldHoursColumns(p.subjects).map((c) => [headKey(c.head), c]));
-  const byNumber = new Map(p.students.map((x) => [plain(x.admissionNo), x]));
+  const byNumber = new Map(p.students.map((x) => [plain((admissionAt >= 0 ? null : x.rollNo) ?? x.admissionNo), x]));
   const data = rows.slice(at + 1).map((cells, i) => ({ cells, line: at + 2 + i }));
 
   const problems: string[] = [];
@@ -157,7 +159,7 @@ export function readOldHoursSheet(
   const width = Math.max(...rows.slice(at).map((row) => row.length));
   for (let i = 0; i < width; i++) {
     const title = head[i] ?? "";
-    if (i === numberAt || i === nameAt || plain(title) === "roll no.") continue;
+    if (i === numberAt || i === nameAt || plain(title) === plain(ROLL)) continue;
     const column = known.get(headKey(title));
     if (column && columns.some((c) => c.column === column)) problems.push(`The column “${title.trim()}” is there twice.`);
     else if (column) columns.push({ i, column });
@@ -180,7 +182,7 @@ export function readOldHoursSheet(
     const name = nameAt < 0 ? "" : (cells[nameAt] ?? "").trim();
     const student = byNumber.get(plain(number));
     if (!student) {
-      problems.push(number ? `Row ${line}: ${number}${name ? ` (${name})` : ""} is not in ${p.year} of this batch.` : `Row ${line} has no admission no.`);
+      problems.push(number ? `Row ${line}: ${number}${name ? ` (${name})` : ""} is not in ${p.year} of this batch.` : `Row ${line} has no roll no.`);
       continue;
     }
     // Only some columns were sorted: the hours would go to the wrong student.

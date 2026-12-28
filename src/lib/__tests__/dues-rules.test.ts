@@ -53,6 +53,6 @@ describe("who has to pay", () => {
   it("writes the Excel sheet", () => {
     const sheet = duesSheet({ college: "KNC", today, list });
     assert.equal(sheet.rows.length, 6);
-    assert.deepEqual(sheet.rows[4], ["Asha", "R-1", "KNC-1", "GNM", "2nd Year", "2025-2028", 200.2, 5, 300.3, "", "24/12/2026", "Student: 99"]);
+    assert.deepEqual(sheet.rows[4], ["Asha", "R-1", "GNM", "2nd Year", "2025-2028", 200.2, 5, 300.3, "", "24/12/2026", "Student: 99"]);
   });
 });

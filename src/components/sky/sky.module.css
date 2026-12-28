@@ -1142,7 +1142,8 @@ a.bandActive:hover {
 
 /* Something shown only on paper would start its rise at the moment of printing and come out blank. */
 @media print {
-  .back {
+  .back,
+  .banner {
     display: none;
   }
   .page,

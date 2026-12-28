@@ -13,7 +13,7 @@ export function LeaveFilter({
   action,
   hidden,
   q,
-  searchPlaceholder = "Name, admission no. or roll no.",
+  searchPlaceholder = "Name or roll no.",
   searchLabel = "Search students",
   selects,
   dates = [],

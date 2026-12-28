@@ -19,6 +19,9 @@ const ACROSS = {
   students: true,
   staff: true,
   curriculum: true,
+  "library-register": true,
+  "library-borrower": true,
+  "library-out": false,
 } as const;
 export type PaperDoc = keyof typeof ACROSS;
 

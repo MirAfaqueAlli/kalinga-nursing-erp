@@ -255,6 +255,65 @@ The user's idea (the college's docbook is bigger than A4), built as told. No mig
 
 The user's decision. `/` (`src/app/page.tsx`) goes to the dashboard when logged in, else to the login; a first password still has to be changed first. The home page is kept in `components/landing/landing-page.tsx`, reachable from no address.
 
+## 2026-12-28 — Library step 1: Books
+
+The user said "go for it" to the plan. **Needs migration 91** (`database/91_library_books.sql`); before it the Books pages say so and the other library pages work as before.
+
+- **Pages** (`/library/books`, instead of Catalog and Reading Lists): Books (search, class, subject, "Without copies"), Classes, Accession Register; add a book, one book, change, Upload from Excel. Seeing needs `library.catalog.view` (Principal, Vice-Principal), changing `library.catalog.manage`.
+- **The college's numbers** (`lib/library-book-rules.ts`, tested): number in class / class / running number. 59/I/59 with 47 copies ends at 105/I/105, both numbers go up. The next number is suggested once the library has such numbers. Other ways (307/LLB/16, C.103) are accepted as they are. Searching 1419 finds 91/46/1419.
+- **Classes** are the old book categories with a number; many are typed at once, one in a line. The college's list of classes is not prefilled.
+- **Upload from Excel:** the register's columns, one row can be many copies. First a check, then saving; rows with a mistake are listed and left out, and the same file can be uploaded again without doubling anything. Limits: 5000 rows, 500 copies in a row, 2 MB. The Excel of the register has the same columns, so it can be uploaded too.
+- **Copies** have date, source, bill, cost, withdrawal number and date, remarks. Withdrawn copies stay in the register.
+- **Subjects** are chosen on the book, or for all books of a class or a search at once. They are kept in `course_reading_list`; required / recommended is not asked or shown any more. Students see them in My Library as "Books for your subjects".
+- **Register** prints across the page with the letterhead and paper choice; at most 2000 rows at once on the screen and paper, Excel has all.
+- Checks: 1301 unit tests, tsc, eslint, build. On a private copy: before 91, then 91 twice; classes, a book with 47 copies, wrong and double numbers, withdrawal, switch off and on, a small file with five mistakes and one of 4,000 rows, each twice; the Excel of the register uploaded again; subjects for 4,000 books; print to PDF; a copy lent and taken back; Principal reads only, teacher and student get 403; phone width. Not tried: the college's real register, a real printer.
+- Next steps: see the entry of step 2.
+
+## 2026-12-28 — Library step 2: Issue & Return
+
+Built as told, with undo and the borrower page. **Migration 92** (`database/92_library_rules.sql`) only changes settings, and only those that are still the old examples: students 3 books, staff 5, no number of days, late fine 0, lost book charge 0; memberships no longer end. The page also works before it, with the old rules.
+
+- **One search** (`/library/circulation`): name, admission no., roll no., employee code or accession number (1419 also finds 91/46/1419). One clear hit opens at once. Somebody without a login is shown but can't borrow.
+- **A person** (`?user=`): photo, course, books now; type or scan a number, see the title, give it (Enter twice). Date is today or earlier. Return (date, damaged with an amount), Renew (only when days are set), Lost (the copy's cost is suggested, the librarian confirms or changes it), reservations, earlier books. Staff pay nothing, as set in `library.fine_member_types`.
+- **A copy** (`?copy=`): who has it, and Return; then the start page again for the next book.
+- **Today** lists what was typed in today, with **Undo**: a wrong gift stays in the table as `cancelled` (in no list or count), a wrong return or loss puts the book back with the person. Not on another day, not when the copy was given out since, not once an amount is on the fees.
+- **Rules** window and "Block or limit" need `library.member.manage`. The Members page and the yearly end of a membership are gone.
+- **Borrower page** (`/library/circulation/card`): the columns of the paper register with room for the four signatures, empty rows below, letterhead, paper choice.
+- **Corrected:** a due date also moves off the college's holidays; somebody blocked or gone can't renew; an overdue book is judged on the day the new one was given; a lost or damaged book no longer writes over the register's remarks. A Librarian may see the photos of students and staff.
+- Queries in `lib/library-desk.ts`, writes in `lib/library.ts`, rules in `lib/library-rules.ts` (tested).
+- Checks: 1297 unit tests, tsc, eslint, build. On a private copy: the pages before 91 and 92, both twice; every search; limit, own limit, blocked, left the college, same book twice, reference, lost, future and too early dates; late with a fine, damaged, lost with an amount on the fees; every undo and its refusals, the next day; renewing; a reserved book kept, given, undone, cancelled; a holiday as due date; print to PDF; Librarian, Principal, teacher, student; phone width. Not tried: a real scanner, a real printer.
+- Next steps: Overview, Overdue & Fines, My Library, reminders; then Stock Check.
+
+## 2026-12-28 — The database update asks for the password visibly
+
+`npm run db:migrate` wiped its own question for the MySQL root password off the screen, so it looked finished while it waited, and stopping it said nothing. Now the question stays, and stopping says "Stopped, nothing was changed." Tried on a private copy of the live data: stopped, wrong password, right password (90, 91 and 92 ran after a backup), and run again.
+
+## 2026-12-28 — One number for a student: the Roll No.
+
+- Decided by the user: two numbers would clash, so the Roll No. is the student's one number everywhere and the Registration No. is out: record, admission, import, list download, paper attendance sheet, year sheet, register, hours, hall ticket, marksheet, certificates, docbook details and batch docbooks, with their Excel files.
+- **Nothing was deleted, no migration**: `student.council_enrollment_no` stays in the database with what was typed, but nothing reads or writes it. An import file that still has the column is accepted and the column is named as not used.
+- **Earlier years**: the roll no. is unique in a batch, so a promotion moves it to the new enrollment and leaves the old one empty. `rollNoShown` (`lib/roll-no.ts`) takes it from there, for lists, papers and receipts of an earlier year. Only for showing: numbering, promotions and import use `enrollment.rollNo`.
+- Paper sheets printed before keep their numbers on paper; opened again they show the roll no.
+- Certificates: `oneNumber` (`lib/certificate-rules.ts`, tested) puts the Roll No. where saved wording has the Registration No., on the certificate and on Templates. Issued certificates stay word for word.
+- GNM docbook: "Regd. No." is a line of the college's form, so it stays, empty, to be written by hand. "Roll No." in its yearly table is still the board's exam roll no.
+- The Admission No.: see the entry "The Admission No. only for admission work".
+- Checks: 1298 tests, tsc, eslint, build. On a private copy with a promoted student: 48 pages, three saves (record, docbook, batch docbooks: the stored old number stays), new and old sheets, three Excel files, certificate, hall ticket, marksheet, year sheet as PDF. Not tried: a full import after the field was taken out; a real printer.
+
+## 2026-12-28 — Library step 3: Overview, Overdue & Fines, My Library, reminders
+
+The user agreed ("yes build it like this, with your two suggestions"). No database change.
+
+- **Overview** (`/library`): books, copies on the shelf, books out, late; a To do list (left the college with a book, late books, out for long, amounts not on the fees yet, books without copies), reserved books to hand out, books due in the next 2 days. Opened by somebody of the desk, it first passes reserved books that were not collected in time to the next in the queue. Without library rights it opens My Library.
+- **Overdue & Fines** (`/library/overdue`), two tabs. **Books out**: every book people have, the one given first on top; search, batch or staff, late / out for long / people who left; print (A4 portrait). People who left stand apart in red. **Amounts**: late, lost and damaged, each "Not on the fees yet", "On the fees", "Paid" or "Taken off" with the reason.
+- **Paid**: an amount with an instalment of its own is paid with it. Most go into an instalment that is open, so they count as paid only when the whole bill is.
+- **Rules** window: the late fine (0 until the college gives a rule), days without a fine, most for one book, and after how many months a book without a due date is "out for long" (`library.long_out_months`, 4). These left the Settings page (`LISTED_SETTINGS`).
+- **My Library** (`/library/my`), phone first: ready to collect, with me now (Renew), reserved, find a book, books for my subjects, amounts, earlier books.
+- **Bell**: student and staff: book due within 2 days, book late, reserved book ready. Who works at the desk: late books, people who left with a book, reserved books waiting. No emails.
+- Notices on top of a page (`SkyBanner`) are never printed now, on any page.
+- Code: `lib/library-out.ts`, `outFlags` / `outFor` / `isDueSoon` in `lib/library-rules.ts` (tested), `library/overdue/actions.ts`, `components/library/out-forms.tsx`.
+- Checks: 1309 tests, tsc, eslint, build. On a private copy: empty library, admin, Principal, Librarian, teacher, three students, 1280 and 390 wide, put on the fees, refused for a student who left, taken off, paid, rules saved and refused, renew, reserve, give up, print to PDF; students and teacher get 403 on Overdue & Fines.
+- Not covered: once an amount is on the fees nobody can take it off (asked the user). A real printer and phone were not tried.
+
 ## 2026-12-28 — Paper sheet with two pages: nothing guessed, nothing lost
 
 The user asked whether scanning works when the sheet has two pages, then agreed to both fixes. No database change.
@@ -263,3 +322,42 @@ The user asked whether scanning works when the sheet has two pages, then agreed 
 - **The next photo keeps the teacher's work**: marks by hand, remarks and the topic stay when another page is added (before, the form started again: the scan ids were in its `key`). If the new page says something else than the hand mark, the hand mark stays and the row shows "The sheet says Absent" to check.
 - Code: `sheetQuestion` in `lib/attendance-sheet-rules.ts` (tested), `byHand` in `take-attendance-client.tsx`.
 - Checks: 1309 tests, tsc, eslint, build. On a private copy with 60 students and made-up photos: page after page, both at once, page 2 by hand, a saved class photographed again, 390 wide; the saved marks were compared with the crosses. Not tried: a real printed sheet with a phone.
+
+## 2026-12-28 — The Admission No. only for admission work
+
+The user: the Admission No. may stay, but only for admission and what belongs to it; the Roll No. is the main number.
+
+- **Where the Admission No. stays**: Admissions, the import, the student's record (a line "Admission no."), the student list download, the biodata of the B.Sc docbook, the Transfer Certificate. Everywhere else the Roll No.: receipts, refund slips, hall ticket, marksheet, the other certificates, training and internship certificates, lists, My Profile, clinical pages, all Excel files, fee reminders and the low attendance warning.
+- Searching still finds a student by either number. Somebody without a roll no. is shown with the admission no. (`studentNo` in `lib/roll-no.ts`, for queries on `student`).
+- **Boxes where a student is typed** (report to the Principal, paper letter) list "Name (roll no., batch)", because two batches may have the same roll no. A number that fits two students is refused (`lib/student-pick-rules.ts`, tested). `admissionNoOf` is gone.
+- **Old Hours sheet** finds students by roll no.; a sheet downloaded before still works by its admission no.
+- Migration 93: the same change in the saved wording of certificates, fee reminders and the low attendance warning; only the ERP's own lines, safe to run twice. Until it is run those texts keep the Admission No.
+- Checks: 1309 tests, tsc, eslint, build. On a private copy with 93: 58 pages as admin, student, teacher, Exam Cell and Accountant, eight Excel files, three certificates; saved for real: a student reported from the list and from the record, an unknown name refused, a paper letter by roll no., an applicant admitted. Not tried: a real printer.
+- Not covered: the Library pages, which another chat was building at the time, still use the admission no. in places.
+
+## 2026-12-28 — Library: the Principal takes an amount off the fees
+
+The user agreed ("yes build it"). Overdue & Fines, Amounts: "Take off the fees" with a reason, for the Principal and the admin.
+
+- New right `library.fine.unbill` (migration 94, only a right; safe to run twice). On start the ERP gives it to the admin by itself; **the Principal gets it only with 94**. The Librarian doesn't have it.
+- `takeOffFees` in `lib/library-out.ts` locks the amount, then the bill, and uses `takeFineOffTx` of Discipline. That one now also takes charges that went into another instalment: `overPaise` is how much more is paid too much than before.
+- Money already paid counts for the other fees; what is then too much is asked in Refunds, for somebody else to approve. Hall tickets are checked again. The Principal hears when the admin does it.
+- After that a return of the same day can be undone again.
+- "Paid": an amount with its own instalment goes by that instalment only, not by the whole bill.
+- Checks: 1309 tests, tsc, eslint, build. On a private copy: unpaid, part paid and fully paid bills, an amount with its own instalment, two at once with a payment at the same time (instalments, lines and payments add up after each), a discipline fine with the same number stays; before and after 94; Principal, admin (phone), Librarian without the button, student 403.
+
+## 2026-12-28 — Library step 4: Stock Check
+
+The user said "yes build it like this, with your two suggestions": missing again, and several people together. **Needs migration 95** (`database/95_stock_check.sql`); before it the page says so and the other Library pages work.
+
+- **The list** (`/library/stock`): the check going on, "Start a check" (whole library or some classes), the finished checks. Only one check is open at a time.
+- **An open check** (`/library/stock/[id]`): each class with how much is found; type a number (the last part is enough) or open a class and tick. In a class: On the shelf, With people, Marked lost or withdrawn. Ticks are saved by themselves half a second later, sent again when the connection was gone, and other people's ticks come in every 30 seconds. "This class is done" closes a class.
+- **To look at**: on the shelf but with somebody (Take it back at the desk), on the shelf but lost or withdrawn (Put back), numbers in no register. Each has a button; "It is not here" takes a wrong tick away.
+- **Finish** (`/library/stock/[id]/finish`): only the classes that are done count. Per missing book "Lost", else it stays in the library. A book kept for a reservation can't be marked lost here. If something changed meanwhile, the page asks to look again. Nothing is marked lost by itself.
+- **The result** is one row per copy (`stock_check_item`) and never changes. It prints on the letterhead with room for the Librarian and the Principal to sign; the Principal gets a bell message with the link.
+- **Not found last time**: shown while ticking, on Finish and in the result, with how many checks in a row.
+- A book added after the start only counts when it is ticked. A stopped check has no result and its page is gone.
+- Rights: `library.catalog.manage` works in it, `library.report.view` (Principal) only looks.
+- Code: `lib/stock-check-rules.ts` (tested), `lib/stock-check.ts`, `library/stock/actions.ts`, `components/library/stock-forms.tsx`. The old `library-ops-rules.ts` and `library/ops-actions.ts` are gone.
+- Checks: 1316 tests, tsc, eslint, build. On a private copy: before and after 95 (run twice), Librarian, Principal, admin, teacher and student (no access), 1280 and 390 wide, no connection, three checks, print on one A4 page.
+- The Library section is finished; the user still has to look at it.

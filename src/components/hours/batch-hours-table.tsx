@@ -19,7 +19,7 @@ export function BatchHoursTable({
   parts: readonly SheetPart[];
   rows: readonly BatchHoursRow[];
 }) {
-  const width = parts.length * 2 + 6;
+  const width = parts.length * 2 + 5;
   const all = parts.reduce((n, x) => ({ needed: n.needed + x.needed, held: n.held + x.held }), { needed: 0, held: 0 });
   const two = (key: string, x = NO_HOURS) => [
     <td key={`${key}-done`} className={g.start}>
@@ -50,9 +50,6 @@ export function BatchHoursTable({
           <tr>
             <th scope="col" rowSpan={2} className={g.who}>
               Student
-            </th>
-            <th scope="col" rowSpan={2} className={g.reg}>
-              Registration no.
             </th>
             {parts.map((x) => (
               <th key={x.valueId} scope="colgroup" colSpan={2} className={g.subject}>
@@ -97,7 +94,6 @@ export function BatchHoursTable({
                   </Link>
                   <small>{x.rollNo ?? x.admissionNo}</small>
                 </th>
-                <td className={g.reg}>{x.regNo}</td>
                 {parts.flatMap((p) => two(String(p.valueId), partOf(x, p.valueId)))}
                 {two("all", x.total)}
                 <td>{hoursText(x.total.left)}</td>

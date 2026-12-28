@@ -448,7 +448,8 @@ export function DocbookSheet({ d, college }: { d: DocbookForm; college: { name: 
             <div className={f.lines}>
               <Line label="Date of completion:">{d.completedOn}</Line>
               <Line label="Date of registration:">{d.registeredOn}</Line>
-              <Line label="Regd. No.:">{d.registrationNo}</Line>
+              {/* Given by the council, not kept in the ERP: written by hand. */}
+              <Line label="Regd. No.:">{""}</Line>
             </div>
             <div className={f.sign}>Signature of the Principal</div>
           </div>

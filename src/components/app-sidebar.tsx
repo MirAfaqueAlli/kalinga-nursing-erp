@@ -401,18 +401,22 @@ const clinicalSubItems = [
 ];
 
 const librarySubItems = [
+  {
+    href: "/library",
+    label: "Overview",
+    icon: LayoutDashboard,
+    perm: ["library.catalog.view", "library.catalog.manage", "library.circulation.manage", "library.member.manage", "library.fine.waive", "library.report.view"],
+  },
   { href: "/library/my", label: "My Library", icon: UserCheck, perm: ["student.self.view", "staff.self.view"] },
   { href: "/library/circulation", label: "Issue & Return", icon: BookOpenCheck, perm: ["library.circulation.manage"] },
-  { href: "/library/catalog", label: "Catalog", icon: BookOpen, perm: ["library.catalog.view", "library.catalog.manage"] },
+  { href: "/library/books", label: "Books", icon: BookOpen, perm: ["library.catalog.view", "library.catalog.manage"] },
   {
     href: "/library/overdue",
     label: "Overdue & Fines",
     icon: AlertTriangle,
     perm: ["library.report.view", "library.fine.waive", "library.circulation.manage"],
   },
-  { href: "/library/reading-lists", label: "Reading Lists", icon: ListChecks, perm: ["library.catalog.view", "library.catalog.manage"] },
-  { href: "/library/members", label: "Members", icon: Users, perm: ["library.member.manage"] },
-  { href: "/library/stock", label: "Stock Verification", icon: ClipboardCheck, perm: ["library.catalog.manage"] },
+  { href: "/library/stock", label: "Stock Check", icon: ClipboardCheck, perm: ["library.catalog.manage", "library.report.view"] },
 ];
 
 const examsSubItems = [

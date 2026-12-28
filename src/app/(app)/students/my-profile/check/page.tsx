@@ -22,7 +22,7 @@ export default async function ProfileCheckPage({ searchParams }: { searchParams:
     <SkyPage>
       <SkyHero
         badge="Students"
-        badgeText={profile.admissionNo}
+        badgeText={profile.currentEnrollment?.rollNo ?? profile.admissionNo}
         title={`Welcome, ${pc.name}`}
         text={todoCount > 0 ? "The college still needs this from you. You can also do it later, under My Profile." : undefined}
         actions={

@@ -107,7 +107,7 @@ describe("a batch's sheet", () => {
       studied: [{ enrollmentId: 1, yearNo: 1 }],
       tallies: [tally({ held, attended })],
     });
-    return { studentId: Number(rollNo), yearNo: 1, name, rollNo, admissionNo: `A${rollNo}`, regNo: null, ...sumByPart(x, parts) };
+    return { studentId: Number(rollNo), yearNo: 1, name, rollNo, admissionNo: `A${rollNo}`, ...sumByPart(x, parts) };
   };
   const list = [person("C", "10", 6, 4), person("A", "2", 6, 6), person("B", "9", 6, 1)];
   it("goes by roll number, or by who missed the most", () => {

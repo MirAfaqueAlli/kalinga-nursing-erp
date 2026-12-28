@@ -93,6 +93,9 @@ const STAFF_PROFILE_READERS = [
 /** Certificates, registration proofs and service papers: the people who keep staff records (and the owner, rule 3). */
 const STAFF_RECORD_KEEPERS = ["staff.profile.add", "staff.profile.edit", "staff.profile.edit.department"] as const;
 
+/** The library desk sees whom it gives a book to. */
+const LIBRARY_DESK = "library.circulation.manage";
+
 const NOTICE_MANAGERS = [
   "communication.notice.view",
   "communication.notice.add",
@@ -136,14 +139,14 @@ export const LINK_READER_PERMISSIONS: Record<FileLinkKind, readonly string[]> = 
   application_photo: STUDENT_APPLICATION_READERS,
   application_document: STUDENT_APPLICATION_READERS,
   application_draft: STUDENT_APPLICATION_READERS,
-  student_photo: [...STUDENT_PROFILE_READERS, "student.docbook.view"],
+  student_photo: [...STUDENT_PROFILE_READERS, "student.docbook.view", LIBRARY_DESK],
   student_document: STUDENT_PROFILE_READERS,
   // Vaccination and fitness certificates are also read on the C16c clinical clearance pages.
   student_health: [...STUDENT_PROFILE_READERS, "clinical.health.view", "clinical.health.record"],
   // Not `student.leave.view`: teachers hold it. The batch's coordinator reads them through the record.
   student_leave: ["student.leave.view_all", "student.leave.approve_principal"],
   study_material: [],
-  staff_photo: STAFF_PROFILE_READERS,
+  staff_photo: [...STAFF_PROFILE_READERS, LIBRARY_DESK],
   staff_qualification: STAFF_RECORD_KEEPERS,
   staff_document: STAFF_RECORD_KEEPERS,
   staff_profile_request: STAFF_RECORD_KEEPERS,

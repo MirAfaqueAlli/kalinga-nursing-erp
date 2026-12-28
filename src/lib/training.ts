@@ -30,6 +30,7 @@ import { formatSerial } from "@/lib/exam-rules";
 import { todayKolkataIso } from "@/lib/leave-rules";
 import { getMaster } from "@/lib/masters";
 import { utcNowSql } from "@/lib/notice-rules";
+import { studentNo } from "@/lib/roll-no";
 import { getSetting } from "@/lib/settings";
 import {
   canStudentCancel,
@@ -531,7 +532,7 @@ export type RosterRow = {
   id: number;
   studentId: number;
   studentName: string;
-  admissionNo: string | null;
+  studentNo: string;
   batchName: string;
   yearNo: number;
   status: string;
@@ -549,7 +550,7 @@ export async function getRoster(programId: number): Promise<RosterRow[]> {
       id: trainingEnrollment.id,
       studentId: student.studentId,
       studentName: student.name,
-      admissionNo: student.admissionNo,
+      studentNo,
       batchName: batch.name,
       yearNo: enrollment.yearNo,
       status: trainingEnrollment.status,
@@ -957,7 +958,7 @@ export type TrainingCertificate = {
   certificateNo: string;
   issuedOn: string;
   studentName: string;
-  admissionNo: string | null;
+  studentNo: string;
   programTitle: string;
   provider: string | null;
   startDate: string;
@@ -975,7 +976,7 @@ export async function getTrainingCertificate(registrationId: number): Promise<Tr
       issuedOn: trainingEnrollment.certificateIssuedOn,
       status: trainingEnrollment.status,
       studentName: student.name,
-      admissionNo: student.admissionNo,
+      studentNo,
       programTitle: trainingProgram.title,
       provider: trainingProgram.provider,
       startDate: trainingProgram.startDate,
@@ -996,7 +997,7 @@ export async function getTrainingCertificate(registrationId: number): Promise<Tr
     certificateNo: r.certificateNo,
     issuedOn: r.issuedOn,
     studentName: r.studentName,
-    admissionNo: r.admissionNo,
+    studentNo: r.studentNo,
     programTitle: r.programTitle,
     provider: r.provider,
     startDate: r.startDate,

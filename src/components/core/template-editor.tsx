@@ -39,8 +39,6 @@ const SAMPLES: Record<string, string> = {
   expires_minutes: "60",
   admission_no: "KNC-2026-0001",
   roll_no: "BSC-2026-A-001",
-  registration_no: "OD/2026/1234",
-  council_enrollment_no: "OD/2026/1234",
   programme_name: "B.Sc Nursing",
   batch_name: "B.Sc Nursing 2026",
   year_no: "1",
@@ -106,7 +104,6 @@ const PLACEHOLDER_NAMES: Record<string, string> = {
   his_her: "His / her",
   is_was: "Is / was",
   dob: "Date of birth",
-  registration_no: "Registration no.",
   serial_no: "Certificate no.",
   fee_total_words: "Fee total in words",
 };

@@ -151,7 +151,7 @@ export function reminderVariables(p: {
     recipient_name: p.recipientName,
     student_name: p.student.name,
     admission_no: p.student.admissionNo,
-    roll_no: p.student.rollNo ?? "–",
+    roll_no: p.student.rollNo ?? p.student.admissionNo,
     programme_name: p.student.programmeName,
     year_no: String(p.student.yearNo),
     dues_list: p.items.map(line).join("\n"),

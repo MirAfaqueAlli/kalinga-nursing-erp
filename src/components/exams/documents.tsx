@@ -109,14 +109,6 @@ export function HallTicketSheet({ v, head }: { v: HallTicketView; head: Paperhea
               <dd>{v.examRoll}</dd>
             </>
           ) : null}
-          <dt>Admission No.</dt>
-          <dd>{s.admissionNo}</dd>
-          {s.registrationNo ? (
-            <>
-              <dt>Registration No.</dt>
-              <dd>{s.registrationNo}</dd>
-            </>
-          ) : null}
           <dt>Ticket No.</dt>
           <dd>
             HT-{v.header.examId}-{v.ticket.ticketId}
@@ -162,14 +154,6 @@ export function MarksheetSheet({ v, head }: { v: MarksheetView; head: Paperhead 
             <>
               <dt>Exam Roll No.</dt>
               <dd>{v.examRoll}</dd>
-            </>
-          ) : null}
-          <dt>Admission No.</dt>
-          <dd>{v.student.admissionNo}</dd>
-          {v.student.councilEnrollmentNo ? (
-            <>
-              <dt>Registration No.</dt>
-              <dd>{v.student.councilEnrollmentNo}</dd>
             </>
           ) : null}
         </dl>

@@ -18,6 +18,7 @@ import { certCode } from "@/lib/certificate-rules";
 import { getCertificateChecks } from "@/lib/certificates";
 import { formatIndiaDate, todayKolkataIso } from "@/lib/leave-rules";
 import { getMaster } from "@/lib/masters";
+import { studentNo } from "@/lib/roll-no";
 
 import { closeCertificate, issueCertificate, requestCertificate } from "../actions";
 
@@ -82,6 +83,7 @@ export default async function CertificatesPage({
         studentName: student.name,
         photoUrl: student.photoUrl,
         admissionNo: student.admissionNo,
+        studentNo,
       })
       .from(certificateRequest)
       .innerJoin(student, eq(certificateRequest.studentId, student.studentId))
@@ -94,7 +96,7 @@ export default async function CertificatesPage({
           .select({
             studentId: student.studentId,
             name: student.name,
-            admissionNo: student.admissionNo,
+            studentNo,
             status: student.status,
           })
           .from(student)
@@ -111,7 +113,7 @@ export default async function CertificatesPage({
     (x) =>
       (!type || x.certType === type) &&
       (!needle ||
-        [x.studentName, x.admissionNo, x.serialNo ?? ""].some((v) => v.toLowerCase().includes(needle))),
+        [x.studentName, x.studentNo, x.admissionNo, x.serialNo ?? ""].some((v) => v.toLowerCase().includes(needle))),
   );
   const inTab = (t: (typeof TABS)[number]) =>
     matching.filter((x) => t.statuses === null || (t.statuses as readonly string[]).includes(x.status));
@@ -182,7 +184,7 @@ export default async function CertificatesPage({
                             <optgroup key={g.label} label={g.label}>
                               {g.list.map((p) => (
                                 <option key={p.studentId} value={p.studentId}>
-                                  {p.name} ({p.admissionNo})
+                                  {p.name} ({p.studentNo})
                                 </option>
                               ))}
                             </optgroup>
@@ -234,7 +236,7 @@ export default async function CertificatesPage({
           action="/students/certificates"
           hidden={{ status: tab.key }}
           q={q}
-          searchPlaceholder="Name, admission no. or certificate no."
+          searchPlaceholder="Name, roll no. or certificate no."
           selects={[
             {
               name: "type",
@@ -296,7 +298,7 @@ export default async function CertificatesPage({
                       ) : (
                         <span className={r.name}>{x.studentName}</span>
                       )}
-                      <span className={r.sub}>{x.admissionNo}</span>
+                      <span className={r.sub}>{x.studentNo}</span>
                     </div>
                   </div>
                   <div className={`${r.mid} ${a.mid}`}>

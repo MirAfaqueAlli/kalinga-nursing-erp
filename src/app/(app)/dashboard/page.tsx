@@ -71,6 +71,7 @@ import { StudentDashboard } from "./student-dashboard";
 
 import { attendanceViewer, loadAttendanceDay } from "@/lib/attendance-day";
 import { jakarta } from "@/lib/fonts";
+import { studentNo } from "@/lib/roll-no";
 import { getSelfLinks } from "@/lib/self-links";
 import { getStudentAccess, isTeacherView, seenBatchIds } from "@/lib/student-access";
 
@@ -131,7 +132,7 @@ async function loadFinance(ayFilter: AyFilter, todayIso: string) {
         paidOn: payment.paidOn,
         receiptNo: receipt.receiptNo,
         studentName: student.name,
-        admissionNo: student.admissionNo,
+        studentNo,
         programmeName: programme.name,
       })
       .from(payment)
@@ -235,7 +236,7 @@ async function loadAttendanceWatch(year: AyFilter, session: ReportViewer) {
     .map((x) => ({
       enrollmentId: x.enrollmentId,
       studentName: x.studentName,
-      admissionNo: x.admissionNo,
+      studentNo: x.rollNo ?? x.admissionNo,
       programmeName: x.programmeName,
       courses: x.lowSubjects,
       lowest: studentStanding(x.subjects, least, 0).subjects[0].percentage,
@@ -825,7 +826,7 @@ export default async function DashboardPage({
                             <span>
                               <strong>{p.studentName}</strong>
                               <small>
-                                {p.receiptNo ?? p.admissionNo}
+                                {p.receiptNo ?? p.studentNo}
                               </small>
                             </span>
                           </div>
@@ -889,7 +890,7 @@ export default async function DashboardPage({
                         <div className={styles.itemMain}>
                           <strong>{s.studentName}</strong>
                           <small>
-                            {s.admissionNo}
+                            {s.studentNo}
                             {s.programmeName ? ` · ${s.programmeName}` : ""} · {s.courses} course
                             {s.courses === 1 ? "" : "s"} short
                           </small>

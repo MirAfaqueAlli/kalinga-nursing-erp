@@ -56,7 +56,7 @@ export default async function InternshipPage({
         <span>
           {i.courseCode} {i.courseTitle}
         </span>
-        <span>· {[i.admissionNo, i.rollNo ? `Roll ${i.rollNo}` : null, i.batchName].filter(Boolean).join(" · ")}</span>
+        <span>· {[i.rollNo ?? i.admissionNo, i.batchName].filter(Boolean).join(" · ")}</span>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-4">

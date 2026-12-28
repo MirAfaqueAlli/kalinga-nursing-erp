@@ -247,7 +247,6 @@ export type SheetStudent = {
   name: string;
   rollNo: string | null;
   admissionNo: string;
-  regNo: string | null;
   byPart: Array<{ part: HourPart; hours: Hours }>;
   total: Hours;
 };
@@ -316,8 +315,6 @@ export function hoursSheet(p: {
       ...about,
       [
         "Roll no.",
-        "Admission no.",
-        "Registration no.",
         "Student",
         ...p.parts.flatMap((x) => [`${x.label}, needed`, `${x.label}, done`, `${x.label}, missed`]),
         "All, needed",
@@ -331,8 +328,6 @@ export function hoursSheet(p: {
       ],
       ...p.students.map((x) => [
         x.rollNo,
-        x.admissionNo,
-        x.regNo,
         x.name,
         ...p.parts.flatMap((part) => {
           const h = partOf(x, part.valueId);
@@ -350,8 +345,8 @@ export function hoursSheet(p: {
     ],
     bold: [0, 1],
     wrap: [about.length],
-    widths: [12, 16, 18, 30, ...p.parts.flatMap(() => [12, 12, 12]), 12, 12, 12, 14, 10, 12, 12, 10],
-    freeze: { rows: about.length + 1, columns: 4 },
+    widths: [16, 30, ...p.parts.flatMap(() => [12, 12, 12]), 12, 12, 12, 14, 10, 12, 12, 10],
+    freeze: { rows: about.length + 1, columns: 2 },
   };
 }
 

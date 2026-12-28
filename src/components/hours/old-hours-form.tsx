@@ -56,7 +56,7 @@ export function OldHoursForm({
   useLeaveWarning(entries.length > 0 && !pending, "The hours you typed are not saved. Leave without saving?");
 
   const from = enteredFrom(subject, students);
-  const found = students.filter((x) => findsStudent(search.trim(), { name: x.name, numbers: [x.rollNo, x.admissionNo, x.regNo] }));
+  const found = students.filter((x) => findsStudent(search.trim(), { name: x.name, numbers: [x.rollNo, x.admissionNo] }));
 
   const type = (next: Record<string, string>) => {
     setResult(null);

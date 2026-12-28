@@ -26,6 +26,7 @@ import { toPaise } from "@/lib/fee-calc";
 import { todayCollegeIso } from "@/lib/fees";
 import { FEES_FIGURES, loadFeeRows } from "@/lib/fees-overview";
 import type { DueItem, GuardianContact } from "@/lib/reminder-rules";
+import { studentNo } from "@/lib/roll-no";
 import { isVoided } from "@/lib/void-payments";
 
 export const DUES_PATH = "/fees/dues";
@@ -43,6 +44,7 @@ export type DuesPerson = {
   studentId: number;
   name: string;
   admissionNo: string;
+  studentNo: string;
   email: string | null;
   phone: string | null;
   userId: number | null;
@@ -58,6 +60,7 @@ export async function loadPeople(studentIds: readonly number[]): Promise<Map<num
         studentId: student.studentId,
         name: student.name,
         admissionNo: student.admissionNo,
+        studentNo,
         email: student.email,
         phone: student.phone,
         userId: student.userId,

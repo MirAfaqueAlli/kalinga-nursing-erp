@@ -36,8 +36,8 @@ export async function GET(request: Request) {
   const statusLabel = new Map<string, string>([["alumni", "Alumni"], ...statuses.map((m) => [m.code, m.label] as [string, string])]);
 
   const header = [
+    "Roll No.",
     "Admission No.",
-    "Registration No.",
     ...(apaar.ready ? ["APAAR ID"] : []),
     "Name",
     "Father's name",
@@ -53,7 +53,6 @@ export async function GET(request: Request) {
     "Batch",
     "Year",
     "Section",
-    "Roll No.",
     "Hostel",
     "Status",
     "Admission date",
@@ -63,8 +62,8 @@ export async function GET(request: Request) {
     ...rows.map(({ student: s, enrollment: en }) =>
       toCsvLine(
         [
+          en?.rollNo,
           s.admissionNo,
-          s.councilEnrollmentNo,
           ...(apaar.ready ? [apaar.ids.get(s.studentId) ?? ""] : []),
           s.name,
           s.fatherName,
@@ -80,7 +79,6 @@ export async function GET(request: Request) {
           en?.batchName,
           en?.yearNo,
           en?.sectionName,
-          en?.rollNo,
           en ? (en.isHosteller ? "Hosteller" : "Day scholar") : "",
           statusLabel.get(s.status) ?? s.status,
           s.admissionDate ? formatIndiaDate(s.admissionDate) : "",

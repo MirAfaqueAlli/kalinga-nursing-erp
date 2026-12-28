@@ -41,7 +41,7 @@ export const MAX_COPIES = 100;
 
 export type Rect = { x: number; y: number; w: number; h: number };
 
-/** A table on the page: where it starts and how wide its columns are (number, name, registration no., box). */
+/** A table on the page: where it starts and how wide its columns are (number, name, roll no., box). */
 export type SheetTable = { x: number; widths: readonly [number, number, number, number] };
 
 const ONE_TABLE: readonly SheetTable[] = [{ x: 16, widths: [12, 90, 50, 26] }];
@@ -262,8 +262,8 @@ export function prefillFromScan(
   return { statusCode: mark, flag: mark };
 }
 
-/** `regNo` is the registration no., or the roll no. of a student who has none yet. */
-export type SheetRosterEntry = { enrollmentId: number; regNo: string; name: string };
+/** `rollNo` is empty for a student who has none yet. */
+export type SheetRosterEntry = { enrollmentId: number; rollNo: string; name: string };
 
 /** Which students a sheet lists: a batch, or one of its sections. */
 export type SheetFor = { batchId: number; sectionId: number | null };

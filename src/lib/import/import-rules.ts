@@ -42,7 +42,6 @@ export const STUDENT_COLUMNS: ColumnDef[] = [
   { key: "state", header: "state", required: false, help: "", example: "Odisha" },
   { key: "pin", header: "pin", required: false, help: "6-digit PIN code.", example: "751024", aliases: ["pincode", "pin code", "postal code"] },
   { key: "admission_date", header: "admission_date", required: false, help: "dd/mm/yyyy.", example: "01/08/2024", aliases: ["date of admission", "admitted on"] },
-  { key: "council_enrollment_no", header: "registration_no", required: false, help: "Registration number, if any.", example: "", aliases: ["registration no", "reg no", "council_enrollment_no", "council no", "inc no", "snc no", "council enrollment no"] },
   { key: "hosteller", header: "hosteller", required: false, help: "Yes or No. Blank means No.", example: "Yes", aliases: ["hostel", "is hosteller"] },
 ];
 
@@ -252,7 +251,6 @@ export type StudentImportData = {
   guardian: { name: string; relationId: number | null; relation: string | null; phone: string | null } | null;
   address: { line1: string | null; district: string | null; state: string | null; pin: string | null } | null;
   admissionDate: string | null;
-  councilEnrollmentNo: string | null;
   isHosteller: boolean;
   /** A login will be made (and its details emailed). */
   createLogin: boolean;
@@ -274,7 +272,7 @@ export type StudentImportContext = {
   loginEmails: Set<string>;
 };
 
-const MAX_LEN = { name: 255, admissionNo: 50, rollNo: 50, council: 100, address: 255, place: 100 };
+const MAX_LEN = { name: 255, admissionNo: 50, rollNo: 50, address: 255, place: 100 };
 
 function tooLong(value: string, max: number, label: string, errors: string[]) {
   if (value.length > max) errors.push(`${label} is too long (${max} characters at most).`);
@@ -421,7 +419,6 @@ export function prepareStudentRows(
     for (const [k, label] of [["address", "Address"], ["district", "District"], ["state", "State"]] as const) {
       tooLong(get(k), k === "address" ? MAX_LEN.address : MAX_LEN.place, label, errors);
     }
-    tooLong(get("council_enrollment_no"), MAX_LEN.council, "Registration no", errors);
 
     const hosteller = parseYesNo(get("hosteller"));
     if (hosteller === "invalid") errors.push(`Hosteller “${get("hosteller")}” should be Yes or No.`);
@@ -470,7 +467,6 @@ export function prepareStudentRows(
           ? { line1: get("address") || null, district: get("district") || null, state: get("state") || null, pin: pin || null }
           : null,
       admissionDate: admissionDate as string | null,
-      councilEnrollmentNo: get("council_enrollment_no") || null,
       isHosteller: hosteller === true,
       createLogin,
     });

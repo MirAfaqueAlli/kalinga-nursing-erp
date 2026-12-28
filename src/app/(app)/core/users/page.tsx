@@ -34,6 +34,7 @@ import { role, staff, student, userAccount, userRole } from "@/db/schema";
 import { requirePermission } from "@/lib/auth";
 import { hasPermission } from "@/lib/auth/can";
 import { formatIstDateTime } from "@/lib/notice-rules";
+import { studentNo } from "@/lib/roll-no";
 import {
   STUDENT_ROLE_NAME,
   studentKeepsLogin,
@@ -82,6 +83,7 @@ export default async function UsersPage({
         like(staff.employeeCode, t),
         like(student.name, t),
         like(student.admissionNo, t),
+        like(studentNo, t),
       )!,
     );
   }
@@ -118,7 +120,7 @@ export default async function UsersPage({
         studentId: student.studentId,
         studentName: student.name,
         studentStatus: student.status,
-        admissionNo: student.admissionNo,
+        studentNo,
       })
       .from(userAccount)
       .leftJoin(staff, eq(staff.userId, userAccount.userId))
@@ -234,8 +236,8 @@ export default async function UsersPage({
                 "Not linked"
               )}
               {isStudent
-                ? a.admissionNo
-                  ? ` · ${a.admissionNo}`
+                ? a.studentNo
+                  ? ` · ${a.studentNo}`
                   : ""
                 : roleNames
                   ? ` · ${roleNames}`

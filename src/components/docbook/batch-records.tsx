@@ -13,16 +13,14 @@ import { useLeaveWarning } from "@/components/sky/use-leave-warning";
 import { findsStudent } from "@/lib/attendance-records-rules";
 import { pastedTable } from "@/lib/exam-marks-rules";
 import type { RecordField, RecordRow } from "@/lib/student-record";
-import { readTypedDate, recordDateError, registrationNoError } from "@/lib/student-record-rules";
+import { readTypedDate, recordDateError } from "@/lib/student-record-rules";
 
 import x from "./docbook.module.css";
 
 const COLUMNS: Array<{ field: RecordField; label: string }> = [
-  { field: "registrationNo", label: "Registration no." },
   { field: "registeredOn", label: "Registration date" },
   { field: "completedOn", label: "Completion date" },
 ];
-type DateField = Exclude<RecordField, "registrationNo">;
 
 const key = (studentId: number, field: RecordField) => `${studentId}:${field}`;
 const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
@@ -33,30 +31,22 @@ export function BatchRecords({ batchId, rows, today, canEdit }: { batchId: numbe
   const [typed, setTyped] = useState<Record<string, string>>({});
   const [search, setSearch] = useState("");
   const [open, setOpen] = useState<ReadonlySet<number> | null>(null);
-  const [fillField, setFillField] = useState<DateField>("completedOn");
+  const [fillField, setFillField] = useState<RecordField>("completedOn");
   const [fillDate, setFillDate] = useState("");
   const [result, setResult] = useState<RecordSaved | null>(null);
   const [pending, start] = useTransition();
 
   const value = (r: RecordRow, field: RecordField) => typed[key(r.studentId, field)] ?? r[field];
-  const numbers = new Map<string, number>();
-  for (const r of rows) {
-    const no = value(r, "registrationNo").trim().toUpperCase();
-    if (no) numbers.set(no, (numbers.get(no) ?? 0) + 1);
-  }
   const list = rows.map((r) => {
     const cells = COLUMNS.map(({ field, label }) => {
       const now = value(r, field);
-      const error =
-        field === "registrationNo"
-          ? (registrationNoError(now) ?? ((numbers.get(now.trim().toUpperCase()) ?? 0) > 1 ? "Stands twice" : null))
-          : recordDateError(now, { admittedOn: r.admittedOn, today });
+      const error = recordDateError(now, { admittedOn: r.admittedOn, today });
       return { field, label, now, changed: now.trim() !== r[field], error };
     });
     return { ...r, cells, empty: cells.some((c) => c.now.trim() === "") };
   });
   const missing = list.filter((r) => r.empty && !r.dropped);
-  const shown = list.filter((r) => (open === null || open.has(r.studentId)) && findsStudent(search.trim(), { name: r.name, numbers: [r.rollNo, r.admissionNo, r.registrationNo] }));
+  const shown = list.filter((r) => (open === null || open.has(r.studentId)) && findsStudent(search.trim(), { name: r.name, numbers: [r.rollNo, r.admissionNo] }));
   const changes = list.flatMap((r) => r.cells.filter((c) => c.changed).map((c) => ({ studentId: r.studentId, field: c.field, value: c.now.trim(), was: r[c.field] })));
   const wrong = list.flatMap((r) => r.cells.filter((c) => c.error).map((c) => `${r.name}, ${c.label.toLowerCase()}: ${c.error}`));
   /** Who gets the date for everybody: those shown who study or finished, without a date yet. */
@@ -67,10 +57,10 @@ export function BatchRecords({ batchId, rows, today, canEdit }: { batchId: numbe
     setResult(null);
     setTyped((old) => ({ ...old, ...next }));
   };
-  /** Enter and the arrows go down and up a column. In a date the arrows change the day. */
-  const move = (ev: KeyboardEvent<HTMLInputElement>, isDate: boolean) => {
-    const step = ev.key === "Enter" ? (ev.shiftKey ? -1 : 1) : isDate ? 0 : ev.key === "ArrowDown" ? 1 : ev.key === "ArrowUp" ? -1 : 0;
-    if (step === 0) return;
+  /** Enter goes down a column, with Shift up. The arrows change the day. */
+  const move = (ev: KeyboardEvent<HTMLInputElement>) => {
+    if (ev.key !== "Enter") return;
+    const step = ev.shiftKey ? -1 : 1;
     ev.preventDefault();
     const own = ev.currentTarget;
     const column = [...own.closest("table")!.querySelectorAll<HTMLInputElement>(`input[data-col="${own.dataset.col}"]`)];
@@ -80,8 +70,7 @@ export function BatchRecords({ batchId, rows, today, canEdit }: { batchId: numbe
   const paste = (ev: ClipboardEvent<HTMLInputElement>, studentId: number, field: RecordField) => {
     const text = ev.clipboardData.getData("text");
     // A single date is pasted here as well: a date box takes no text.
-    const table = pastedTable(text) ?? (field === "registrationNo" ? null : [[text.trim()]]);
-    if (!table) return;
+    const table = pastedTable(text) ?? [[text.trim()]];
     ev.preventDefault();
     const right = COLUMNS.slice(COLUMNS.findIndex((c) => c.field === field));
     const down = shown.slice(shown.findIndex((r) => r.studentId === studentId));
@@ -92,7 +81,6 @@ export function BatchRecords({ batchId, rows, today, canEdit }: { batchId: numbe
       line.forEach((cell, j) => {
         const col = right[j]?.field;
         if (!down[i] || !col) lost += cell === "" ? 0 : 1;
-        else if (col === "registrationNo") next[key(down[i].studentId, col)] = cell;
         else {
           const date = readTypedDate(cell);
           if (date !== "" && recordDateError(date, { admittedOn: null, today: "9999-12-31" })) unread += 1;
@@ -124,7 +112,7 @@ export function BatchRecords({ batchId, rows, today, canEdit }: { batchId: numbe
             <div className={x.fill}>
               <label>
                 <span className={s.label}>Same date for all</span>
-                <select value={fillField} onChange={(ev) => setFillField(ev.target.value as DateField)} className={s.select}>
+                <select value={fillField} onChange={(ev) => setFillField(ev.target.value as RecordField)} className={s.select}>
                   <option value="completedOn">Completion date</option>
                   <option value="registeredOn">Registration date</option>
                 </select>
@@ -181,9 +169,8 @@ export function BatchRecords({ batchId, rows, today, canEdit }: { batchId: numbe
                   {r.cells.map((c) => (
                     <td key={c.field} data-label={c.label}>
                       <input
-                        type={c.field === "registrationNo" ? "text" : "date"}
-                        max={c.field === "registrationNo" ? undefined : today}
-                        maxLength={c.field === "registrationNo" ? 100 : undefined}
+                        type="date"
+                        max={today}
                         autoComplete="off"
                         value={c.now}
                         readOnly={!canEdit}
@@ -193,7 +180,7 @@ export function BatchRecords({ batchId, rows, today, canEdit }: { batchId: numbe
                         aria-label={`${c.label}, ${r.name}`}
                         className={s.input}
                         onChange={(ev) => type({ [key(r.studentId, c.field)]: ev.target.value })}
-                        onKeyDown={(ev) => move(ev, c.field !== "registrationNo")}
+                        onKeyDown={move}
                         onPaste={canEdit ? (ev) => paste(ev, r.studentId, c.field) : undefined}
                       />
                       {c.error ? <small className={e.bad}>{c.error}</small> : null}
@@ -211,7 +198,7 @@ export function BatchRecords({ batchId, rows, today, canEdit }: { batchId: numbe
               ))}
               {shown.length === 0 ? (
                 <tr>
-                  <td colSpan={5}>No student found</td>
+                  <td colSpan={4}>No student found</td>
                 </tr>
               ) : null}
             </tbody>

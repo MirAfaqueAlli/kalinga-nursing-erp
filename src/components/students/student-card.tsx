@@ -38,7 +38,7 @@ export function StudentCard({
       <SkyHero
         back={{ href: "/students/directory" }}
         badge="Students"
-        badgeText={profile.admissionNo}
+        badgeText={studied?.rollNo ?? profile.admissionNo}
         title={profile.name}
         actions={
           <>
@@ -75,7 +75,6 @@ export function StudentCard({
             {studied?.sectionName ? <Fact label="Section" value={studied.sectionName} /> : null}
             {withExam ? (
               <>
-                <Fact label="Registration no." value={profile.councilEnrollmentNo} />
                 <Fact label="Date of birth" value={profile.dob ? formatIndiaDate(profile.dob) : null} />
                 <Fact label="Category" value={profile.category} />
               </>

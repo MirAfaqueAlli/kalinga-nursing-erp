@@ -1,0 +1,306 @@
+/* Library, Issue & Return. Sky tokens from SkyPage. */
+.find {
+  display: flex;
+  gap: 10px;
+  max-width: 640px;
+  margin-bottom: 18px;
+}
+.box {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+.box svg {
+  position: absolute;
+  top: 50%;
+  left: 16px;
+  color: var(--faint);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.box input {
+  padding-left: 44px;
+}
+.find button {
+  height: 48px;
+}
+
+/* Several people or copies fit what was typed. */
+.hits {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.hits li {
+  border-top: 1px solid #edf2f7;
+}
+.hits :is(a, .none) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 20px;
+  padding: 14px 24px;
+  color: var(--body);
+  font-size: 14px;
+  text-decoration: none;
+}
+.hits a:hover {
+  background: var(--sky50);
+}
+.hits b {
+  color: var(--ink);
+  font-weight: 700;
+}
+.hits .none {
+  opacity: 0.6;
+}
+
+.person {
+  display: flex;
+  gap: 22px;
+  align-items: flex-start;
+}
+
+/* Give a book */
+.give {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 14px;
+}
+.give > :first-child {
+  flex: 1 1 260px;
+}
+.give > :nth-child(2) {
+  flex: 0 1 190px;
+}
+.give button {
+  height: 48px;
+}
+.found {
+  display: grid;
+  gap: 10px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.found li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 20px;
+  padding: 14px 18px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--sky50);
+}
+.found b {
+  display: block;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 700;
+}
+.found span {
+  color: var(--muted);
+  font-size: 13px;
+}
+.found .problem {
+  color: var(--red);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.why {
+  margin: 0;
+  color: var(--body);
+  font-size: 14px;
+}
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.late {
+  display: block;
+  margin-top: 2px;
+  color: var(--red);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+/* Windows */
+.form {
+  display: grid;
+  gap: 16px;
+  margin-top: 16px;
+}
+.form p {
+  margin: 0;
+}
+.rules {
+  width: 100%;
+  margin-top: 16px;
+  border-collapse: separate;
+  border-spacing: 0 10px;
+}
+.rules th {
+  padding-right: 12px;
+  color: var(--body);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+}
+.rules td {
+  padding-left: 8px;
+}
+
+@media (max-width: 760px) {
+  .buttons {
+    justify-content: flex-start;
+  }
+  .hits :is(a, .none) {
+    padding: 14px 16px;
+  }
+  .give button {
+    width: 100%;
+  }
+}
+
+/* The borrower page: the columns of the paper one, with room to sign. */
+.borrower td {
+  height: 38px;
+}
+.borrower .sign {
+  min-width: 70px;
+}
+.blank {
+  display: none;
+}
+.borrowerFacts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 28px;
+  margin: 0;
+  padding: 0 24px 16px;
+  color: var(--body);
+  font-size: 14px;
+}
+.borrowerFacts b {
+  color: var(--ink);
+}
+@media print {
+  .blank {
+    display: table-row;
+  }
+  .borrower td {
+    height: 9mm;
+    vertical-align: middle !important;
+  }
+  .borrowerHead {
+    padding: 0 0 1mm;
+  }
+  .borrowerFacts {
+    padding: 0 0 3mm;
+    color: #000;
+    font-size: 10pt;
+  }
+}
+
+/* Books out */
+.red {
+  border-color: #f0cdca;
+}
+.red h2 {
+  color: var(--red);
+}
+.long {
+  display: block;
+  margin-top: 2px;
+  color: var(--amber);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.onPaper {
+  display: none;
+}
+
+/* My Library */
+.mine {
+  display: grid;
+  gap: 16px;
+}
+.items {
+  margin: 0;
+  padding: 0 0 6px;
+  list-style: none;
+}
+.items > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 20px;
+  padding: 14px 24px;
+  border-top: 1px solid #edf2f7;
+  color: var(--body);
+  font-size: 14px;
+}
+.items > li > :first-child {
+  flex: 1 1 200px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.items b {
+  color: var(--ink);
+  font-size: 14.5px;
+  font-weight: 700;
+}
+.side {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+.subject {
+  border-top: 1px solid var(--line);
+}
+.subject summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 15px 24px;
+  color: var(--ink);
+  font-size: 14.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.subject summary span {
+  flex: none;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.searchBox {
+  padding: 0 24px 8px;
+}
+.ready {
+  border-color: #cdebdd;
+  background: var(--green-soft);
+}
+@media (max-width: 760px) {
+  .items > li,
+  .subject summary {
+    padding-inline: 18px;
+  }
+  .searchBox {
+    padding-inline: 18px;
+  }
+}
+@media print {
+  .onPaper {
+    display: block;
+  }
+}

@@ -5,21 +5,19 @@
  * This module owns `book_category`, `book`, `book_copy`, `library_member`,
  * `book_issue`, `book_reservation` and `library_fine`. Student fines are
  * billed through C11's `createInvoiceLine` (one billing flow).
- * Reading lists, membership renewal and stock verification: `library-ops.ts`.
+ * Books, copies and the accession register: `library-books.ts`. The desk's
+ * pages and undo: `library-desk.ts`. The stock check: `stock-check.ts`.
  */
 
-import { and, asc, desc, eq, inArray, isNotNull, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, or, sql } from "drizzle-orm";
 
 import { db, withTransaction, type Tx } from "@/db";
 import {
-  academicYear,
   book,
   bookCategory,
   bookCopy,
   bookIssue,
   bookReservation,
-  course,
-  courseReadingList,
   enrollment,
   feeHead,
   libraryFine,
@@ -28,22 +26,19 @@ import {
   student,
 } from "@/db/schema";
 import { recordAudit } from "@/lib/audit";
-import { isPendingMigration } from "@/lib/db-errors";
 import { createInvoiceLine } from "@/lib/billing";
-import { todayKolkataIso } from "@/lib/leave-rules";
-import { damageChargePaise, defaultValidTill, type DamageChargeKind } from "@/lib/library-ops-rules";
+import { daysOffBetween } from "@/lib/days-off";
+import { formatIndiaDate, todayKolkataIso } from "@/lib/leave-rules";
 import {
   addDays,
   chargeableDaysLate,
   computeDueDate,
-  expandAccessionRange,
+  deskDateError,
   isFinedMemberType,
   isHoldExpired,
-  isValidIsbn,
   issueBlockReason,
   likePattern,
-  lostBookChargePaise,
-  manualCopyStatusError,
+  MOST_CLOSED,
   normaliseIsbn,
   overdueFinePaise,
   paiseToRupees,
@@ -54,6 +49,7 @@ import {
   type MemberType,
 } from "@/lib/library-rules";
 import { utcNowSql } from "@/lib/notice-rules";
+import { studentNo } from "@/lib/roll-no";
 import { getSetting } from "@/lib/settings";
 
 /** A rule broken by a library write; the message is safe to show. */
@@ -72,35 +68,39 @@ export type LibraryConfig = {
   holdDays: number;
   maxReservations: number;
   blockWhenOverdue: boolean;
+  /** Without a due date: out for long after this many months. */
+  longMonths: number;
 };
 
 const num = (v: unknown, d: number) => (Number.isFinite(Number(v)) && Number(v) >= 0 ? Number(v) : d);
 
 export async function getLibraryConfig(): Promise<LibraryConfig> {
-  const [loanRules, finePerDay, graceDays, maxFine, finedTypes, lost, head, holdDays, maxRes, block] =
+  const [loanRules, finePerDay, graceDays, maxFine, finedTypes, lost, head, holdDays, maxRes, block, longMonths] =
     await Promise.all([
       getSetting<unknown>("library.loan_rules", null),
-      getSetting<number>("library.fine_per_day", 2),
+      getSetting<number>("library.fine_per_day", 0),
       getSetting<number>("library.fine_grace_days", 0),
       getSetting<number>("library.max_fine_per_book", 0),
       getSetting<unknown>("library.fine_member_types", ["student"]),
-      getSetting<number>("library.lost_book_charge", 500),
+      getSetting<number>("library.lost_book_charge", 0),
       getSetting<string>("library.fine_fee_head", "Library Fee"),
       getSetting<number>("library.hold_days", 3),
       getSetting<number>("library.max_reservations", 2),
       getSetting<boolean>("library.block_issue_when_overdue", true),
+      getSetting<number>("library.long_out_months", 4),
     ]);
   return {
     loanRules,
-    finePerDay: num(finePerDay, 2),
+    finePerDay: num(finePerDay, 0),
     graceDays: Math.floor(num(graceDays, 0)),
     maxFinePerBook: num(maxFine, 0),
     finedTypes,
-    lostBookCharge: num(lost, 500),
+    lostBookCharge: num(lost, 0),
     feeHeadName: String(head || "Library Fee"),
     holdDays: Math.max(1, Math.floor(num(holdDays, 3))),
     maxReservations: Math.max(1, Math.floor(num(maxRes, 2))),
     blockWhenOverdue: block !== false,
+    longMonths: Math.max(1, Math.floor(num(longMonths, 4))),
   };
 }
 
@@ -120,7 +120,7 @@ export type LibraryPerson = {
 /** Who a user is for the library: a student (with an active enrollment) or a staff member. */
 export async function resolvePerson(userId: number): Promise<LibraryPerson | null> {
   const st = await db
-    .select({ studentId: student.studentId, name: student.name, code: student.admissionNo, status: student.status })
+    .select({ studentId: student.studentId, name: student.name, code: studentNo, status: student.status })
     .from(student)
     .where(eq(student.userId, userId))
     .limit(1);
@@ -162,59 +162,6 @@ export async function resolvePerson(userId: number): Promise<LibraryPerson | nul
   return null;
 }
 
-export type PersonSearchResult = { userId: number; kind: MemberType; name: string; code: string; detail: string };
-
-/** Students and staff with a login, by name, admission no., roll no. or employee code. */
-export async function searchPeople(term: string): Promise<PersonSearchResult[]> {
-  const t = term.trim();
-  if (t.length < 2) return [];
-  const pat = likePattern(t);
-  const [students, staffRows] = await Promise.all([
-    db
-      .selectDistinct({
-        userId: student.userId,
-        name: student.name,
-        code: student.admissionNo,
-        rollNo: enrollment.rollNo,
-      })
-      .from(student)
-      .leftJoin(enrollment, and(eq(enrollment.studentId, student.studentId), eq(enrollment.status, "active")))
-      .where(
-        and(
-          isNotNull(student.userId),
-          or(
-            sql`${student.name} LIKE ${pat} ESCAPE '!'`,
-            sql`${student.admissionNo} LIKE ${pat} ESCAPE '!'`,
-            sql`${enrollment.rollNo} LIKE ${pat} ESCAPE '!'`,
-          ),
-        ),
-      )
-      .orderBy(asc(student.name))
-      .limit(20),
-    db
-      .select({ userId: staff.userId, name: staff.name, code: staff.employeeCode })
-      .from(staff)
-      .where(
-        and(
-          isNotNull(staff.userId),
-          or(sql`${staff.name} LIKE ${pat} ESCAPE '!'`, sql`${staff.employeeCode} LIKE ${pat} ESCAPE '!'`),
-        ),
-      )
-      .orderBy(asc(staff.name))
-      .limit(20),
-  ]);
-  return [
-    ...students.map((s) => ({
-      userId: s.userId!,
-      kind: "student" as const,
-      name: s.name,
-      code: s.code,
-      detail: s.rollNo ? `Student · Roll ${s.rollNo}` : "Student",
-    })),
-    ...staffRows.map((s) => ({ userId: s.userId!, kind: "staff" as const, name: s.name, code: s.code, detail: "Staff" })),
-  ];
-}
-
 type MemberRow = typeof libraryMember.$inferSelect;
 
 async function findMember(exec: Tx | typeof db, userId: number): Promise<MemberRow | null> {
@@ -222,25 +169,14 @@ async function findMember(exec: Tx | typeof db, userId: number): Promise<MemberR
   return rows[0] ?? null;
 }
 
-/** Expiry for a new member: the current academic year's end, unless `library.membership_validity` is "none". */
-export async function defaultMemberValidTill(exec: Tx | typeof db): Promise<string | null> {
-  const [setting, ay] = await Promise.all([
-    getSetting<string>("library.membership_validity", "academic_year_end"),
-    exec.select({ endDate: academicYear.endDate }).from(academicYear).where(eq(academicYear.isCurrent, 1)).limit(1),
-  ]);
-  return defaultValidTill(setting, ay[0]?.endDate ?? null, todayKolkataIso());
-}
-
 /** The member row for a person, created on first use. Locked for the rest of the transaction. */
 async function ensureMember(tx: Tx, person: LibraryPerson, actorUserId: number): Promise<MemberRow> {
   let m = await findMember(tx, person.userId);
   if (!m) {
-    const validTill = await defaultMemberValidTill(tx);
     await tx.insert(libraryMember).values({
       userId: person.userId,
       memberType: person.kind,
       maxBooks: 0,
-      validTill,
       status: "active",
       createdBy: actorUserId,
     });
@@ -264,19 +200,18 @@ export async function updateMember(params: {
   userId: number;
   status: "active" | "blocked";
   maxBooks: number;
-  validTill: string | null;
   actorUserId: number;
 }): Promise<void> {
   const person = await resolvePerson(params.userId);
   if (!person) throw new LibraryError("This login is not a student or staff member.");
   if (!Number.isInteger(params.maxBooks) || params.maxBooks < 0 || params.maxBooks > 50) {
-    throw new LibraryError("Book limit must be between 0 (use the default) and 50.");
+    throw new LibraryError("The own limit must be a number from 1 to 50, or empty.");
   }
   await withTransaction(async (tx) => {
     const m = await ensureMember(tx, person, params.actorUserId);
     await tx
       .update(libraryMember)
-      .set({ status: params.status, maxBooks: params.maxBooks, validTill: params.validTill, updatedAt: utcNowSql() })
+      .set({ status: params.status, maxBooks: params.maxBooks, updatedAt: utcNowSql() })
       .where(eq(libraryMember.memberId, m.memberId));
     await recordAudit(
       {
@@ -284,8 +219,8 @@ export async function updateMember(params: {
         action: "library.member.update",
         entityName: "library_member",
         entityId: m.memberId,
-        oldValue: { status: m.status, maxBooks: m.maxBooks, validTill: m.validTill },
-        newValue: { status: params.status, maxBooks: params.maxBooks, validTill: params.validTill },
+        oldValue: { status: m.status, maxBooks: m.maxBooks },
+        newValue: { status: params.status, maxBooks: params.maxBooks },
       },
       tx,
     );
@@ -311,8 +246,9 @@ export type CatalogItemDTO = {
   isbn: string | null;
   callNo: string | null;
   publicationYear: number | null;
+  categoryId: number;
   categoryName: string;
-  courseCode: string | null;
+  subjects: number;
   isActive: number;
   totalCopies: number;
   loanableCopies: number;
@@ -326,24 +262,22 @@ export type CatalogItemDTO = {
 const copyCount = (cond: ReturnType<typeof sql>) =>
   sql<number>`(SELECT COUNT(*) FROM book_copy bc WHERE bc.book_id = ${book.bookId} AND ${cond})`;
 
-export async function searchCatalog(params: {
-  q?: string;
-  categoryId?: number | null;
-  courseId?: number | null;
-  includeInactive?: boolean;
-  availableOnly?: boolean;
-  limit?: number;
-  offset?: number;
-}): Promise<{ items: CatalogItemDTO[]; total: number }> {
-  const conds = [];
-  if (!params.includeInactive) conds.push(eq(book.isActive, 1));
+/** `show`: only books without copies, without a subject, or switched off. */
+export type CatalogFilter = { q?: string; categoryId?: number | null; courseId?: number | null; show?: string };
+
+export function catalogWhere(params: CatalogFilter) {
+  const conds = [eq(book.isActive, params.show === "off" ? 0 : 1)];
+  if (params.show === "nocopies") conds.push(sql`NOT EXISTS (SELECT 1 FROM book_copy bn WHERE bn.book_id = ${book.bookId} AND bn.status <> 'withdrawn')`);
+  if (params.show === "nosubject") {
+    conds.push(sql`${book.courseId} IS NULL AND NOT EXISTS (SELECT 1 FROM course_reading_list rn WHERE rn.book_id = ${book.bookId} AND rn.is_active = 1)`);
+  }
   if (params.categoryId) conds.push(eq(book.categoryId, params.categoryId));
   if (params.courseId) {
     conds.push(
       or(
         eq(book.courseId, params.courseId),
         sql`EXISTS (SELECT 1 FROM course_reading_list rl WHERE rl.book_id = ${book.bookId} AND rl.course_id = ${params.courseId} AND rl.is_active = 1)`,
-      ),
+      )!,
     );
   }
   const q = params.q?.trim();
@@ -358,13 +292,18 @@ export async function searchCatalog(params: {
         sql`${book.callNo} LIKE ${pat} ESCAPE '!'`,
         isbn ? eq(book.isbn, isbn) : sql`FALSE`,
         sql`EXISTS (SELECT 1 FROM book_copy bx WHERE bx.book_id = ${book.bookId} AND bx.accession_no = ${q})`,
+        // 1419 finds 91/46/1419.
+        /^\d{1,9}$/.test(q)
+          ? sql`EXISTS (SELECT 1 FROM book_copy by_ WHERE by_.book_id = ${book.bookId} AND CAST(REGEXP_SUBSTR(by_.accession_no, '[0-9]+$') AS UNSIGNED) = ${Number(q)})`
+          : sql`FALSE`,
       )!,
     );
   }
-  if (params.availableOnly) {
-    conds.push(sql`EXISTS (SELECT 1 FROM book_copy ba WHERE ba.book_id = ${book.bookId} AND ba.status = 'available' AND ba.is_reference = 0)`);
-  }
-  const where = conds.length ? and(...conds) : undefined;
+  return and(...conds)!;
+}
+
+export async function searchCatalog(params: CatalogFilter & { limit?: number; offset?: number }): Promise<{ items: CatalogItemDTO[]; total: number }> {
+  const where = catalogWhere(params);
   const [rows, countRows] = await Promise.all([
     db
       .select({
@@ -376,8 +315,9 @@ export async function searchCatalog(params: {
         isbn: book.isbn,
         callNo: book.callNo,
         publicationYear: book.publicationYear,
+        categoryId: book.categoryId,
         categoryName: bookCategory.name,
-        courseCode: course.code,
+        subjects: sql<number>`(SELECT COUNT(*) FROM course_reading_list rs WHERE rs.book_id = ${book.bookId} AND rs.is_active = 1)`,
         isActive: book.isActive,
         totalCopies: copyCount(sql`bc.status <> 'withdrawn'`),
         loanableCopies: copyCount(sql`bc.is_reference = 0 AND bc.status IN ('available','issued','on_hold')`),
@@ -389,7 +329,6 @@ export async function searchCatalog(params: {
       })
       .from(book)
       .innerJoin(bookCategory, eq(bookCategory.categoryId, book.categoryId))
-      .leftJoin(course, eq(course.courseId, book.courseId))
       .where(where)
       .orderBy(asc(book.title), asc(book.bookId))
       .limit(Math.min(params.limit ?? 50, 200))
@@ -405,27 +344,11 @@ export async function searchCatalog(params: {
       onLoan: Number(r.onLoan),
       referenceCopies: Number(r.referenceCopies),
       waiting: Number(r.waiting),
+      subjects: Number(r.subjects),
     })),
     total: Number(countRows[0]?.n ?? 0),
   };
 }
-
-export type CopyDTO = {
-  copyId: number;
-  accessionNo: string;
-  rackLocation: string | null;
-  status: string;
-  price: string | null;
-  isReference: number;
-  acquiredOn: string | null;
-  remarks: string | null;
-  borrowerName: string | null;
-  borrowerUserId: number | null;
-  dueOn: string | null;
-  issueId: number | null;
-  holdFor: string | null;
-  holdExpires: string | null;
-};
 
 export type ReservationDTO = {
   reservationId: number;
@@ -441,74 +364,10 @@ export type ReservationDTO = {
   queuePosition: number | null;
 };
 
-const memberNameSql = sql<string>`COALESCE(
+export const memberNameSql = sql<string>`COALESCE(
   (SELECT s.name FROM student s WHERE s.user_id = ${libraryMember.userId} LIMIT 1),
   (SELECT f.name FROM staff f WHERE f.user_id = ${libraryMember.userId} LIMIT 1),
   CONCAT('User ', ${libraryMember.userId}))`;
-
-export async function getBookDetail(bookId: number) {
-  const rows = await db
-    .select({
-      bookId: book.bookId,
-      categoryId: book.categoryId,
-      categoryName: bookCategory.name,
-      courseId: book.courseId,
-      courseCode: course.code,
-      courseTitle: course.title,
-      isbn: book.isbn,
-      title: book.title,
-      author: book.author,
-      publisher: book.publisher,
-      edition: book.edition,
-      callNo: book.callNo,
-      publicationYear: book.publicationYear,
-      isActive: book.isActive,
-    })
-    .from(book)
-    .innerJoin(bookCategory, eq(bookCategory.categoryId, book.categoryId))
-    .leftJoin(course, eq(course.courseId, book.courseId))
-    .where(eq(book.bookId, bookId))
-    .limit(1);
-  if (!rows[0]) return null;
-
-  const [copies, loans, reservations] = await Promise.all([
-    db.select().from(bookCopy).where(eq(bookCopy.bookId, bookId)).orderBy(asc(bookCopy.accessionNo)),
-    db
-      .select({
-        copyId: bookIssue.copyId,
-        issueId: bookIssue.issueId,
-        dueOn: bookIssue.dueOn,
-        userId: libraryMember.userId,
-        name: memberNameSql,
-      })
-      .from(bookIssue)
-      .innerJoin(bookCopy, eq(bookCopy.copyId, bookIssue.copyId))
-      .innerJoin(libraryMember, eq(libraryMember.memberId, bookIssue.memberId))
-      .where(and(eq(bookCopy.bookId, bookId), eq(bookIssue.status, "issued"))),
-    listReservations({ bookId, statuses: ["pending", "ready"] }),
-  ]);
-  const copyDTOs: CopyDTO[] = copies.map((c) => {
-    const loan = loans.find((l) => l.copyId === c.copyId);
-    const hold = reservations.find((r) => r.status === "ready" && r.accessionNo === c.accessionNo);
-    return {
-      copyId: c.copyId,
-      accessionNo: c.accessionNo,
-      rackLocation: c.rackLocation,
-      status: c.status,
-      price: c.price,
-      isReference: c.isReference,
-      acquiredOn: c.acquiredOn,
-      remarks: c.remarks,
-      borrowerName: loan?.name ?? null,
-      borrowerUserId: loan?.userId ?? null,
-      dueOn: loan?.dueOn ?? null,
-      issueId: loan?.issueId ?? null,
-      holdFor: hold?.memberName ?? null,
-      holdExpires: hold?.expiresOn ?? null,
-    };
-  });
-  return { book: rows[0], copies: copyDTOs, reservations };
-}
 
 export async function listReservations(filters: {
   bookId?: number;
@@ -547,267 +406,13 @@ export async function listReservations(filters: {
   return rows.map((r) => ({ ...r, queuePosition: r.queuePosition == null ? null : Number(r.queuePosition) }));
 }
 
-export type BookInput = {
-  title: string;
-  author: string | null;
-  publisher: string | null;
-  edition: string | null;
-  isbn: string | null;
-  callNo: string | null;
-  publicationYear: number | null;
-  categoryId: number;
-  courseId: number | null;
-};
-
-async function assertBookInput(exec: Tx | typeof db, input: BookInput): Promise<BookInput> {
-  const isbn = normaliseIsbn(input.isbn);
-  if (isbn && !isValidIsbn(isbn)) throw new LibraryError("The ISBN is not valid (check the digits).");
-  const cat = await exec
-    .select({ isActive: bookCategory.isActive })
-    .from(bookCategory)
-    .where(eq(bookCategory.categoryId, input.categoryId))
-    .limit(1);
-  if (!cat[0]) throw new LibraryError("Choose a category.");
-  if (input.publicationYear != null) {
-    const y = input.publicationYear;
-    if (!Number.isInteger(y) || y < 1800 || y > new Date().getFullYear() + 1) {
-      throw new LibraryError("Enter a valid publication year.");
-    }
-  }
-  return { ...input, isbn };
-}
-
-/** A book's main course also puts it on that course's reading list (recommended), unless it is already listed. */
-async function linkMainCourse(tx: Tx, bookId: number, courseId: number | null, actorUserId: number): Promise<void> {
-  if (!courseId) return;
-  // Savepoint: before migration 54 the table is missing and the book is still saved.
-  await tx
-    .transaction((sp) => sp.insert(courseReadingList).ignore().values({ courseId, bookId, kind: "recommended", createdBy: actorUserId }))
-    .catch((e: unknown) => {
-      if (!isPendingMigration(e)) throw e;
-    });
-}
-
-export async function createBook(input: BookInput, actorUserId: number): Promise<number> {
-  return withTransaction(async (tx) => {
-    const clean = await assertBookInput(tx, input);
-    if (clean.isbn) {
-      const dup = await tx.select({ id: book.bookId }).from(book).where(eq(book.isbn, clean.isbn)).limit(1);
-      if (dup[0]) throw new LibraryError("A book with this ISBN is already in the catalog — add copies to it instead.");
-    }
-    const [res] = await tx.insert(book).values({ ...clean, createdBy: actorUserId });
-    const bookId = Number(res.insertId);
-    await linkMainCourse(tx, bookId, clean.courseId, actorUserId);
-    await recordAudit(
-      { userId: actorUserId, action: "library.book.create", entityName: "book", entityId: bookId, newValue: clean },
-      tx,
-    );
-    return bookId;
-  });
-}
-
-export async function updateBook(bookId: number, input: BookInput, actorUserId: number): Promise<void> {
-  await withTransaction(async (tx) => {
-    const cur = await tx.select().from(book).where(eq(book.bookId, bookId)).limit(1);
-    if (!cur[0]) throw new LibraryError("Book not found.");
-    const clean = await assertBookInput(tx, input);
-    if (clean.isbn && clean.isbn !== cur[0].isbn) {
-      const dup = await tx.select({ id: book.bookId }).from(book).where(eq(book.isbn, clean.isbn)).limit(1);
-      if (dup[0]) throw new LibraryError("Another book already has this ISBN.");
-    }
-    await tx.update(book).set({ ...clean, updatedAt: utcNowSql() }).where(eq(book.bookId, bookId));
-    if (clean.courseId !== cur[0].courseId) await linkMainCourse(tx, bookId, clean.courseId, actorUserId);
-    await recordAudit(
-      { userId: actorUserId, action: "library.book.update", entityName: "book", entityId: bookId, oldValue: cur[0], newValue: clean },
-      tx,
-    );
-  });
-}
-
-export async function setBookActive(bookId: number, active: boolean, actorUserId: number): Promise<void> {
-  await withTransaction(async (tx) => {
-    if (!active) {
-      const out = await tx
-        .select({ n: sql<number>`COUNT(*)` })
-        .from(bookCopy)
-        .where(and(eq(bookCopy.bookId, bookId), inArray(bookCopy.status, ["issued", "on_hold"])));
-      if (Number(out[0]?.n) > 0) throw new LibraryError("Copies of this book are on loan or on hold.");
-      await tx
-        .update(bookReservation)
-        .set({ status: "cancelled", updatedAt: utcNowSql() })
-        .where(and(eq(bookReservation.bookId, bookId), eq(bookReservation.status, "pending")));
-    }
-    await tx.update(book).set({ isActive: active ? 1 : 0, updatedAt: utcNowSql() }).where(eq(book.bookId, bookId));
-    await recordAudit(
-      {
-        userId: actorUserId,
-        action: active ? "library.book.activate" : "library.book.deactivate",
-        entityName: "book",
-        entityId: bookId,
-        newValue: { isActive: active },
-      },
-      tx,
-    );
-  });
-}
-
-export async function saveCategory(params: {
-  categoryId?: number | null;
-  name: string;
-  isActive?: boolean;
-  actorUserId: number;
-}): Promise<void> {
-  const name = params.name.trim().replace(/\s+/g, " ");
-  if (name.length < 2 || name.length > 150) throw new LibraryError("Category name must be 2–150 characters.");
-  await withTransaction(async (tx) => {
-    const dup = await tx
-      .select({ id: bookCategory.categoryId })
-      .from(bookCategory)
-      .where(eq(bookCategory.name, name))
-      .limit(1);
-    if (dup[0] && dup[0].id !== params.categoryId) throw new LibraryError("That category already exists.");
-    let categoryId = params.categoryId ?? null;
-    if (categoryId) {
-      await tx
-        .update(bookCategory)
-        .set({ name, isActive: params.isActive === false ? 0 : 1, updatedAt: utcNowSql() })
-        .where(eq(bookCategory.categoryId, categoryId));
-    } else {
-      const [res] = await tx.insert(bookCategory).values({ name, createdBy: params.actorUserId });
-      categoryId = Number(res.insertId);
-    }
-    await recordAudit(
-      {
-        userId: params.actorUserId,
-        action: params.categoryId ? "library.category.update" : "library.category.create",
-        entityName: "book_category",
-        entityId: categoryId,
-        newValue: { name, isActive: params.isActive !== false },
-      },
-      tx,
-    );
-  });
-}
-
-export async function addCopies(params: {
-  bookId: number;
-  startAccession: string;
-  count: number;
-  rackLocation: string | null;
-  price: number | null;
-  isReference: boolean;
-  acquiredOn: string | null;
-  actorUserId: number;
-}): Promise<string[]> {
-  const numbers = expandAccessionRange(params.startAccession, params.count);
-  if (!numbers) {
-    throw new LibraryError(
-      "Accession numbers must be letters, digits, / . _ or -. To add several copies the number must end in digits (e.g. LIB-0101).",
-    );
-  }
-  if (params.price != null && (!(params.price >= 0) || params.price > 1_000_000)) {
-    throw new LibraryError("Enter a valid price.");
-  }
-  return withTransaction(async (tx) => {
-    const b = await tx.select({ isActive: book.isActive }).from(book).where(eq(book.bookId, params.bookId)).limit(1);
-    if (!b[0]) throw new LibraryError("Book not found.");
-    const taken = await tx
-      .select({ a: bookCopy.accessionNo })
-      .from(bookCopy)
-      .where(inArray(bookCopy.accessionNo, numbers));
-    if (taken.length) throw new LibraryError(`Accession number already used: ${taken.map((t) => t.a).join(", ")}.`);
-    await tx.insert(bookCopy).values(
-      numbers.map((accessionNo) => ({
-        bookId: params.bookId,
-        accessionNo,
-        rackLocation: params.rackLocation,
-        price: params.price == null ? null : params.price.toFixed(2),
-        isReference: params.isReference ? 1 : 0,
-        acquiredOn: params.acquiredOn,
-        status: "available",
-        createdBy: params.actorUserId,
-      })),
-    );
-    if (!params.isReference) {
-      const fresh = await tx
-        .select({ copyId: bookCopy.copyId })
-        .from(bookCopy)
-        .where(inArray(bookCopy.accessionNo, numbers));
-      const config = await getLibraryConfig();
-      for (const c of fresh) await shelveOrHold(tx, c.copyId, params.bookId, config, params.actorUserId);
-    }
-    await recordAudit(
-      {
-        userId: params.actorUserId,
-        action: "library.copy.add",
-        entityName: "book",
-        entityId: params.bookId,
-        newValue: { accessionNos: numbers, rackLocation: params.rackLocation, isReference: params.isReference },
-      },
-      tx,
-    );
-    return numbers;
-  });
-}
-
-export async function updateCopy(params: {
-  copyId: number;
-  rackLocation: string | null;
-  price: number | null;
-  isReference: boolean;
-  remarks: string | null;
-  status: string;
-  actorUserId: number;
-}): Promise<number> {
-  return withTransaction(async (tx) => {
-    await tx.execute(sql`SELECT copy_id FROM book_copy WHERE copy_id = ${params.copyId} FOR UPDATE`);
-    const cur = await tx.select().from(bookCopy).where(eq(bookCopy.copyId, params.copyId)).limit(1);
-    const c = cur[0];
-    if (!c) throw new LibraryError("Copy not found.");
-    const statusChanged = params.status !== c.status;
-    if (statusChanged) {
-      const err = manualCopyStatusError(c.status, params.status);
-      if (err) throw new LibraryError(err);
-    }
-    if (params.isReference && (c.status === "issued" || c.status === "on_hold")) {
-      throw new LibraryError("A copy on loan or on hold cannot be made reference-only.");
-    }
-    await tx
-      .update(bookCopy)
-      .set({
-        rackLocation: params.rackLocation,
-        price: params.price == null ? null : params.price.toFixed(2),
-        isReference: params.isReference ? 1 : 0,
-        remarks: params.remarks,
-        status: params.status,
-        updatedAt: utcNowSql(),
-      })
-      .where(eq(bookCopy.copyId, params.copyId));
-    if (statusChanged && params.status === "available" && !params.isReference) {
-      await shelveOrHold(tx, c.copyId, c.bookId, await getLibraryConfig(), params.actorUserId);
-    }
-    await recordAudit(
-      {
-        userId: params.actorUserId,
-        action: "library.copy.update",
-        entityName: "book_copy",
-        entityId: c.copyId,
-        oldValue: { status: c.status, rackLocation: c.rackLocation, price: c.price, isReference: c.isReference, remarks: c.remarks },
-        newValue: { status: params.status, rackLocation: params.rackLocation, price: params.price, isReference: params.isReference, remarks: params.remarks },
-      },
-      tx,
-    );
-    return c.bookId;
-  });
-}
-
 // ---- Holds -------------------------------------------------------------------
 
 /**
  * Puts a copy that is free back on the shelf, or holds it for the oldest
  * waiting reservation of its title. Returns the reservation held for, if any.
  */
-async function shelveOrHold(
+export async function shelveOrHold(
   tx: Tx,
   copyId: number,
   bookId: number,
@@ -911,6 +516,7 @@ async function chargeFine(
     daysLate: params.daysLate,
     rate: params.rate == null ? null : params.rate.toFixed(2),
     createdBy: params.actorUserId,
+    createdAt: utcNowSql(),
   });
   const fineId = Number(res.insertId);
   await recordAudit(
@@ -970,15 +576,15 @@ async function invoiceFine(
 }
 
 export async function waiveFine(params: { fineId: number; reason: string; actorUserId: number }): Promise<void> {
-  if (params.reason.trim().length < 3) throw new LibraryError("Give a reason for waiving the fine.");
+  if (params.reason.trim().length < 3) throw new LibraryError("Write the reason.");
   await withTransaction(async (tx) => {
     const cur = await tx.select().from(libraryFine).where(eq(libraryFine.fineId, params.fineId)).limit(1).for("update");
     if (!cur[0]) throw new LibraryError("Fine not found.");
     if (cur[0].status !== "pending") {
       throw new LibraryError(
         cur[0].status === "invoiced"
-          ? "This fine is already on the fee invoice; adjust it in Fees instead."
-          : "This fine is already waived.",
+          ? "This amount is on the student's fees already. Only the Principal can take it off."
+          : "This amount is taken off already.",
       );
     }
     await tx
@@ -1020,9 +626,9 @@ export async function billPendingFine(params: { fineId: number; actorUserId: num
     .limit(1);
   const f = rows[0];
   if (!f) throw new LibraryError("Fine not found.");
-  if (f.status !== "pending") throw new LibraryError("Only a fine that is not yet billed can be billed.");
+  if (f.status !== "pending") throw new LibraryError("This amount is not open any more.");
   const person = await resolvePerson(f.userId);
-  if (!person?.enrollmentId) throw new LibraryError("The member has no active enrollment to bill.");
+  if (!person?.enrollmentId) throw new LibraryError("Only a student who is studying here now has fees to put it on.");
   await withTransaction(async (tx) => {
     // Re-check under a lock so two clicks cannot bill the same fine twice.
     const cur = await tx
@@ -1031,7 +637,7 @@ export async function billPendingFine(params: { fineId: number; actorUserId: num
       .where(eq(libraryFine.fineId, params.fineId))
       .limit(1)
       .for("update");
-    if (cur[0]?.status !== "pending") throw new LibraryError("Only a fine that is not yet billed can be billed.");
+    if (cur[0]?.status !== "pending") throw new LibraryError("This amount is not open any more.");
     const ok = await invoiceFine(
       tx,
       params.fineId,
@@ -1041,7 +647,7 @@ export async function billPendingFine(params: { fineId: number; actorUserId: num
       config,
       params.actorUserId,
     );
-    if (!ok) throw new LibraryError("The fine could not be added to the fee invoice.");
+    if (!ok) throw new LibraryError("It could not be put on the fees. Ask the accountant whether this student has a bill.");
     await recordAudit(
       {
         userId: params.actorUserId,
@@ -1073,19 +679,29 @@ async function staffIdForUser(exec: Tx | typeof db, userId: number): Promise<num
   return r[0]?.id ?? null;
 }
 
+/** The due date, moved off Sundays and the college's holidays. */
+async function dueDateFrom(from: string, loanDays: number | null): Promise<string | null> {
+  const plain = computeDueDate(from, loanDays);
+  return plain && computeDueDate(from, loanDays, await daysOffBetween(plain, addDays(plain, MOST_CLOSED), "staff"));
+}
+
 export async function issueBook(params: {
   memberUserId: number;
-  accessionNo: string;
+  copyId: number;
+  /** The day it was given; also an earlier one, for books already out. */
+  issuedOn: string;
   actorUserId: number;
-}): Promise<{ issueId: number; dueOn: string; title: string }> {
+}): Promise<{ issueId: number; dueOn: string | null; title: string; accessionNo: string; memberName: string }> {
   const person = await resolvePerson(params.memberUserId);
   if (!person) throw new LibraryError("This login is not a student or staff member.");
   if (!person.eligible) {
-    throw new LibraryError(person.kind === "student" ? "The student has no active enrollment." : "The staff member is not active.");
+    throw new LibraryError(person.kind === "student" ? `${person.name} is not studying here now.` : `${person.name} is not working here now.`);
   }
   await releaseExpiredHolds(params.actorUserId);
   const config = await getLibraryConfig();
-  const today = todayKolkataIso();
+  const { issuedOn } = params;
+  const wrongDay = deskDateError(issuedOn, todayKolkataIso(), null);
+  if (wrongDay) throw new LibraryError(wrongDay);
 
   return withTransaction(async (tx) => {
     const member = await ensureMember(tx, person, params.actorUserId);
@@ -1095,25 +711,26 @@ export async function issueBook(params: {
         bookId: bookCopy.bookId,
         status: bookCopy.status,
         isReference: bookCopy.isReference,
+        accessionNo: bookCopy.accessionNo,
         title: book.title,
         bookActive: book.isActive,
       })
       .from(bookCopy)
       .innerJoin(book, eq(book.bookId, bookCopy.bookId))
-      .where(eq(bookCopy.accessionNo, params.accessionNo.trim()))
+      .where(eq(bookCopy.copyId, params.copyId))
       .limit(1)
       .for("update");
     const copy = copyRows[0];
-    if (!copy) throw new LibraryError(`No copy with accession number ${params.accessionNo}.`);
+    if (!copy) throw new LibraryError("This copy is not there any more.");
     if (copy.isReference) throw new LibraryError("This is a reference copy and cannot be taken out.");
-    if (copy.bookActive !== 1) throw new LibraryError("This title has been withdrawn from the catalog.");
+    if (copy.bookActive !== 1) throw new LibraryError("This book is switched off.");
 
     const rule = resolveLoanRule(member.memberType, config.loanRules, member.maxBooks);
-    const state = await memberState(tx, member.memberId, today);
+    // Late on that day: a book entered afterwards is not stopped by one that is late today.
+    const state = await memberState(tx, member.memberId, issuedOn);
     const block = issueBlockReason(
-      { status: member.status, validTill: member.validTill, ...state },
+      { status: member.status, ...state },
       rule,
-      today,
       { blockWhenOverdue: config.blockWhenOverdue },
     );
     if (block) throw new LibraryError(block);
@@ -1123,7 +740,7 @@ export async function issueBook(params: {
       .from(bookIssue)
       .innerJoin(bookCopy, eq(bookCopy.copyId, bookIssue.copyId))
       .where(and(eq(bookIssue.memberId, member.memberId), eq(bookIssue.status, "issued"), eq(bookCopy.bookId, copy.bookId)));
-    if (Number(sameTitle[0]?.n) > 0) throw new LibraryError("The member already has a copy of this title.");
+    if (Number(sameTitle[0]?.n) > 0) throw new LibraryError(`${person.name} already has a copy of this book.`);
 
     const own = await tx
       .select()
@@ -1158,16 +775,24 @@ export async function issueBook(params: {
       }
     }
 
-    const dueOn = computeDueDate(today, rule.loanDays);
+    const [before] = await tx
+      .select({ until: sql<string | null>`MAX(${bookIssue.returnedOn})` })
+      .from(bookIssue)
+      .where(and(eq(bookIssue.copyId, copy.copyId), eq(bookIssue.status, "returned")));
+    if (before?.until && before.until > issuedOn) throw new LibraryError(`This copy was with somebody else until ${formatIndiaDate(before.until)}.`);
+
+    const dueOn = await dueDateFrom(issuedOn, rule.loanDays);
     const [res] = await tx.insert(bookIssue).values({
       copyId: copy.copyId,
       memberId: member.memberId,
-      issuedOn: today,
+      issuedOn,
       dueOn,
       status: "issued",
       reservationId: reservation?.reservationId ?? null,
       issuedBy: await staffIdForUser(tx, params.actorUserId),
       issuedByUser: params.actorUserId,
+      // The day it was typed in, for the undo.
+      createdAt: utcNowSql(),
     });
     const issueId = Number(res.insertId);
     await tx.update(bookCopy).set({ status: "issued", updatedAt: utcNowSql() }).where(eq(bookCopy.copyId, copy.copyId));
@@ -1189,16 +814,17 @@ export async function issueBook(params: {
         action: "library.issue",
         entityName: "book_issue",
         entityId: issueId,
-        newValue: { copyId: copy.copyId, accessionNo: params.accessionNo, memberUserId: person.userId, dueOn, reservationId: reservation?.reservationId ?? null },
+        newValue: { copyId: copy.copyId, accessionNo: copy.accessionNo, memberUserId: person.userId, issuedOn, dueOn, reservationId: reservation?.reservationId ?? null },
       },
       tx,
     );
-    return { issueId, dueOn, title: copy.title };
+    return { issueId, dueOn, title: copy.title, accessionNo: copy.accessionNo, memberName: person.name };
   });
 }
 
 export type ReturnResult = {
   title: string;
+  accessionNo: string;
   memberName: string;
   daysLate: number;
   fine: { amount: number; invoiced: boolean } | null;
@@ -1207,65 +833,62 @@ export type ReturnResult = {
 };
 
 export async function returnBook(params: {
-  accessionNo: string;
+  issueId: number;
+  returnedOn: string;
   damaged: boolean;
-  /** For a damaged return: nothing, a repair amount, or the replacement price. */
-  damageCharge?: { kind: DamageChargeKind; amountRupees: number | null };
+  /** For a damaged book; null: nothing to pay. */
+  chargeRupees: number | null;
   actorUserId: number;
 }): Promise<ReturnResult> {
   const config = await getLibraryConfig();
-  const today = todayKolkataIso();
+  const { returnedOn } = params;
   const result = await withTransaction(async (tx) => {
-    const copyRows = await tx
-      .select({ copyId: bookCopy.copyId, bookId: bookCopy.bookId, title: book.title, price: bookCopy.price })
-      .from(bookCopy)
-      .innerJoin(book, eq(book.bookId, bookCopy.bookId))
-      .where(eq(bookCopy.accessionNo, params.accessionNo.trim()))
-      .limit(1)
-      .for("update");
-    const copy = copyRows[0];
-    if (!copy) throw new LibraryError(`No copy with accession number ${params.accessionNo}.`);
-    const loans = await tx
-      .select({ issueId: bookIssue.issueId, dueOn: bookIssue.dueOn, userId: libraryMember.userId })
+    const [loan] = await tx
+      .select({
+        status: bookIssue.status, issuedOn: bookIssue.issuedOn, dueOn: bookIssue.dueOn, userId: libraryMember.userId,
+        copyId: bookCopy.copyId, bookId: bookCopy.bookId, accessionNo: bookCopy.accessionNo, title: book.title,
+      })
       .from(bookIssue)
       .innerJoin(libraryMember, eq(libraryMember.memberId, bookIssue.memberId))
-      .where(and(eq(bookIssue.copyId, copy.copyId), eq(bookIssue.status, "issued")))
+      .innerJoin(bookCopy, eq(bookCopy.copyId, bookIssue.copyId))
+      .innerJoin(book, eq(book.bookId, bookCopy.bookId))
+      .where(eq(bookIssue.issueId, params.issueId))
       .limit(1)
       .for("update");
-    const loan = loans[0];
-    if (!loan) throw new LibraryError("This copy is not on loan.");
+    if (loan?.status !== "issued") throw new LibraryError("This book is back already.");
+    const wrongDay = deskDateError(returnedOn, todayKolkataIso(), { date: loan.issuedOn, why: `It was given on ${formatIndiaDate(loan.issuedOn)}.` });
+    if (wrongDay) throw new LibraryError(wrongDay);
+    const copy = loan;
     const person = await resolvePerson(loan.userId);
 
     await tx
       .update(bookIssue)
-      .set({ status: "returned", returnedOn: today, returnedByUser: params.actorUserId, remarks: params.damaged ? "Returned damaged" : null, updatedAt: utcNowSql() })
-      .where(eq(bookIssue.issueId, loan.issueId));
+      .set({ status: "returned", returnedOn, returnedByUser: params.actorUserId, remarks: params.damaged ? "Returned damaged" : null, updatedAt: utcNowSql() })
+      .where(eq(bookIssue.issueId, params.issueId));
 
-    const daysLate = chargeableDaysLate(loan.dueOn, today, config.graceDays);
+    const daysLate = chargeableDaysLate(loan.dueOn, returnedOn, config.graceDays);
     const fine = await chargeFine(tx, {
-      issueId: loan.issueId,
+      issueId: params.issueId,
       person: { kind: person?.kind ?? "student", enrollmentId: person?.enrollmentId ?? null },
       amountPaise: overdueFinePaise(daysLate, config.finePerDay, config.maxFinePerBook),
       daysLate,
       rate: config.finePerDay,
       reason: "overdue",
-      description: `Library fine — ${copy.title} [${params.accessionNo}] returned ${daysLate} day${daysLate === 1 ? "" : "s"} late`,
+      description: `Library fine — ${copy.title} [${copy.accessionNo}] returned ${daysLate} day${daysLate === 1 ? "" : "s"} late`,
       config,
       actorUserId: params.actorUserId,
     });
 
     let damage: Awaited<ReturnType<typeof chargeFine>> = null;
-    if (params.damaged && params.damageCharge && params.damageCharge.kind !== "none") {
-      const charge = damageChargePaise(params.damageCharge.kind, params.damageCharge.amountRupees, copy.price, config.lostBookCharge);
-      if (charge.error) throw new LibraryError(charge.error);
+    if (params.damaged && params.chargeRupees) {
       damage = await chargeFine(tx, {
-        issueId: loan.issueId,
+        issueId: params.issueId,
         person: { kind: person?.kind ?? "student", enrollmentId: person?.enrollmentId ?? null },
-        amountPaise: charge.paise,
+        amountPaise: Math.round(params.chargeRupees * 100),
         daysLate: 0,
         rate: null,
         reason: "damaged",
-        description: `Damaged library book — ${copy.title} [${params.accessionNo}] (${params.damageCharge.kind === "replacement" ? "replacement" : "repair"})`,
+        description: `Damaged library book — ${copy.title} [${copy.accessionNo}]`,
         config,
         actorUserId: params.actorUserId,
       });
@@ -1275,7 +898,7 @@ export async function returnBook(params: {
     if (params.damaged) {
       await tx
         .update(bookCopy)
-        .set({ status: "damaged", remarks: `Returned damaged on ${today}`, updatedAt: utcNowSql() })
+        .set({ status: "damaged", updatedAt: utcNowSql() })
         .where(eq(bookCopy.copyId, copy.copyId));
     } else {
       heldFor = await shelveOrHold(tx, copy.copyId, copy.bookId, config, params.actorUserId);
@@ -1286,15 +909,14 @@ export async function returnBook(params: {
         userId: params.actorUserId,
         action: "library.return",
         entityName: "book_issue",
-        entityId: loan.issueId,
+        entityId: params.issueId,
         newValue: {
-          accessionNo: params.accessionNo,
-          returnedOn: today,
+          accessionNo: copy.accessionNo,
+          returnedOn,
           daysLate,
           damaged: params.damaged,
           fine: fine?.amount ?? 0,
           damageCharge: damage?.amount ?? 0,
-          damageKind: params.damaged ? (params.damageCharge?.kind ?? "none") : null,
         },
       },
       tx,
@@ -1304,6 +926,7 @@ export async function returnBook(params: {
   const holder = result.heldFor ? await resolvePerson(result.heldFor.memberUserId) : null;
   return {
     title: result.copy.title,
+    accessionNo: result.copy.accessionNo,
     memberName: result.person?.name ?? "Member",
     daysLate: result.daysLate,
     fine: result.fine ? { amount: result.fine.amount, invoiced: result.fine.invoiced } : null,
@@ -1329,6 +952,7 @@ export async function renewLoan(params: {
         bookId: bookCopy.bookId,
         memberType: libraryMember.memberType,
         maxBooks: libraryMember.maxBooks,
+        memberStatus: libraryMember.status,
         userId: libraryMember.userId,
       })
       .from(bookIssue)
@@ -1339,6 +963,7 @@ export async function renewLoan(params: {
       .for("update");
     const loan = rows[0];
     if (!loan || (params.selfUserId != null && loan.userId !== params.selfUserId)) throw new LibraryError("Loan not found.");
+    const person = await resolvePerson(loan.userId);
     const rule: LoanRule = resolveLoanRule(loan.memberType, config.loanRules, loan.maxBooks);
     const waiting = await tx
       .select({ n: sql<number>`COUNT(*)` })
@@ -1349,13 +974,15 @@ export async function renewLoan(params: {
       dueOn: loan.dueOn,
       renewCount: loan.renewCount,
       maxRenewals: rule.maxRenewals,
+      loanDays: rule.loanDays,
+      mayBorrow: loan.memberStatus === "active" && person?.eligible === true,
       todayIso: today,
       othersWaiting: Number(waiting[0]?.n) > 0,
     });
     if (block) throw new LibraryError(block);
     // A renewal adds a full loan period to the current due date (never earlier than today).
     const base = loan.dueOn && loan.dueOn > today ? loan.dueOn : today;
-    const dueOn = computeDueDate(base, rule.loanDays);
+    const dueOn = (await dueDateFrom(base, rule.loanDays))!;
     await tx
       .update(bookIssue)
       .set({ dueOn, renewCount: loan.renewCount + 1, updatedAt: utcNowSql() })
@@ -1375,8 +1002,8 @@ export async function renewLoan(params: {
   });
 }
 
-/** A borrowed copy is lost: the loan closes, the copy is marked lost, overdue and replacement charges apply. */
-export async function markLoanLost(params: { issueId: number; actorUserId: number }): Promise<{ total: number; invoiced: boolean }> {
+/** A borrowed copy is lost: the loan closes and the copy is lost. The charge is what the desk confirmed. */
+export async function markLoanLost(params: { issueId: number; chargeRupees: number | null; actorUserId: number }): Promise<{ title: string; total: number; invoiced: boolean }> {
   const config = await getLibraryConfig();
   const today = todayKolkataIso();
   return withTransaction(async (tx) => {
@@ -1385,7 +1012,6 @@ export async function markLoanLost(params: { issueId: number; actorUserId: numbe
         status: bookIssue.status,
         dueOn: bookIssue.dueOn,
         copyId: bookIssue.copyId,
-        price: bookCopy.price,
         accessionNo: bookCopy.accessionNo,
         title: book.title,
         userId: libraryMember.userId,
@@ -1399,7 +1025,7 @@ export async function markLoanLost(params: { issueId: number; actorUserId: numbe
       .for("update");
     const loan = rows[0];
     if (!loan) throw new LibraryError("Loan not found.");
-    if (loan.status !== "issued") throw new LibraryError("Only a book on loan can be marked lost.");
+    if (loan.status !== "issued") throw new LibraryError("This book is not with anybody any more.");
     const person = await resolvePerson(loan.userId);
     const who = { kind: person?.kind ?? "student", enrollmentId: person?.enrollmentId ?? null };
 
@@ -1409,7 +1035,7 @@ export async function markLoanLost(params: { issueId: number; actorUserId: numbe
       .where(eq(bookIssue.issueId, params.issueId));
     await tx
       .update(bookCopy)
-      .set({ status: "lost", remarks: `Lost on loan (reported ${today})`, updatedAt: utcNowSql() })
+      .set({ status: "lost", updatedAt: utcNowSql() })
       .where(eq(bookCopy.copyId, loan.copyId));
 
     const daysLate = chargeableDaysLate(loan.dueOn, today, config.graceDays);
@@ -1427,7 +1053,7 @@ export async function markLoanLost(params: { issueId: number; actorUserId: numbe
     const lost = await chargeFine(tx, {
       issueId: params.issueId,
       person: who,
-      amountPaise: lostBookChargePaise(loan.price, config.lostBookCharge),
+      amountPaise: Math.round((params.chargeRupees ?? 0) * 100),
       daysLate: 0,
       rate: null,
       reason: "lost",
@@ -1446,6 +1072,7 @@ export async function markLoanLost(params: { issueId: number; actorUserId: numbe
       tx,
     );
     return {
+      title: loan.title,
       total: (overdue?.amount ?? 0) + (lost?.amount ?? 0),
       invoiced: (overdue?.invoiced ?? true) && (lost?.invoiced ?? true),
     };
@@ -1590,6 +1217,7 @@ function loanSelect() {
       title: book.title,
       author: book.author,
       accessionNo: bookCopy.accessionNo,
+      price: bookCopy.price,
       issuedOn: bookIssue.issuedOn,
       dueOn: bookIssue.dueOn,
       returnedOn: bookIssue.returnedOn,
@@ -1675,28 +1303,6 @@ export async function getMemberOverview(userId: number) {
   };
 }
 
-export async function listOverdueLoans() {
-  const today = todayKolkataIso();
-  const config = await getLibraryConfig();
-  const rows = await loanSelect()
-    .where(and(eq(bookIssue.status, "issued"), sql`${bookIssue.dueOn} < ${today}`))
-    .orderBy(asc(bookIssue.dueOn));
-  return withOverdue(rows, today).map((r) => ({
-    ...r,
-    estimatedFine: isFinedMemberType(r.memberType, config.finedTypes)
-      ? paiseToRupees(overdueFinePaise(chargeableDaysLate(r.dueOn, today, config.graceDays), config.finePerDay, config.maxFinePerBook))
-      : 0,
-  }));
-}
-
-export async function listDueSoon(days = 3) {
-  const today = todayKolkataIso();
-  const rows = await loanSelect()
-    .where(and(eq(bookIssue.status, "issued"), sql`${bookIssue.dueOn} >= ${today}`, sql`${bookIssue.dueOn} <= ${addDays(today, days)}`))
-    .orderBy(asc(bookIssue.dueOn));
-  return withOverdue(rows, today);
-}
-
 export async function getLibraryStats() {
   const today = todayKolkataIso();
   const [[titles], [copies], [loans], [holds], [fines]] = await Promise.all([
@@ -1739,7 +1345,7 @@ export async function getLibraryStats() {
   };
 }
 
-/** A student's own summary for the dashboard: loans, next due date, holds ready. */
+/** What the bell tells a borrower: the loans and the reserved books ready to collect. */
 export async function getLibraryDashboardForUser(userId: number) {
   const member = await findMember(db, userId);
   if (!member) return null;
@@ -1751,20 +1357,11 @@ export async function getLibraryDashboardForUser(userId: number) {
     db
       .select({ n: sql<number>`COUNT(*)` })
       .from(bookReservation)
-      .where(and(eq(bookReservation.memberId, member.memberId), eq(bookReservation.status, "ready"))),
+      .where(and(eq(bookReservation.memberId, member.memberId), eq(bookReservation.status, "ready"), sql`${bookReservation.expiresOn} >= ${today}`)),
   ]);
   if (loans.length === 0 && Number(ready[0]?.n ?? 0) === 0) return null;
   return {
     loans: withOverdue(loans, today),
     holdsReady: Number(ready[0]?.n ?? 0),
   };
-}
-
-/** Courses a book can be linked to (reading lists). */
-export async function listCourseOptions() {
-  return db
-    .select({ courseId: course.courseId, code: course.code, title: course.title })
-    .from(course)
-    .where(eq(course.isActive, 1))
-    .orderBy(asc(course.code));
 }

@@ -60,7 +60,6 @@ export type DocbookForm = {
   awards: string;
   completedOn: string;
   registeredOn: string;
-  registrationNo: string;
 };
 
 const day = (iso: string | null | undefined) => (iso ? formatIndiaDate(iso) : "");
@@ -210,7 +209,6 @@ async function loadForm(studentId: number, s: Shared): Promise<DocbookForm | nul
     awards: details.awards,
     completedOn: day(details.completedOn),
     registeredOn: day(details.registeredOn),
-    registrationNo: student.councilEnrollmentNo ?? "",
   };
 }
 

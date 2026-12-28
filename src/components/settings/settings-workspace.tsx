@@ -16,7 +16,7 @@ import { SkySubmit } from "@/components/sky/submit";
 import { patternSample } from "@/lib/pattern-sample";
 import {
   SETTING_GROUPS,
-  SETTINGS,
+  LISTED_SETTINGS,
   requiredDocChoices,
   type DocChoice,
   type SettingDef,
@@ -34,10 +34,10 @@ const LOAN_FIELDS = [
 ] as const;
 const LOAN_DEFAULTS: Record<
   Who,
-  Record<(typeof LOAN_FIELDS)[number]["id"], number>
+  Record<(typeof LOAN_FIELDS)[number]["id"], number | "">
 > = {
-  student: { maxBooks: 2, loanDays: 14, maxRenewals: 1 },
-  staff: { maxBooks: 5, loanDays: 30, maxRenewals: 2 },
+  student: { maxBooks: 3, loanDays: "", maxRenewals: 1 },
+  staff: { maxBooks: 5, loanDays: "", maxRenewals: 2 },
 };
 
 /** The form fields of one edited setting, as strings, keyed by the field name parseSettingInput reads. */
@@ -96,7 +96,7 @@ function readOnlyText(def: SettingDef, value: unknown): string {
       const d = draftOf(def, value);
       return WHO.map(
         (w) =>
-          `${w === "student" ? "Students" : "Staff"}: ${d[`${w}.maxBooks`]} books, ${d[`${w}.loanDays`]} days`,
+          `${w === "student" ? "Students" : "Staff"}: ${d[`${w}.maxBooks`]} books, ${d[`${w}.loanDays`] ? `${d[`${w}.loanDays`]} days` : "no due date"}`,
       ).join(" · ");
     }
     default:
@@ -134,7 +134,7 @@ export function SettingsWorkspace({
 
   const initial = useMemo(() => {
     const out: Record<string, Draft> = {};
-    for (const def of SETTINGS)
+    for (const def of LISTED_SETTINGS)
       if (isDrafted(def)) out[def.key] = draftOf(def, values[def.key]);
     return out;
   }, [values]);
@@ -152,7 +152,7 @@ export function SettingsWorkspace({
     (k) => JSON.stringify(draft[k]) !== JSON.stringify(initial[k]),
   );
   const dirtyGroups = new Set(
-    dirtyKeys.map((k) => SETTINGS.find((d) => d.key === k)?.group),
+    dirtyKeys.map((k) => LISTED_SETTINGS.find((d) => d.key === k)?.group),
   );
 
   const set = (key: string, field: string, v: string) =>
@@ -160,14 +160,14 @@ export function SettingsWorkspace({
 
   const groups = SETTING_GROUPS.map((g) => ({
     ...g,
-    count: SETTINGS.filter((d) => d.group === g.id).length,
+    count: LISTED_SETTINGS.filter((d) => d.group === g.id).length,
   })).filter((g) => g.count > 0);
   const q = query.trim().toLowerCase();
   const shownGroups = q
     ? groups.filter(
         (g) =>
           g.title.toLowerCase().includes(q) ||
-          SETTINGS.some(
+          LISTED_SETTINGS.some(
             (d) =>
               d.group === g.id &&
               `${d.label} ${d.help}`.toLowerCase().includes(q),
@@ -175,7 +175,7 @@ export function SettingsWorkspace({
       )
     : groups;
   const current = groups.find((g) => g.id === group) ?? groups[0];
-  const defs = SETTINGS.filter((d) => d.group === current.id);
+  const defs = LISTED_SETTINGS.filter((d) => d.group === current.id);
 
   function pick(id: SettingGroup) {
     setGroup(id);

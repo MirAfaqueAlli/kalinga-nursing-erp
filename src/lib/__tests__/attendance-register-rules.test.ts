@@ -41,7 +41,7 @@ describe("the Excel sheet", () => {
     ],
     students: [
       {
-        name: 'Asha "A" Das', rollNo: "007", admissionNo: "ADM-1", regNo: null,
+        name: 'Asha "A" Das', rollNo: "007",
         cells: [{ text: "3/4", tone: "some" }, null, null],
         held: 4, attended: 3, absent: 1, leave: 0, percentage: 75,
       },
@@ -50,9 +50,9 @@ describe("the Excel sheet", () => {
   it("can be read back with every cell in its place", () => {
     const rows = readXlsx(writeXlsx(sheet));
     assert.equal(rows[0][0], "A & B <College>");
-    assert.deepEqual(rows[3], ["Roll no.", "Admission no.", "Registration no.", "Student", "1!", "6", "7", "Classes", "Attended", "Absent", "Leave", "%"]);
-    assert.deepEqual(rows[4], ["007", "ADM-1", "", 'Asha "A" Das', "3/4", "-", "", "4", "3", "1", "0", "75"]);
-    assert.deepEqual(rows[5], ["", "", "", "Students present", "1"]);
+    assert.deepEqual(rows[3], ["Roll no.", "Student", "1!", "6", "7", "Classes", "Attended", "Absent", "Leave", "%"]);
+    assert.deepEqual(rows[4], ["007", 'Asha "A" Das', "3/4", "-", "", "4", "3", "1", "0", "75"]);
+    assert.deepEqual(rows[5], ["", "Students present", "1"]);
   });
   it("names columns past Z", () => {
     assert.deepEqual([0, 25, 26, 40, 701, 702].map(columnName), ["A", "Z", "AA", "AO", "ZZ", "AAA"]);

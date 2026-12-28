@@ -168,7 +168,7 @@ describe("on paper", () => {
       college: "College",
       only: "Closed",
       date: day,
-      rows: [{ caseNo: "DIS-2026-0001", reportedOn: today, happenedOn: null, student: "Asha", admissionNo: "A1", batch: "GNM", kind: "Other", title: "Late", status: "Closed", punishment: "Fine", fine: 500, days: "" }],
+      rows: [{ caseNo: "DIS-2026-0001", reportedOn: today, happenedOn: null, student: "Asha", studentNo: "A1", batch: "GNM", kind: "Other", title: "Late", status: "Closed", punishment: "Fine", fine: 500, days: "" }],
     });
     assert.equal(sheet.rows[1][0], "Discipline register: Closed");
     assert.equal(sheet.rows[4].length, sheet.rows[3].length);

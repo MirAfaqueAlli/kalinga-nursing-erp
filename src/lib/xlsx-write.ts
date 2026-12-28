@@ -16,6 +16,8 @@ export type XlsxSheet = {
   widths?: readonly number[];
   /** How many rows and columns stay in view while scrolling. */
   freeze?: { rows: number; columns: number };
+  /** Everything typed later stays as typed: Excel makes no date of 5/10/2005. */
+  text?: boolean;
 };
 
 const HEAD = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
@@ -44,7 +46,7 @@ function sheetXml(p: XlsxSheet): string {
   const bold = new Set(p.bold);
   const wrap = new Set(p.wrap);
   const rows = p.rows.map((row, r) => {
-    const style = wrap.has(r) ? ' s="2"' : bold.has(r) ? ' s="1"' : "";
+    const style = wrap.has(r) ? ' s="2"' : bold.has(r) ? ' s="1"' : p.text ? ' s="3"' : "";
     const cells = row.map((value, c) => {
       if (value === null || value === "") return "";
       const at = `<c r="${columnName(c)}${r + 1}"${style}`;
@@ -58,7 +60,7 @@ function sheetXml(p: XlsxSheet): string {
       ? `<sheetViews><sheetView workbookViewId="0"><pane${left ? ` xSplit="${left}"` : ""}${top ? ` ySplit="${top}"` : ""} topLeftCell="${columnName(left)}${top + 1}" activePane="${top && left ? "bottomRight" : top ? "bottomLeft" : "topRight"}" state="frozen"/></sheetView></sheetViews>`
       : "";
   const cols = p.widths?.length
-    ? `<cols>${p.widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join("")}</cols>`
+    ? `<cols>${p.widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"${p.text ? ' style="3"' : ""}/>`).join("")}</cols>`
     : "";
   return `${HEAD}<worksheet xmlns="${MAIN}">${pane}${cols}<sheetData>${rows.join("")}</sheetData></worksheet>`;
 }
@@ -105,7 +107,7 @@ export function writeXlsx(sheet: XlsxSheet): Buffer {
     "_rels/.rels": `${HEAD}<Relationships xmlns="${PACKAGE}/relationships"><Relationship Id="rId1" Type="${REL}/officeDocument" Target="xl/workbook.xml"/></Relationships>`,
     "xl/workbook.xml": `${HEAD}<workbook xmlns="${MAIN}" xmlns:r="${REL}"><sheets><sheet name="${xml(name)}" sheetId="1" r:id="rId1"/></sheets></workbook>`,
     "xl/_rels/workbook.xml.rels": `${HEAD}<Relationships xmlns="${PACKAGE}/relationships"><Relationship Id="rId1" Type="${REL}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${REL}/styles" Target="styles.xml"/></Relationships>`,
-    "xl/styles.xml": `${HEAD}<styleSheet xmlns="${MAIN}"><fonts count="2">${font("")}${font("<b/>")}</fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment vertical="bottom" wrapText="1"/></xf></cellXfs></styleSheet>`,
+    "xl/styles.xml": `${HEAD}<styleSheet xmlns="${MAIN}"><fonts count="2">${font("")}${font("<b/>")}</fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="4"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment vertical="bottom" wrapText="1"/></xf><xf numFmtId="49" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs></styleSheet>`,
     "xl/worksheets/sheet1.xml": sheetXml(sheet),
   });
 }

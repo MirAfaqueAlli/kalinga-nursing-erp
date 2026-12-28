@@ -155,7 +155,7 @@ export function StudentHours({
         ))}
       </nav>
       <p className={st.printTitle}>
-        {own.student.name}, {own.student.regNo ?? own.student.admissionNo}, {own.student.programme}: hours,{" "}
+        {own.student.name}, {own.student.rollNo ?? own.student.admissionNo}, {own.student.programme}: hours,{" "}
         {whole ? "whole course" : [yearTitle(yearNo), own.yearLabel].filter(Boolean).join(", ")}
       </p>
 

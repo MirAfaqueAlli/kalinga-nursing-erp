@@ -141,13 +141,12 @@ export function receiptsSheet(p: { college: string; filter: ReceiptFilter; list:
     rows: [
       [p.college],
       [periodText(p.filter)],
-      ["Receipt no.", "Date", "Student", "Roll no.", "Admission no.", "Course", "Year", "Amount (₹)", "Paid by", "Number", "Taken by", "Entered on", "Status", "Given back (₹)", "Reason"],
+      ["Receipt no.", "Date", "Student", "Roll no.", "Course", "Year", "Amount (₹)", "Paid by", "Number", "Taken by", "Entered on", "Status", "Given back (₹)", "Reason"],
       ...p.list.map((r) => [
         r.receiptNo,
         formatIndiaDate(r.paidOn.slice(0, 10)),
         r.name,
         r.rollNo ?? "",
-        r.admissionNo,
         r.programmeName,
         yearLabel(r.yearNo),
         r.amount,
@@ -162,7 +161,7 @@ export function receiptsSheet(p: { college: string; filter: ReceiptFilter; list:
     ],
     bold: [0, 1],
     wrap: [2],
-    widths: [20, 12, 28, 12, 16, 18, 10, 12, 16, 22, 20, 12, 16, 12, 40],
+    widths: [20, 12, 28, 16, 18, 10, 12, 16, 22, 20, 12, 16, 12, 40],
     freeze: { rows: 3, columns: 1 },
   };
 }
@@ -191,8 +190,7 @@ export function receiptFacts(r: {
     ["Date", `${formatIndiaDate(day)}${!late && r.time ? `, ${r.time}` : ""}`],
     ...(late ? ([["Entered on", formatIndiaDate(r.enteredOn)]] as Array<[string, string]>) : []),
     ["Student", r.student.name],
-    ["Admission no.", r.student.admissionNo],
-    ...(r.student.rollNo ? ([["Roll no.", r.student.rollNo]] as Array<[string, string]>) : []),
+    r.student.rollNo ? ["Roll no.", r.student.rollNo] : ["Admission no.", r.student.admissionNo],
     ["Course", `${r.student.programmeName}, ${yearLabel(r.student.yearNo)}, ${r.student.ayLabel}`],
     ["Bill no.", r.invoice.invoiceNo],
     ["Paid by", r.modeLabel],
